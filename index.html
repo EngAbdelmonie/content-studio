@@ -460,7 +460,7 @@ code{direction:ltr;unicode-bidi:embed;background:var(--soft);padding:1px 6px;bor
         </div>
         <p class="small" id="cpMsg" role="status" aria-live="polite"></p>
         <button class="btn light" id="cpBtn" type="button">حفظ كلمة السر الجديدة</button></div>
-        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:16px;border-top:1px solid var(--line);padding-top:16px"><span style="flex:1;min-width:200px"><strong>🔄 تحديث التطبيق</strong><br><span class="muted small">اضغط الزر وهيوصلك أحدث نسخة فورًا — بيانات الاستوديو محفوظة على جهازك زي ما هي. (النسخة <span id="csAppVersion">1.1.0</span>)</span></span><button type="button" class="btn gold" onclick="studioDoUpdate()">🔄 تحديث الآن</button></div>
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:16px;border-top:1px solid var(--line);padding-top:16px"><span style="flex:1;min-width:200px"><strong>🔄 تحديث التطبيق</strong><br><span class="muted small">اضغط الزر وهيوصلك أحدث نسخة فورًا — بيانات الاستوديو محفوظة على جهازك زي ما هي. (النسخة <span id="csAppVersion">2.0.0</span>)</span></span><button type="button" class="btn gold" onclick="studioDoUpdate()">🔄 تحديث الآن</button></div>
         <h3>الفتح والتثبيت</h3>
         <p>افتح ملف <code>index.html</code> مباشرة في المتصفح. يعمل دون اتصال بعد تحميله لأنه لا يستدعي أي ملفات أو خطوط خارجية. على الهاتف يمكن استخدام «إضافة إلى الشاشة الرئيسية» من متصفح يدعمها، لكن هذه النسخة المحلية ليست حزمة PWA منشورة.</p>
       </div>
@@ -491,6 +491,14 @@ code{direction:ltr;unicode-bidi:embed;background:var(--soft);padding:1px 6px;bor
         <div class="field"><label for="jobDuration">المدة المستهدفة</label><input id="jobDuration" type="text" placeholder="٣٠–٤٥ ثانية"></div>
         <div class="field"><label for="jobCta">الدعوة للإجراء</label><input id="jobCta" type="text"></div>
         <div class="field"><label for="jobSlot">فتحة التوليد المقترحة</label><select id="jobSlot"><option>أدوات Muse الإعلامية</option><option>Lahajati — بنك الأصوات المعتمد</option><option>مصمم / محرر ضمن خط الإنتاج الحالي</option><option>أداة توليد خارجية يوافق عليها المالك</option><option>غير محدد بعد</option></select></div>
+        <div class="field"><label for="jobService">الخدمة (من الكتالوج)</label><select id="jobService"></select></div>
+        <div class="field"><label for="jobClient">اسم العميل (إن وُجد)</label><input id="jobClient" type="text"></div>
+        <div class="field"><label for="jobDue">تاريخ الاستحقاق</label><input id="jobDue" type="date"></div>
+        <div class="field"><label for="jobPriority">الأولوية</label><select id="jobPriority"><option value="high">عالية</option><option value="normal" selected>عادية</option><option value="low">منخفضة</option></select></div>
+        <div class="field"><label for="jobAssignee">المسؤول</label><select id="jobAssignee"></select></div>
+        <div class="field"><label for="jobCampaign">الحملة</label><input id="jobCampaign" type="text"></div>
+        <div class="field full"><label for="jobTags">وسوم (افصل بفاصلة)</label><input id="jobTags" type="text" placeholder="مثال: إطلاق، طلب عميل"></div>
+        <div class="field full"><label>الأصول المنظمة (اسم + رابط/مكان)</label><div id="jobAssetsList"></div></div>
         <div class="field full"><label for="jobAssets">الأصول أو الروابط المرجعية</label><textarea id="jobAssets" style="min-height:72px" placeholder="أسماء ملفات أو روابط داخلية أو وصف الأصل الأصلي…"></textarea></div>
         <div class="field full"><label for="jobNext">الخطوة التالية الآن</label><input id="jobNext" type="text" placeholder="مثال: توليد الصوت عند توفر جلسة Lahajati"></div>
         <div class="field full"><label for="jobNotes">ملاحظات إنتاج</label><textarea id="jobNotes" style="min-height:72px"></textarea></div>
@@ -547,7 +555,7 @@ function validateStudioData(parsed){
     if(!b||typeof b!=='object'||typeof b.id!=='string'||!b.id||typeof b.nameAr!=='string'||!b.nameAr)return null;
     const editions=strArr(b.editions),voices=strArr(b.voices),banned=strArr(b.banned);
     if(editions===null||voices===null||banned===null)return null;
-    brands.push({id:b.id,nameAr:b.nameAr,nameEn:str(b.nameEn),logo:str(b.logo),primary:safeColor(b.primary,'#0B3D66'),accent:safeColor(b.accent,'#C09A4E'),editions,tone:str(b.tone),voices,banned,policy:str(b.policy)});
+    brands.push({id:b.id,nameAr:b.nameAr,nameEn:str(b.nameEn),logo:str(b.logo),primary:safeColor(b.primary,'#0B3D66'),accent:safeColor(b.accent,'#C09A4E'),editions,tone:str(b.tone),voices,banned,policy:str(b.policy),archived:!!b.archived});
   }
   const jobs=[];
   for(const j of parsed.jobs){
@@ -556,12 +564,27 @@ function validateStudioData(parsed){
     if(j.steps!=null&&!Array.isArray(j.steps))return null;
     const steps=(j.steps||[]).map(s=>{if(!s||typeof s!=='object')return null;return {id:str(s.id)||uid(),label:str(s.label),done:!!s.done};});
     if(steps.some(s=>s===null))return null;
-    const job={id:j.id,brandId:brands.some(b=>b.id===j.brandId)?j.brandId:brands[0].id,type:str(j.type),workflow:WORKFLOWS[j.workflow]?j.workflow:'none',status:j.status,title:j.title,language:str(j.language),platform:str(j.platform),size:str(j.size),brief:str(j.brief),audience:str(j.audience),objective:str(j.objective),message:str(j.message),visual:str(j.visual),voice:str(j.voice),duration:str(j.duration),cta:str(j.cta),slot:str(j.slot),assets:str(j.assets),next:str(j.next),notes:str(j.notes),reviewNote:str(j.reviewNote),approvedAt:str(j.approvedAt),createdAt:str(j.createdAt),updatedAt:str(j.updatedAt),ownerApproved:!!j.ownerApproved,seeded:!!j.seeded,realQueue:!!j.realQueue,steps};
+    const job={id:j.id,brandId:brands.some(b=>b.id===j.brandId)?j.brandId:brands[0].id,type:str(j.type),workflow:(typeof j.workflow==='string'&&j.workflow)?j.workflow:'none',status:j.status,title:j.title,language:str(j.language),platform:str(j.platform),size:str(j.size),brief:str(j.brief),audience:str(j.audience),objective:str(j.objective),message:str(j.message),visual:str(j.visual),voice:str(j.voice),duration:str(j.duration),cta:str(j.cta),slot:str(j.slot),assets:str(j.assets),next:str(j.next),notes:str(j.notes),reviewNote:str(j.reviewNote),approvedAt:str(j.approvedAt),createdAt:str(j.createdAt),updatedAt:str(j.updatedAt),ownerApproved:!!j.ownerApproved,seeded:!!j.seeded,realQueue:!!j.realQueue,steps,
+    dueDate:str(j.dueDate),priority:['high','normal','low'].includes(j.priority)?j.priority:'normal',
+    tags:Array.isArray(j.tags)?j.tags.map(str):[],campaign:str(j.campaign),assignee:str(j.assignee),serviceId:str(j.serviceId),clientName:str(j.clientName),
+    reviewRound:(typeof j.reviewRound==='number'&&j.reviewRound>0)?Math.floor(j.reviewRound):1,
+    comments:(Array.isArray(j.comments)?j.comments:[]).filter(c=>c&&typeof c==='object').map(c=>({id:str(c.id)||uid(),author:str(c.author),role:str(c.role),text:str(c.text),at:str(c.at)})),
+    history:(Array.isArray(j.history)?j.history:[]).filter(h=>h&&typeof h==='object').map(h=>({id:str(h.id)||uid(),action:str(h.action),detail:str(h.detail),by:str(h.by),at:str(h.at)})),
+    assetsList:(Array.isArray(j.assetsList)?j.assetsList:[]).filter(a=>a&&typeof a==='object').map(a=>({name:str(a.name),kind:str(a.kind),url:str(a.url),note:str(a.note)}))};
     if((job.status==='export'||job.status==='archive')&&!job.ownerApproved)job.status='review';
     jobs.push(job);
   }
-  return {version:1,brands,jobs};
+  const strList=v=>Array.isArray(v)?v.map(str).filter(Boolean):[];
+  const people=(Array.isArray(parsed.people)?parsed.people:[]).filter(x=>x&&typeof x==='object'&&x.name).map(x=>({id:str(x.id)||uid(),name:str(x.name),role:['owner','producer','reviewer'].includes(x.role)?x.role:'producer'}));
+  const services=(Array.isArray(parsed.services)?parsed.services:[]).filter(x=>x&&typeof x==='object'&&x.name).map(x=>({id:str(x.id)||uid(),name:str(x.name),type:str(x.type),workflow:str(x.workflow)||'none',steps:strList(x.steps),briefTemplate:str(x.briefTemplate),archived:!!x.archived}));
+  const customWorkflows=(Array.isArray(parsed.customWorkflows)?parsed.customWorkflows:[]).filter(x=>x&&typeof x==='object'&&x.name).map(x=>({id:str(x.id)||uid(),name:str(x.name),desc:str(x.desc),steps:strList(x.steps)}));
+  const templates=(Array.isArray(parsed.templates)?parsed.templates:[]).filter(x=>x&&typeof x==='object'&&x.name).map(x=>({id:str(x.id)||uid(),name:str(x.name),data:(x.data&&typeof x.data==='object')?x.data:{}}));
+  const customTypes=strList(parsed.customTypes);
+  const savedFilters=(Array.isArray(parsed.savedFilters)?parsed.savedFilters:[]).filter(x=>x&&typeof x==='object'&&x.name).map(x=>({id:str(x.id)||uid(),name:str(x.name),q:str(x.q),status:str(x.status),priority:str(x.priority),tag:str(x.tag),assignee:str(x.assignee),overdueOnly:!!x.overdueOnly,sort:str(x.sort)||'updated'}));
+  return {version:2,brands,jobs,people,services,customWorkflows,templates,customTypes,savedFilters};
 }
+function checksumStr(str){let h1=5381,h2=52711;for(let i=0;i<str.length;i++){const c=str.charCodeAt(i);h1=((h1*33)^c)>>>0;h2=((h2*31)^c)>>>0;}return ('0000000'+h1.toString(16)).slice(-8)+('0000000'+h2.toString(16)).slice(-8);}
+function makeBackupPayload(){const raw=JSON.stringify(state);return JSON.stringify({app:'content-studio',appVersion:'2.0.0',dataVersion:2,exportedAt:nowISO(),checksum:checksumStr(raw),data:state},null,2);}
 function markBackup(){try{localStorage.setItem(BACKUP_KEY,new Date().toISOString());}catch(e){}renderBackupNotice();}
 function renderBackupNotice(){
   const notice=document.getElementById('backupNotice'),txt=document.getElementById('backupNoticeText'),st=document.getElementById('backupStatus');
@@ -574,7 +597,7 @@ function renderBackupNotice(){
 function defaultState(){
   const t=nowISO();
   return {
-    version:1,
+    version:2,
     brands:[
       {
         id:'thiqa',nameAr:'أكاديمية ثقة',nameEn:'Thiqa Academy',logo:'ثقة | Thiqa',primary:'#0B3D66',accent:'#C09A4E',
@@ -621,12 +644,53 @@ function defaultState(){
     ]
   };
 }
+const DEFAULT_SERVICES=[
+  {id:'svc-voiceover',name:'تعليق صوتي',type:'تعليق صوتي',workflow:'promo',steps:['نص مشكّل','مراجعة نحوية','اختيار الصوت','تسجيل/توليد الصوت','معالجة ومكساج','مراجعة المالك','تصدير'],briefTemplate:'تعليق صوتي احترافي: النص مشكّل بالكامل، الصوت المعتمد من بنك العلامة، بلا موسيقى خلفية إلا بطلب صريح.'},
+  {id:'svc-ownvoice',name:'تسجيل بصوت العميل',type:'تعليق صوتي',workflow:'promo',steps:['استلام نص العميل','تشكيل ومراجعة النص','تسجيل العميل بصوته','تنظيف ومعالجة التسجيل','مراجعة المالك','تصدير'],briefTemplate:'تسجيل بصوت العميل نفسه: يُرسل النص مشكّلًا، يسجل العميل بصوته (يمكنه التسجيل من باب العملاء)، ثم تُنظّف المادة وتُعالج.'},
+  {id:'svc-promo',name:'فيديو برومو',type:'فيديو برومو',workflow:'promo',steps:['نص مشكّل','مراجعة نحوية','صوت','مشاهد','تجميع','ترجمة شاشة','مراجعة المالك','تصدير'],briefTemplate:'فيديو برومو قصير بهوية العلامة: نص مشكّل، صوت معتمد، مشاهد نظيفة بلا نص عربي مولّد داخل الصورة.'},
+  {id:'svc-ad',name:'فيديو إعلاني',type:'فيديو برومو',workflow:'promo',steps:['فكرة ورسالة إعلانية','نص مشكّل','صوت','مشاهد','تجميع','ترجمة شاشة','مراجعة المالك','تصدير'],briefTemplate:'فيديو إعلاني: رسالة واحدة واضحة ودعوة إجراء واحدة، بلا ادعاءات غير موثقة.'},
+  {id:'svc-presenter',name:'فيديو مقدم',type:'فيديو مقدم',workflow:'promo',steps:['نص المقدم','مراجعة النص','توليد/تصوير المقدم','صوت','تجميع وترجمة','مراجعة المالك','تصدير'],briefTemplate:'فيديو مقدم بنفس الشخصية عبر النسخ، نصوص الشاشة طبقات تحرير نظيفة فقط.'},
+  {id:'svc-edu',name:'فيديو تعليمي',type:'فيديو برومو',workflow:'promo',steps:['محتوى تعليمي موثّق','نص مشكّل','صوت/معلم','مشاهد وشرائح','تجميع','مراجعة المالك','تصدير'],briefTemplate:'فيديو تعليمي: المادة العلمية موثّقة المصدر وتمر بمراجعة متخصصة قبل الإنتاج.'},
+  {id:'svc-reels',name:'ريلز سوشيال',type:'ملصق / منشور',workflow:'social',steps:['فكرة','نص','تصميم/مونتاج','مراجعة المالك','تصدير'],briefTemplate:'ريلز عمودي 9:16 قصير: خطاف في أول ثانيتين ورسالة واحدة.'},
+  {id:'svc-design',name:'تصميم / منشورات',type:'ملصق / منشور',workflow:'social',steps:['فكرة','نص','تصميم','مراجعة المالك','تصدير'],briefTemplate:'تصميم بهوية العلامة: نص عربي سليم تمامًا داخل التصميم، بلا تشوهات توليد.'},
+  {id:'svc-podcast',name:'بودكاست',type:'تعليق صوتي',workflow:'promo',steps:['محاور الحلقة','إعداد الأسئلة/النص','تسجيل','مونتاج صوتي','مراجعة المالك','تصدير'],briefTemplate:'حلقة بودكاست: محاور مكتوبة مسبقًا، تسجيل نظيف، مونتاج يزيل التوقفات دون إخلال بالمعنى.'},
+  {id:'svc-game',name:'لعبة تفاعلية',type:'لعبة تفاعلية',workflow:'game',steps:['فكرة وميكانيكية اللعبة','محتوى وأسئلة أصلية','بناء تفاعلي','اختبار اللعب','مراجعة المالك','تصدير'],briefTemplate:'لعبة تفاعلية تعليمية بمحتوى أصلي بالكامل واختبار لعب قبل التسليم.'},
+  {id:'svc-product',name:'صورة منتج',type:'صورة منتج',workflow:'product',steps:['صورة أصلية','تحسين','نص الغلاف','مراجعة المالك','تصدير'],briefTemplate:'صورة منتج محسّنة من صورة أصلية حقيقية — لا صور مخزون تُقدَّم كعمل حقيقي.'},
+  {id:'svc-other',name:'خدمة أخرى',type:'ملصق / منشور',workflow:'none',steps:[],briefTemplate:'خدمة حرة: تُوصف بدقة في موجز المهمة ويُبنى مسارها حسب طبيعتها.'}
+];
+function migrateState(s){
+  if(!s||typeof s!=='object')return s;
+  s.version=2;
+  if(!Array.isArray(s.people)||!s.people.length)s.people=[{id:'owner',name:'المالك',role:'owner'}];
+  if(!Array.isArray(s.services)||!s.services.length)s.services=DEFAULT_SERVICES.map(x=>({id:x.id,name:x.name,type:x.type,workflow:x.workflow,steps:x.steps.slice(),briefTemplate:x.briefTemplate,archived:false}));
+  if(!Array.isArray(s.customWorkflows))s.customWorkflows=[];
+  if(!Array.isArray(s.templates))s.templates=[];
+  if(!Array.isArray(s.customTypes))s.customTypes=[];
+  if(!Array.isArray(s.savedFilters))s.savedFilters=[];
+  (s.jobs||[]).forEach(j=>{
+    if(j.dueDate==null)j.dueDate='';
+    if(!j.priority)j.priority='normal';
+    if(!Array.isArray(j.tags))j.tags=[];
+    if(j.campaign==null)j.campaign='';
+    if(j.assignee==null)j.assignee='';
+    if(j.serviceId==null)j.serviceId='';
+    if(j.clientName==null)j.clientName='';
+    if(!Array.isArray(j.comments))j.comments=[];
+    if(!Array.isArray(j.history))j.history=[];
+    if(!j.reviewRound)j.reviewRound=1;
+    if(!Array.isArray(j.assetsList)||(!j.assetsList.length&&j.assets))j.assetsList=j.assets?[{name:'أصل مرجعي (من النص القديم)',kind:'',url:'',note:String(j.assets)}]:(Array.isArray(j.assetsList)?j.assetsList:[]);
+  });
+  return s;
+}
+function checksumStr(str){let h1=5381,h2=52711;for(let i=0;i<str.length;i++){const c=str.charCodeAt(i);h1=((h1*33)^c)>>>0;h2=((h2*31)^c)>>>0;}return ('0000000'+h1.toString(16)).slice(-8)+('0000000'+h2.toString(16)).slice(-8);}
+function makeBackupPayload(){const data=state;const raw=JSON.stringify(data);return JSON.stringify({app:'content-studio',appVersion:'2.0.0',dataVersion:2,exportedAt:nowISO(),checksum:checksumStr(raw),data},null,2);}
+
 let state=loadState();
 let activeJobId=null;
 let toastTimer=null;
 function loadState(){
-  try{const raw=localStorage.getItem(LS_KEY);if(raw){const validated=validateStudioData(JSON.parse(raw));if(validated)return validated;}}catch(e){}
-  const fresh=defaultState();
+  try{const raw=localStorage.getItem(LS_KEY);if(raw){const validated=validateStudioData(JSON.parse(raw));if(validated)return migrateState(validated);}}catch(e){}
+  const fresh=migrateState(defaultState());
   try{localStorage.setItem(LS_KEY,JSON.stringify(fresh));}catch(e){}
   return fresh;
 }
@@ -685,6 +749,8 @@ function transitionJob(job,targetId,source='button'){
   const check=canTransition(job,targetId);
   if(!check.ok){showToast(check.msg);render();return false;}
   const old=job.status;job.status=targetId;job.updatedAt=nowISO();
+  (job.history=job.history||[]).push({id:uid(),action:'transition',detail:statusLabel(old)+' ← '+statusLabel(targetId),by:(typeof currentActorName==='function'?currentActorName():''),at:nowISO()});
+  if(targetId==='review'&&old!=='review')job.reviewRound=(job.reviewRound||0)+1;
   if(targetId==='review'){job.ownerApproved=false;job.approvedAt='';job.reviewNote='';}
   if(check.resetApproval){job.ownerApproved=false;job.approvedAt='';}
   if(targetId==='archive'&&old!=='export'){/* archive is one-step only from export by order */}
@@ -761,10 +827,11 @@ function openJobForm(jobId=null,brandId=null,workflow=null){
   populateFilters();
   if(jobId){
     const j=state.jobs.find(x=>x.id===jobId);if(!j)return;
-    $('#jobModalTitle').textContent='تعديل مهمة';$('#jobId').value=j.id;$('#jobBrand').value=j.brandId;$('#jobType').value=j.type;$('#jobTitle').value=j.title;$('#jobLanguage').value=j.language;$('#jobWorkflow').value=j.workflow||'none';$('#jobPlatform').value=j.platform||'';$('#jobSize').value=j.size||'';$('#jobBrief').value=j.brief||'';$('#jobAudience').value=j.audience||'';$('#jobObjective').value=j.objective||'';$('#jobMessage').value=j.message||'';$('#jobVisual').value=j.visual||'';$('#jobVoice').value=j.voice||'';$('#jobDuration').value=j.duration||'';$('#jobCta').value=j.cta||'';$('#jobSlot').value=j.slot||'غير محدد بعد';$('#jobAssets').value=j.assets||'';$('#jobNext').value=j.next||'';$('#jobNotes').value=j.notes||'';
+    $('#jobModalTitle').textContent='تعديل مهمة';$('#jobId').value=j.id;$('#jobBrand').value=j.brandId;$('#jobType').value=j.type;$('#jobTitle').value=j.title;$('#jobLanguage').value=j.language;$('#jobWorkflow').value=j.workflow||'none';$('#jobPlatform').value=j.platform||'';$('#jobSize').value=j.size||'';$('#jobBrief').value=j.brief||'';$('#jobAudience').value=j.audience||'';$('#jobObjective').value=j.objective||'';$('#jobMessage').value=j.message||'';$('#jobVisual').value=j.visual||'';$('#jobVoice').value=j.voice||'';$('#jobDuration').value=j.duration||'';$('#jobCta').value=j.cta||'';$('#jobSlot').value=j.slot||'غير محدد بعد';$('#jobAssets').value=j.assets||'';$('#jobNext').value=j.next||'';$('#jobNotes').value=j.notes||'';$('#jobDue').value=j.dueDate||'';$('#jobPriority').value=j.priority||'normal';$('#jobTags').value=(j.tags||[]).join('، ');$('#jobCampaign').value=j.campaign||'';$('#jobAssignee').value=j.assignee||'';$('#jobService').value=j.serviceId||'';$('#jobClient').value=j.clientName||'';if(typeof renderAssetsList==='function')renderAssetsList(j);
   }else{
     $('#jobModalTitle').textContent='مهمة جديدة';$('#jobId').value='';if(brandId)$('#jobBrand').value=brandId;if(workflow)$('#jobWorkflow').value=workflow;
     const typeMap={promo:'فيديو برومو',social:'ملصق / منشور',product:'صورة منتج',game:'لعبة تفاعلية'};if(workflow&&typeMap[workflow])$('#jobType').value=typeMap[workflow];
+    if(typeof renderAssetsList==='function')renderAssetsList(null);
   }
   openModal('jobModal');setTimeout(()=>$('#jobTitle').focus(),50);
 }
@@ -772,13 +839,14 @@ $('#newJobBtn').addEventListener('click',()=>openJobForm());
 $('#newJobTop').addEventListener('click',()=>openJobForm());
 $('#jobForm').addEventListener('submit',e=>{
   e.preventDefault();const id=$('#jobId').value;const workflow=$('#jobWorkflow').value;
-  const data={brandId:$('#jobBrand').value,type:$('#jobType').value,title:$('#jobTitle').value.trim(),language:$('#jobLanguage').value,workflow,platform:$('#jobPlatform').value.trim(),size:$('#jobSize').value.trim(),brief:$('#jobBrief').value.trim(),audience:$('#jobAudience').value.trim(),objective:$('#jobObjective').value.trim(),message:$('#jobMessage').value.trim(),visual:$('#jobVisual').value.trim(),voice:$('#jobVoice').value.trim(),duration:$('#jobDuration').value.trim(),cta:$('#jobCta').value.trim(),slot:$('#jobSlot').value,assets:$('#jobAssets').value.trim(),next:$('#jobNext').value.trim(),notes:$('#jobNotes').value.trim(),updatedAt:nowISO()};
+  const data={brandId:$('#jobBrand').value,type:$('#jobType').value,title:$('#jobTitle').value.trim(),language:$('#jobLanguage').value,workflow,platform:$('#jobPlatform').value.trim(),size:$('#jobSize').value.trim(),brief:$('#jobBrief').value.trim(),audience:$('#jobAudience').value.trim(),objective:$('#jobObjective').value.trim(),message:$('#jobMessage').value.trim(),visual:$('#jobVisual').value.trim(),voice:$('#jobVoice').value.trim(),duration:$('#jobDuration').value.trim(),cta:$('#jobCta').value.trim(),slot:$('#jobSlot').value,assets:$('#jobAssets').value.trim(),next:$('#jobNext').value.trim(),notes:$('#jobNotes').value.trim(),dueDate:$('#jobDue').value,priority:$('#jobPriority').value,tags:$('#jobTags').value.split(/[،,]/).map(x=>x.trim()).filter(Boolean),campaign:$('#jobCampaign').value.trim(),assignee:$('#jobAssignee').value,serviceId:$('#jobService').value,clientName:$('#jobClient').value.trim(),assetsList:(typeof collectAssetsList==='function'?collectAssetsList():[]),updatedAt:nowISO()};
   if(id){
     const j=state.jobs.find(x=>x.id===id);const oldWorkflow=j.workflow||'none';Object.assign(j,data);
     if(oldWorkflow!==workflow)j.steps=WORKFLOWS[workflow].steps.map(label=>({id:uid(),label,done:false}));
     showToast('حُفظت تعديلات المهمة.');
   }else{
-    state.jobs.unshift({id:uid(),status:'idea',ownerApproved:false,createdAt:nowISO(),steps:WORKFLOWS[workflow].steps.map(label=>({id:uid(),label,done:false})),...data});
+    state.jobs.unshift({id:uid(),status:'idea',ownerApproved:false,createdAt:nowISO(),comments:[],history:[{id:uid(),action:'create',detail:'أُنشئت المهمة',by:'',at:nowISO()}],steps:((WORKFLOWS[workflow]&&WORKFLOWS[workflow].steps)||[]).map(label=>({id:uid(),label,done:false})),...data});
+    (function(){const nj=state.jobs[0];const svc=(state.services||[]).find(s=>s.id===data.serviceId);if(svc){if(svc.steps&&svc.steps.length)nj.steps=svc.steps.map(label=>({id:uid(),label,done:false}));if(svc.briefTemplate&&!nj.brief)nj.brief=svc.briefTemplate;nj.history.push({id:uid(),action:'service',detail:'طُبّقت خدمة الكتالوج: '+svc.name,by:'',at:nowISO()});}const cw=(state.customWorkflows||[]).find(w=>w.id===workflow);if(cw)nj.steps=cw.steps.map(label=>({id:uid(),label,done:false}));})();
     showToast('أُنشئت المهمة في عمود «فكرة».');
   }
   save();closeModal('jobModal');render();
@@ -889,24 +957,30 @@ function openDetails(id){
   $('#detailDelete').addEventListener('click',()=>{if(confirm('حذف هذه المهمة نهائيًا من هذا الجهاز؟')){state.jobs=state.jobs.filter(j=>j.id!==job.id);save();closeModal('detailModal');render();showToast('حُذفت المهمة.');}});
   $('#detailPrev').addEventListener('click',()=>{if(transitionJob(job,STATUSES[idx-1].id))openDetails(job.id);});
   $('#detailNext').addEventListener('click',()=>{if(transitionJob(job,STATUSES[idx+1].id))openDetails(job.id);});
-  $$('#detailContent [data-step]').forEach(input=>input.addEventListener('change',()=>{const step=job.steps.find(s=>s.id===input.dataset.step);if(step){step.done=input.checked;job.updatedAt=nowISO();save();render();openDetails(job.id);}}));
+  $$('#detailContent [data-step]').forEach(input=>input.addEventListener('change',()=>{const step=job.steps.find(s=>s.id===input.dataset.step);if(step){step.done=input.checked;job.updatedAt=nowISO();(job.history=job.history||[]).push({id:uid(),action:'step',detail:(input.checked?'أُنجزت خطوة: ':'أُلغي إنجاز خطوة: ')+step.label,by:(typeof currentActorName==='function'?currentActorName():''),at:nowISO()});save();render();openDetails(job.id);}}));
   const approveCheck=$('#ownerApproveCheck'),approveBtn=$('#approveBtn');
-  if(approveCheck&&approveBtn){approveCheck.addEventListener('change',()=>approveBtn.disabled=!approveCheck.checked);approveBtn.addEventListener('click',()=>{job.ownerApproved=true;job.approvedAt=nowISO();job.reviewNote=$('#reviewNote').value.trim();job.updatedAt=nowISO();save();render();openDetails(job.id);showToast('سُجل اعتماد المالك. البوابة الآن مفتوحة للانتقال إلى التصدير.');});}
+  if(approveCheck&&approveBtn){approveCheck.addEventListener('change',()=>approveBtn.disabled=!approveCheck.checked);approveBtn.addEventListener('click',()=>{if(typeof isOwnerRole==='function'&&!isOwnerRole()){showToast('تسجيل اعتماد المالك لدور «المالك» فقط — بدّل هويتك الحالية من لوحة الشغل.');return;}job.ownerApproved=true;job.approvedAt=nowISO();(job.history=job.history||[]).push({id:uid(),action:'approve',detail:'سُجل اعتماد المالك (جولة مراجعة '+(job.reviewRound||1)+')',by:(typeof currentActorName==='function'?currentActorName():''),at:nowISO()});job.reviewNote=$('#reviewNote').value.trim();job.updatedAt=nowISO();save();render();openDetails(job.id);showToast('سُجل اعتماد المالك. البوابة الآن مفتوحة للانتقال إلى التصدير.');});}
   const moveExport=$('#moveExportBtn');if(moveExport)moveExport.addEventListener('click',()=>{if(transitionJob(job,'export'))openDetails(job.id);});
   $('#copyBrief').addEventListener('click',async()=>{showToast(await copyText(buildBrief(job))?'نُسخ البريف الجاهز.':'تعذر النسخ التلقائي؛ حدد النص يدويًا.');});
   $('#downloadBrief').addEventListener('click',()=>download(job.title.replace(/[\\/:*?"<>|]/g,'-')+' - بريف.txt',buildBrief(job)));
   $('#downloadJob').addEventListener('click',()=>download(job.title.replace(/[\\/:*?"<>|]/g,'-')+' - بيانات.json',JSON.stringify(job,null,2),'application/json;charset=utf-8'));
   openModal('detailModal');
 }
-$('#exportDataBtn').addEventListener('click',()=>{download('content-studio-backup.json',JSON.stringify(state,null,2),'application/json;charset=utf-8');markBackup();showToast('نُزّلت نسخة البيانات وسُجّل تاريخها.');});
-const bk2=$('#exportDataBtn2');if(bk2)bk2.addEventListener('click',()=>{download('content-studio-backup.json',JSON.stringify(state,null,2),'application/json;charset=utf-8');markBackup();showToast('نُزّلت نسخة البيانات وسُجّل تاريخها.');});
-const bkN=$('#backupNowBtn');if(bkN)bkN.addEventListener('click',()=>{download('content-studio-backup.json',JSON.stringify(state,null,2),'application/json;charset=utf-8');markBackup();showToast('نُزّلت نسخة البيانات وسُجّل تاريخها.');});
+$('#exportDataBtn').addEventListener('click',()=>{download('content-studio-backup.json',makeBackupPayload(),'application/json;charset=utf-8');markBackup();showToast('نُزّلت نسخة البيانات وسُجّل تاريخها.');});
+const bk2=$('#exportDataBtn2');if(bk2)bk2.addEventListener('click',()=>{download('content-studio-backup.json',makeBackupPayload(),'application/json;charset=utf-8');markBackup();showToast('نُزّلت نسخة البيانات وسُجّل تاريخها.');});
+const bkN=$('#backupNowBtn');if(bkN)bkN.addEventListener('click',()=>{download('content-studio-backup.json',makeBackupPayload(),'application/json;charset=utf-8');markBackup();showToast('نُزّلت نسخة البيانات وسُجّل تاريخها.');});
 $('#importDataBtn').addEventListener('click',()=>$('#importFile').click());
 $('#importFile').addEventListener('change',e=>{
-  const file=e.target.files[0];if(!file)return;const reader=new FileReader();reader.onload=()=>{try{const parsed=JSON.parse(reader.result);const validated=validateStudioData(parsed);if(!validated)throw new Error('bad structure');if(!confirm('الاستيراد هيستبدل كل البيانات الحالية على الجهاز ده. قبل الاستبدال هتتنزّل نسخة احتياطية من بياناتك الحالية تلقائيًا. متابعة؟')){showToast('أُلغي الاستيراد وبقيت بياناتك كما هي.');return;}download('content-studio-backup-before-import.json',JSON.stringify(state,null,2),'application/json;charset=utf-8');markBackup();state=validated;save();render();fillBrandForm();showToast('استُوردت البيانات بنجاح بعد فحصها، ونُزّلت نسخة من بياناتك السابقة.');}catch(_){showToast('ملف الاستيراد غير صالح أو بنيته ناقصة — لم يتغير شيء.');}};reader.readAsText(file);e.target.value='';
+  const file=e.target.files[0];if(!file)return;const reader=new FileReader();reader.onload=()=>{try{const parsed=JSON.parse(reader.result);let payload=parsed;
+      if(parsed&&typeof parsed==='object'&&parsed.data&&typeof parsed.data==='object'){
+        if(parsed.checksum&&checksumStr(JSON.stringify(parsed.data))!==parsed.checksum){if(!confirm('تحذير: بصمة النسخة الاحتياطية لا تطابق محتواها — قد تكون معدّلة أو تالفة. متابعة الاستيراد على مسؤوليتك؟')){showToast('أُلغي الاستيراد وبقيت بياناتك كما هي.');return;}}
+        if((parsed.dataVersion||0)>2){if(!confirm('هذه النسخة من إصدار بيانات أحدث ('+parsed.dataVersion+') من هذا التطبيق — قد لا تُقرأ كاملة. متابعة؟')){showToast('أُلغي الاستيراد.');return;}}
+        payload=parsed.data;
+      }
+      const validated=validateStudioData(payload);if(!validated)throw new Error('bad structure');if(!confirm('الاستيراد هيستبدل كل البيانات الحالية على الجهاز ده. قبل الاستبدال هتتنزّل نسخة احتياطية من بياناتك الحالية تلقائيًا. متابعة؟')){showToast('أُلغي الاستيراد وبقيت بياناتك كما هي.');return;}download('content-studio-backup-before-import.json',JSON.stringify(state,null,2),'application/json;charset=utf-8');markBackup();state=migrateState(validated);save();render();fillBrandForm();showToast('استُوردت البيانات بنجاح بعد فحصها، ونُزّلت نسخة من بياناتك السابقة.');}catch(_){showToast('ملف الاستيراد غير صالح أو بنيته ناقصة — لم يتغير شيء.');}};reader.readAsText(file);e.target.value='';
 });
-$('#resetSeedBtn').addEventListener('click',()=>{if(confirm('استعادة البيانات الافتراضية ستحذف التعديلات المحلية الحالية. متابعة؟')){state=defaultState();save();render();fillBrandForm();showToast('استُعيدت البيانات الافتراضية.');}});
-$('#clearDataBtn').addEventListener('click',()=>{if(confirm('حذف كل بيانات الاستوديو من هذا الجهاز؟')){localStorage.removeItem(LS_KEY);state={version:1,brands:defaultState().brands,jobs:[]};save();render();fillBrandForm();showToast('حُذفت المهام المحلية وبقيت ملفات العلامات الافتراضية.');}});
+$('#resetSeedBtn').addEventListener('click',()=>{if(confirm('استعادة البيانات الافتراضية ستحذف التعديلات المحلية الحالية. متابعة؟')){state=migrateState(defaultState());save();render();fillBrandForm();showToast('استُعيدت البيانات الافتراضية.');}});
+$('#clearDataBtn').addEventListener('click',()=>{if(confirm('حذف كل بيانات الاستوديو من هذا الجهاز؟')){localStorage.removeItem(LS_KEY);state=migrateState({version:2,brands:defaultState().brands,jobs:[]});save();render();fillBrandForm();showToast('حُذفت المهام المحلية وبقيت ملفات العلامات الافتراضية.');}});
 /* ===== واجهة الأبواب: تنقّل حقيقي إلى مرشحات ومسارات قائمة ===== */
 function goView(viewId){
   $$('.tab').forEach(t=>t.classList.toggle('active',t.dataset.view===viewId));
@@ -948,9 +1022,685 @@ $$('[data-door-new]').forEach(btn=>btn.addEventListener('click',e=>{
 render();fillBrandForm();
 </script>
 <script>
+'use strict';
+/* ===== استوديو المحتوى v2.0.0 — التوسعة الكاملة (مراحل ٠–٥ + الكتالوج + باب العملاء + مسجّل الصوت) ===== */
+const CONFIG={WHATSAPP:'',EMAIL:''}; /* باب العملاء: ضع رقم واتساب دوليًا (مثال 9665xxxxxxxx) وبريد التواصل هنا لتظهر أزرار الإرسال المباشر */
+const LIC_PUB_JWK={kty:'EC',crv:'P-256',x:'b2O_ywb-26x9nPJb0bxmHY5j9El27tuQYtLm9PczpzU',y:'4znNEhELxd3adK6unVdAXSCZKOD1uYE5zRh9j2QUHrA',ext:true};
+const LIC_LS='cs_licence_v1', ACTOR_LS='cs_actor_v1', WL_LS='cs_whitelabel_v1', INTAKE_LS='cs_intake_v1', DEMO_LS='cs_demo_backup_v1', LANG_LS='cs_lang_v1';
+const $q=s=>document.querySelector(s);
+function actorList(){return (state.people&&state.people.length)?state.people:[{id:'owner',name:'المالك',role:'owner'}];}
+function currentActor(){let id='';try{id=localStorage.getItem(ACTOR_LS)||'';}catch(e){}return actorList().find(p=>p.id===id)||actorList().find(p=>p.role==='owner')||actorList()[0];}
+function currentActorName(){const a=currentActor();return a?a.name:'';}
+function isOwnerRole(){const a=currentActor();return !!a&&a.role==='owner';}
+const ROLE_LABELS={owner:'مالك',producer:'مُعِدّ',reviewer:'مراجع'};
+function jobDueState(job){if(!job.dueDate)return '';const today=new Date();today.setHours(0,0,0,0);const d=new Date(job.dueDate+'T00:00:00');if(isNaN(d))return '';if(job.status==='export'||job.status==='archive')return '';if(d<today)return 'overdue';if(d.getTime()===today.getTime())return 'today';return '';}
+function calendarMove(job,dateStr){job.dueDate=dateStr;job.updatedAt=nowISO();(job.history=job.history||[]).push({id:uid(),action:'calendar',detail:'نُقل موعد الاستحقاق إلى '+dateStr,by:currentActorName(),at:nowISO()});return job;}
+function requestChanges(job,note){
+  if(!note||!String(note).trim())return {ok:false,msg:'ملاحظة التعديلات إلزامية.'};
+  if(job.status!=='review')return {ok:false,msg:'طلب التعديلات متاح فقط لمهمة بانتظار المراجعة.'};
+  job.status='production';job.ownerApproved=false;job.approvedAt='';job.reviewNote=String(note).trim();job.updatedAt=nowISO();
+  (job.history=job.history||[]).push({id:uid(),action:'request-changes',detail:'طلب تعديلات: '+String(note).trim(),by:currentActorName(),at:nowISO()});
+  return {ok:true};
+}
+function deleteBrandSafe(st,brandId,targetId){
+  if(!st.brands.some(b=>b.id===brandId))return {ok:false,msg:'العلامة غير موجودة.'};
+  if(st.brands.length<=1)return {ok:false,msg:'لا يمكن حذف العلامة الوحيدة المتبقية.'};
+  if(!st.brands.some(b=>b.id===targetId)||targetId===brandId)return {ok:false,msg:'اختر علامة بديلة صريحة تنتقل لها المهام.'};
+  let moved=0;st.jobs.forEach(j=>{if(j.brandId===brandId){j.brandId=targetId;moved++;}});
+  st.brands=st.brands.filter(b=>b.id!==brandId);
+  return {ok:true,moved};
+}
+function intakeToJob(req,services,brands){
+  const svc=(services||[]).find(s=>s.id===req.serviceId)||null;
+  const brandId=(brands&&brands.length)?brands[0].id:'';
+  const briefLines=[req.desc||''];
+  if(req.name)briefLines.push('العميل: '+req.name);
+  if(req.contact)briefLines.push('وسيلة التواصل: '+req.contact);
+  if(req.audience)briefLines.push('الجمهور: '+req.audience);
+  if(req.hasRecording)briefLines.push('أرفق العميل تسجيلًا صوتيًا — يُسلَّم مع الطلب.');
+  return {id:uid(),brandId:brandId,type:svc?svc.type:'ملصق / منشور',workflow:svc?svc.workflow:'none',status:'idea',title:(svc?svc.name+' — ':'طلب عميل — ')+(req.name||'عميل جديد'),language:'حسب العلامة',platform:'',size:req.durationSize||'',brief:briefLines.join('\n'),audience:req.audience||'',objective:'',message:'',visual:'',voice:svc&&svc.id==='svc-ownvoice'?'صوت العميل نفسه':'',duration:req.durationSize||'',cta:'',slot:'غير محدد بعد',assets:'',next:'مراجعة طلب العميل وتأكيد نطاق العمل',notes:'طلب وارد من باب العملاء'+(req.due?' — الموعد المطلوب: '+req.due:''),reviewNote:'',approvedAt:'',createdAt:nowISO(),updatedAt:nowISO(),ownerApproved:false,seeded:false,realQueue:false,steps:svc?svc.steps.map(label=>({id:uid(),label,done:false})):[],dueDate:req.due||'',priority:'normal',tags:['طلب عميل'],campaign:'',assignee:'',serviceId:req.serviceId||'',clientName:req.name||'',reviewRound:1,comments:[],history:[{id:uid(),action:'create',detail:'أُنشئت من طلب عميل وارد',by:'',at:nowISO()}],assetsList:[]};
+}
+/* ===== الترخيص (ECDSA P-256 — تحقق محلي كامل بلا أي اتصال) ===== */
+function b64urlToBytes(s){s=String(s).replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';const bin=atob(s);const a=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);return a;}
+function licenceStatus(payload,nowMs){
+  if(!payload)return 'trial';
+  if(payload.expires){const exp=new Date(payload.expires+'T23:59:59').getTime();if(!isNaN(exp)){if(nowMs>exp+30*86400000)return 'expired';if(nowMs>exp)return 'grace';}}
+  return 'active';
+}
+async function licenceVerify(keyStr){
+  try{
+    const parts=String(keyStr||'').trim().split('.');if(parts.length!==2)return {ok:false};
+    const payload=JSON.parse(new TextDecoder().decode(b64urlToBytes(parts[0])));
+    if(!payload||payload.app!=='content-studio')return {ok:false};
+    const key=await crypto.subtle.importKey('jwk',LIC_PUB_JWK,{name:'ECDSA',namedCurve:'P-256'},false,['verify']);
+    const ok=await crypto.subtle.verify({name:'ECDSA',hash:'SHA-256'},key,b64urlToBytes(parts[1]),new TextEncoder().encode(parts[0]));
+    return ok?{ok:true,payload}:{ok:false};
+  }catch(e){return {ok:false};}
+}
+let LIC={status:'trial',payload:null};
+async function licenceRefresh(){
+  let raw='';try{raw=localStorage.getItem(LIC_LS)||'';}catch(e){}
+  if(!raw){LIC={status:'trial',payload:null};return LIC;}
+  const v=await licenceVerify(raw);
+  if(!v.ok){LIC={status:'invalid',payload:null};return LIC;}
+  LIC={status:licenceStatus(v.payload,Date.now()),payload:v.payload};return LIC;
+}
+function licHas(feature){
+  if(LIC.status==='trial'||LIC.status==='grace')return true; /* التجريبي والسماح: المزايا متاحة مع شارة واضحة */
+  if(LIC.status!=='active')return false;
+  const ed=LIC.payload.edition;
+  if(feature==='brands-unlimited')return ed!=='personal';
+  if(feature==='templates'||feature==='reports')return ed==='professional'||ed==='agency';
+  if(feature==='whitelabel'||feature==='intake')return ed==='agency';
+  return true;
+}
+function licBadgeText(){
+  if(LIC.status==='trial')return 'وضع تجريبي — المزايا المتقدمة متاحة للتجربة، والترخيص يفتحها رسميًا حسب الطبعة';
+  if(LIC.status==='invalid')return 'مفتاح الترخيص المحفوظ غير صالح — التطبيق يعمل بوضعه الأساسي وبياناتك كما هي';
+  if(LIC.status==='grace')return 'انتهى الترخيص — فترة سماح ٣٠ يومًا قبل تقييد مزايا الطبعة (بياناتك لا تُمس أبدًا)';
+  if(LIC.status==='expired')return 'انتهت فترة السماح — مزايا الطبعة مقيدة، وبياناتك متاحة كاملة دائمًا';
+  const p=LIC.payload||{};return 'ترخيص '+( {personal:'شخصية',professional:'احترافية',agency:'وكالة'}[p.edition]||p.edition||'' )+' — '+ (p.buyer||'') + (p.expires?(' · ينتهي '+p.expires):' · بلا انتهاء');
+}
+/* ===== وضع العرض التجريبي (بيانات محايدة معزولة) ===== */
+function demoState(){
+  const t=nowISO();const s=migrateState({version:2,brands:[{id:'demo-brand',nameAr:'علامة تجريبية',nameEn:'Demo Brand',logo:'تجريبي | Demo',primary:'#0B3D66',accent:'#C09A4E',editions:['فصحى','English'],tone:'نبرة تجريبية محايدة لأغراض العرض فقط.',voices:['صوت تجريبي'],banned:['بيانات حقيقية في وضع العرض'],policy:'وضع عرض تجريبي: كل البيانات هنا وهمية ومُعلنة كتجريبية.'}],jobs:[{id:'demo-job-1',brandId:'demo-brand',type:'فيديو برومو',workflow:'promo',status:'review',title:'مهمة تجريبية: برومو تعريفي',language:'فصحى',platform:'YouTube',size:'16:9',brief:'مهمة وهمية لعرض رحلة العمل: بريف، إنتاج، مراجعة مالك، تصدير. ليست عملًا حقيقيًا.',audience:'جمهور العرض',objective:'إظهار سير العمل',message:'—',visual:'—',voice:'—',duration:'٣٠ ثانية',cta:'—',slot:'غير محدد بعد',assets:'',next:'اعتماد تجريبي',notes:'بيانات عرض محايدة.',reviewNote:'',approvedAt:'',createdAt:t,updatedAt:t,ownerApproved:false,seeded:false,realQueue:false,steps:WORKFLOWS.promo.steps.map((label,i)=>({id:uid(),label,done:i<4}))}]});
+  return s;
+}
+function inDemo(){try{return !!localStorage.getItem(DEMO_LS);}catch(e){return false;}}
+function enterDemo(){
+  try{const raw=localStorage.getItem(LS_KEY);if(raw)localStorage.setItem(DEMO_LS,raw);}catch(e){}
+  state=demoState();save();render();fillBrandForm();showToast('دخلت وضع العرض التجريبي — بياناتك الحقيقية محفوظة وستعود كما هي عند الخروج.');
+}
+function exitDemo(){
+  try{const raw=localStorage.getItem(DEMO_LS);if(raw){localStorage.setItem(LS_KEY,raw);localStorage.removeItem(DEMO_LS);}}catch(e){}
+  state=loadState();render();fillBrandForm();showToast('خرجت من العرض التجريبي — عادت بياناتك الحقيقية سليمة.');
+}
+function storageUsage(){
+  let bytes=0;try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);bytes+=(k.length+(localStorage.getItem(k)||'').length)*2;}}catch(e){}
+  return {bytes,pct:Math.min(100,Math.round(bytes/(5*1024*1024)*100))};
+}
+</script>
+
+<script>
+'use strict';
+/* ===== بناء واجهات v2 (تبويبات وأقسام جديدة تُبنى برمجيًا) ===== */
+const V2_STYLE=document.createElement('style');
+V2_STYLE.textContent=`
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.cal-day{border:1.5px solid var(--line);border-radius:12px;min-height:86px;padding:6px;background:#fff;font-size:13px}
+.cal-day.dim{opacity:.38}.cal-day.today{border-color:var(--gold2);background:#FFFBEA}.cal-day.dragover{border-color:var(--gold);background:#FFF4CC}
+.cal-day b{display:block;color:var(--navy);font-size:14px}
+.cal-chip{display:block;width:100%;text-align:start;border:1px solid var(--line);background:var(--soft);border-radius:8px;padding:2px 6px;margin:3px 0;font-size:12.5px;cursor:grab;color:var(--ink)}
+.badge-due{display:inline-flex;border-radius:999px;padding:1px 9px;font-size:13.5px;font-weight:800}
+.badge-due.overdue{background:var(--red-bg);color:var(--red);border:1px solid #E5aaa5}
+.badge-due.today{background:var(--amber-bg);color:var(--amber);border:1px solid #E6CF72}
+.badge-pri{background:#EEF6FF;color:var(--navy);border:1px solid var(--line)}
+.bar-row{display:grid;grid-template-columns:130px 1fr 44px;gap:10px;align-items:center;margin:6px 0;font-size:16px}
+.bar-track{background:var(--soft);border-radius:99px;height:16px;overflow:hidden}.bar-fill{height:100%;background:var(--navy);border-radius:99px}
+.hist-item,.cmt-item{border-inline-start:3px solid var(--line);padding:6px 10px;margin:7px 0;background:#F8FAFA;border-radius:8px;font-size:15.5px}
+#intakeOverlay{position:fixed;inset:0;z-index:9000;background:var(--bg);overflow-y:auto;display:none;padding:22px 14px}
+#intakeOverlay.open{display:block}
+.rec-dot{width:14px;height:14px;border-radius:50%;background:var(--red);display:inline-block;animation:fade 1s infinite alternate}
+select,input[type="date"]{border:1.5px solid #BFCFD9;border-radius:12px;background:#fff;color:var(--ink);padding:11px 13px;min-height:50px;width:100%}
+`;
+document.head.appendChild(V2_STYLE);
+function addTab(viewId,label){
+  const nav=$q('.tabs');if(!nav||$q('.tab[data-view="'+viewId+'"]'))return;
+  const b=document.createElement('button');b.className='tab';b.dataset.view=viewId;b.type='button';b.textContent=label;
+  b.addEventListener('click',()=>{$$('.tab').forEach(t=>t.classList.toggle('active',t===b));goView(viewId);renderV2();});
+  nav.appendChild(b);
+}
+function addSection(viewId,html){
+  if(document.getElementById(viewId))return;
+  const main=$q('main');const s=document.createElement('section');s.id=viewId;s.className='view';s.innerHTML=html;main.appendChild(s);return s;
+}
+addTab('calendarView','التقويم');
+addTab('servicesView','الخدمات والقوالب والأشخاص');
+addTab('requestsView','طلبات العملاء');
+addTab('statsView','الإحصائيات');
+addTab('recorderView','تسجيل بصوتك');
+let calCursor=new Date();calCursor.setDate(1);
+addSection('calendarView',`
+  <div class="hero"><div><h2>تقويم الاستحقاق</h2><p>اسحب أي مهمة بين الأيام لتغيير تاريخ استحقاقها فقط — حالتها واعتماد المالك لا يتغيران أبدًا بالسحب هنا.</p></div>
+  <div style="display:flex;gap:8px;align-items:center"><button class="btn light" id="calPrev" type="button">‹ الشهر السابق</button><b id="calTitle"></b><button class="btn light" id="calNext" type="button">الشهر التالي ›</button></div></div>
+  <div class="cal-grid" id="calGrid"></div>
+  <div class="card" style="margin-top:16px"><h3>قائمة زمنية قادمة</h3><div id="calList"></div></div>`);
+addSection('servicesView',`
+  <div class="grid2">
+    <div class="card"><h2>كتالوج الخدمات العام</h2><p class="muted small">كل خدمة بمسار إنتاج وقالب بريف. اختيار الخدمة عند إنشاء مهمة يزرع مسارها وقالبها تلقائيًا.</p><div id="svcList"></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn gold" id="svcAdd" type="button">＋ خدمة جديدة</button></div></div>
+    <div class="card"><h2>مسارات مخصصة وقوالب بريف</h2><div id="wfCustomList"></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0"><button class="btn" id="wfAdd" type="button">＋ مسار مخصص</button><button class="btn light" id="typeAdd" type="button">＋ نوع محتوى مخصص</button></div>
+      <h3>مكتبة قوالب البريف</h3><div id="tplList"></div><p class="muted small">من تفاصيل أي مهمة: زر «حفظ كمهمة قالب». ومن هنا: «إنشاء مهمة من القالب».</p></div>
+  </div>
+  <div class="card" style="margin-top:16px"><h2>الأشخاص والأدوار المحلية</h2><p class="muted small">الأدوار لتنظيم العمل وتوثيقه على هذا الجهاز: الاعتماد وتسجيل «اعتماد المالك» لدور المالك فقط. اختر هويتك الحالية من لوحة الشغل (شريط «أنا الآن»).</p><div id="peopleList"></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn gold" id="personAdd" type="button">＋ شخص جديد</button></div></div>
+  <div class="card" style="margin-top:16px"><h2>إدارة العلامات</h2><p class="muted small">إضافة ونسخ وأرشفة وحذف آمن (الحذف ينقل المهام لعلامة تختارها صراحة — لا إسناد صامت ولا حذف مهام أبدًا) وتصدير/استيراد ملف علامة منفرد.</p><div id="brandAdminList"></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn gold" id="brandAdd" type="button">＋ علامة جديدة</button><button class="btn light" id="brandImportBtn" type="button">استيراد ملف علامة</button><input class="fileinput" id="brandImportFile" type="file" accept="application/json,.json"></div>
+  <div id="brandDeletePanel" style="display:none;margin-top:12px" class="notice warn"><b>حذف علامة:</b> <span id="brandDeleteName"></span><div class="field" style="margin:8px 0"><label for="brandDeleteTarget">انقل مهامها إلى علامة</label><select id="brandDeleteTarget"></select></div><button class="btn danger" id="brandDeleteConfirm" type="button">تأكيد الحذف الآمن</button> <button class="btn light" id="brandDeleteCancel" type="button">إلغاء</button></div></div>`);
+addSection('requestsView',`
+  <div class="hero"><div><h2>طلبات العملاء الواردة</h2><p>الطلبات المحفوظة من باب العملاء العام (<code>#intake</code>) على هذا الجهاز. حوّل أي طلب لمهمة بضغطة — تُنشأ بحالة «فكرة» مرتبطة بالخدمة والعميل.</p></div>
+  <div class="hero-stat"><b id="intakeCount">٠</b><span>طلب محفوظ على هذا الجهاز</span></div></div>
+  <div id="intakeList"></div>`);
+addSection('statsView',`
+  <div class="hero"><div><h2>لوحة الإحصائيات الإنتاجية</h2><p>محسوبة من سجل تغييرات المهام نفسه — لا أرقام مخترعة.</p></div>
+  <div><button class="btn gold" id="csvBtn" type="button">تصدير CSV لكل المهام</button></div></div>
+  <div class="grid2"><div class="card"><h3>الاعتمادات عبر الزمن</h3><div id="statApprovals"></div></div>
+  <div class="card"><h3>أرقام عامة</h3><div id="statGeneral"></div></div></div>
+  <div class="grid3" style="margin-top:16px"><div class="card"><h3>حسب العلامة</h3><div id="statBrands"></div></div>
+  <div class="card"><h3>حسب النوع</h3><div id="statTypes"></div></div>
+  <div class="card"><h3>حسب المنصة</h3><div id="statPlatforms"></div></div></div>`);
+addSection('recorderView',`
+  <div class="card"><h2>🎙️ تسجيل بصوتك</h2>
+  <p>سجّل بصوتك مباشرة من المتصفح. <b>التسجيل لا يُحفظ داخل الاستوديو</b> (حجمه كبير على ذاكرة المتصفح) — التنزيل هو التسليم: نزّل الملف وسلّمه مع طلبك أو أرفقه بمهمتك.</p>
+  <div id="studioRecorder"></div></div>`);
+/* شريط أدوات إضافي في لوحة الشغل: الهوية الحالية + فلاتر متقدمة */
+(function buildBoardExtras(){
+  const tb=$q('#boardView .toolbar');if(!tb)return;
+  const wrap=document.createElement('div');wrap.style.cssText='display:flex;gap:10px;flex-wrap:wrap;width:100%;margin-top:10px;align-items:end';
+  wrap.innerHTML=`
+    <div class="field"><label for="actorSelect">أنا الآن (الفاعل)</label><select id="actorSelect"></select></div>
+    <div class="field"><label for="statusFilter2">الحالة</label><select id="statusFilter2"><option value="all">كل الحالات</option>${STATUSES.map(s=>`<option value="${s.id}">${esc(s.label)}</option>`).join('')}</select></div>
+    <div class="field"><label for="priorityFilter">الأولوية</label><select id="priorityFilter"><option value="all">كل الأولويات</option><option value="high">عالية</option><option value="normal">عادية</option><option value="low">منخفضة</option></select></div>
+    <div class="field"><label for="assigneeFilter">المسؤول</label><select id="assigneeFilter"><option value="all">كل المسؤولين</option></select></div>
+    <div class="field grow"><label for="tagFilter">وسم</label><input id="tagFilter" type="text" placeholder="مثال: طلب عميل"></div>
+    <div class="field"><label for="sortSelect">الفرز</label><select id="sortSelect"><option value="updated">آخر تحديث</option><option value="due">تاريخ الاستحقاق</option><option value="priority">الأولوية</option><option value="progress">التقدّم</option></select></div>
+    <label class="checkline" style="margin:0"><input type="checkbox" id="overdueOnly"><span>المتأخرة فقط</span></label>
+    <div class="field"><label for="savedFilterSelect">فلاتر محفوظة</label><select id="savedFilterSelect"><option value="">— اختر —</option></select></div>
+    <button class="btn light" id="saveFilterBtn" type="button">حفظ الفلتر الحالي</button>`;
+  tb.appendChild(wrap);
+  ['statusFilter2','priorityFilter','assigneeFilter','sortSelect'].forEach(id=>{$q('#'+id).addEventListener('change',renderBoard);});
+  $q('#tagFilter').addEventListener('input',renderBoard);
+  $q('#overdueOnly').addEventListener('change',renderBoard);
+  $q('#actorSelect').addEventListener('change',e=>{try{localStorage.setItem(ACTOR_LS,e.target.value);}catch(_){} showToast('هويتك الحالية: '+currentActorName()+' ('+(ROLE_LABELS[currentActor().role]||'')+')');});
+  $q('#saveFilterBtn').addEventListener('click',()=>{
+    const name=prompt('اسم الفلتر المحفوظ:');if(!name||!name.trim())return;
+    state.savedFilters.push({id:uid(),name:name.trim(),q:$q('#searchInput').value||'',status:$q('#statusFilter2').value,priority:$q('#priorityFilter').value,tag:$q('#tagFilter').value||'',assignee:$q('#assigneeFilter').value,overdueOnly:$q('#overdueOnly').checked,sort:$q('#sortSelect').value});
+    save();renderV2();showToast('حُفظ الفلتر «'+name.trim()+'».');
+  });
+  $q('#savedFilterSelect').addEventListener('change',e=>{
+    const f=state.savedFilters.find(x=>x.id===e.target.value);if(!f)return;
+    $q('#searchInput').value=f.q||'';$q('#statusFilter2').value=f.status||'all';$q('#priorityFilter').value=f.priority||'all';$q('#tagFilter').value=f.tag||'';$q('#assigneeFilter').value=f.assignee||'all';$q('#overdueOnly').checked=!!f.overdueOnly;$q('#sortSelect').value=f.sort||'updated';renderBoard();
+  });
+})();
+/* فلاتر متقدمة فوق filteredJobs الأصلية */
+const _filteredJobs=filteredJobs;
+filteredJobs=function(){
+  let r=_filteredJobs();
+  const sf=$q('#statusFilter2'),pf=$q('#priorityFilter'),af=$q('#assigneeFilter'),tf2=$q('#tagFilter'),oo=$q('#overdueOnly'),so=$q('#sortSelect');
+  if(sf&&sf.value!=='all')r=r.filter(j=>j.status===sf.value);
+  if(pf&&pf.value!=='all')r=r.filter(j=>(j.priority||'normal')===pf.value);
+  if(af&&af.value!=='all')r=r.filter(j=>(j.assignee||'')===af.value);
+  if(tf2&&tf2.value.trim()){const t=tf2.value.trim();r=r.filter(j=>(j.tags||[]).some(x=>x.includes(t)));}
+  if(oo&&oo.checked)r=r.filter(j=>jobDueState(j)==='overdue');
+  const sort=so?so.value:'updated';const pw={high:0,normal:1,low:2};
+  r=r.slice().sort((a,b)=>{
+    if(sort==='due')return String(a.dueDate||'9999').localeCompare(String(b.dueDate||'9999'));
+    if(sort==='priority')return (pw[a.priority||'normal']-pw[b.priority||'normal']);
+    if(sort==='progress')return jobProgress(b)-jobProgress(a);
+    return String(b.updatedAt||'').localeCompare(String(a.updatedAt||''));
+  });
+  return r;
+};
+/* populateFilters موسّعة: خدمات مخصصة وأنواع ومسارات وأشخاص */
+const _populateFilters=populateFilters;
+populateFilters=function(){
+  _populateFilters();
+  const allTypes=TYPES.concat(state.customTypes||[]);
+  const tf=$q('#typeFilter');if(tf){const cur=tf.value;tf.innerHTML='<option value="all">كل الأنواع</option><option value="__videos">الفيديوهات (برومو + مقدم)</option>'+allTypes.map(t=>`<option value="${esc(t)}">${esc(t)}</option>`).join('');tf.value=[...tf.options].some(o=>o.value===cur)?cur:'all';}
+  const jt=$q('#jobType');if(jt){const cur=jt.value;jt.innerHTML=allTypes.map(t=>`<option value="${esc(t)}">${esc(t)}</option>`).join('');if(cur)jt.value=cur;}
+  const jw=$q('#jobWorkflow');if(jw){const cur=jw.value;jw.innerHTML=Object.entries(WORKFLOWS).map(([id,w])=>`<option value="${id}">${esc(w.name)}</option>`).join('')+(state.customWorkflows||[]).map(w=>`<option value="${esc(w.id)}">${esc(w.name)} (مخصص)</option>`).join('');if(cur)jw.value=cur;}
+  const js=$q('#jobService');if(js){const cur=js.value;js.innerHTML='<option value="">— بلا خدمة محددة —</option>'+(state.services||[]).filter(s=>!s.archived).map(s=>`<option value="${esc(s.id)}">${esc(s.name)}</option>`).join('');js.value=cur||'';}
+  const ja=$q('#jobAssignee');if(ja){const cur=ja.value;ja.innerHTML='<option value="">— بلا مسؤول —</option>'+actorList().map(p=>`<option value="${esc(p.name)}">${esc(p.name)} (${esc(ROLE_LABELS[p.role]||p.role)})</option>`).join('');ja.value=cur||'';}
+  const af=$q('#assigneeFilter');if(af){const cur=af.value;af.innerHTML='<option value="all">كل المسؤولين</option>'+actorList().map(p=>`<option value="${esc(p.name)}">${esc(p.name)}</option>`).join('');af.value=[...af.options].some(o=>o.value===cur)?cur:'all';}
+  const ac=$q('#actorSelect');if(ac){ac.innerHTML=actorList().map(p=>`<option value="${esc(p.id)}">${esc(p.name)} — ${esc(ROLE_LABELS[p.role]||p.role)}</option>`).join('');ac.value=currentActor().id;}
+  const sfs=$q('#savedFilterSelect');if(sfs){const cur=sfs.value;sfs.innerHTML='<option value="">— اختر —</option>'+(state.savedFilters||[]).map(f=>`<option value="${esc(f.id)}">${esc(f.name)}</option>`).join('');sfs.value=cur||'';}
+};
+</script>
+
+<script>
+'use strict';
+/* ===== renderV2: رسم كل الأقسام الجديدة + شارات اللوحة ===== */
+function barsHTML(map){
+  const entries=Object.entries(map);if(!entries.length)return '<p class="muted">لا بيانات بعد.</p>';
+  const max=Math.max(...entries.map(e=>e[1]),1);
+  return entries.map(([k,v])=>`<div class="bar-row"><span>${esc(k)}</span><span class="bar-track"><span class="bar-fill" style="display:block;width:${Math.round(v/max*100)}%"></span></span><b>${v}</b></div>`).join('');
+}
+function renderCalendar(){
+  const grid=$q('#calGrid');if(!grid)return;
+  const y=calCursor.getFullYear(),m=calCursor.getMonth();
+  $q('#calTitle').textContent=calCursor.toLocaleDateString('ar-EG-u-ca-gregory',{year:'numeric',month:'long'});
+  const firstDay=new Date(y,m,1).getDay();const days=new Date(y,m+1,0).getDate();
+  const todayStr=new Date().toLocaleDateString('en-CA');
+  let html='';
+  for(let i=0;i<firstDay;i++)html+='<div class="cal-day dim"></div>';
+  for(let d=1;d<=days;d++){
+    const ds=y+'-'+String(m+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');
+    const dayJobs=state.jobs.filter(j=>j.dueDate===ds);
+    html+=`<div class="cal-day ${ds===todayStr?'today':''}" data-date="${ds}"><b>${d}</b>${dayJobs.map(j=>`<button type="button" class="cal-chip" draggable="true" data-caljob="${esc(j.id)}" title="${esc(j.title)}">${esc(j.title.slice(0,26))}</button>`).join('')}</div>`;
+  }
+  grid.innerHTML=html;
+  $$('#calGrid [data-caljob]').forEach(ch=>{ch.addEventListener('dragstart',e=>{e.dataTransfer.setData('text/plain',ch.dataset.caljob);});ch.addEventListener('click',()=>openDetails(ch.dataset.caljob));});
+  $$('#calGrid .cal-day[data-date]').forEach(cell=>{
+    cell.addEventListener('dragover',e=>{e.preventDefault();cell.classList.add('dragover');});
+    cell.addEventListener('dragleave',()=>cell.classList.remove('dragover'));
+    cell.addEventListener('drop',e=>{e.preventDefault();cell.classList.remove('dragover');const id=e.dataTransfer.getData('text/plain');const job=state.jobs.find(j=>j.id===id);if(job&&job.dueDate!==cell.dataset.date){calendarMove(job,cell.dataset.date);save();render();showToast('تغيّر تاريخ الاستحقاق فقط — الحالة والاعتماد لم يتغيّرا.');}});
+  });
+  const upcoming=state.jobs.filter(j=>j.dueDate&&jobDueState(j)!=='').concat(state.jobs.filter(j=>j.dueDate&&jobDueState(j)==='').sort((a,b)=>a.dueDate.localeCompare(b.dueDate)).slice(0,8));
+  $q('#calList').innerHTML=upcoming.length?upcoming.map(j=>{const ds=jobDueState(j);return `<div class="hist-item"><b>${esc(j.title)}</b> — الاستحقاق: ${esc(j.dueDate)} ${ds==='overdue'?'<span class="badge-due overdue">متأخرة</span>':ds==='today'?'<span class="badge-due today">تستحق اليوم</span>':''} · ${esc(statusLabel(j.status))} <button class="iconbtn" data-calopen="${esc(j.id)}" type="button">فتح</button></div>`;}).join(''):'<p class="muted">لا مهام مؤرّخة بعد — ضع تاريخ استحقاق من تعديل أي مهمة.</p>';
+  $$('#calList [data-calopen]').forEach(b=>b.addEventListener('click',()=>openDetails(b.dataset.calopen)));
+}
+function renderServices(){
+  const el=$q('#svcList');if(!el)return;
+  el.innerHTML=(state.services||[]).map(s=>`<div class="hist-item"><b>${esc(s.name)}</b> ${s.archived?'<span class="pill">مؤرشفة</span>':''}<br><span class="muted small">النوع: ${esc(s.type)} · خطوات: ${(s.steps||[]).length} · قالب: ${esc((s.briefTemplate||'').slice(0,80))}…</span><br>
+  <button class="iconbtn" data-svc-new="${esc(s.id)}" type="button">مهمة بهذه الخدمة</button>
+  <button class="iconbtn" data-svc-edit="${esc(s.id)}" type="button">تعديل الخطوات/القالب</button>
+  <button class="iconbtn" data-svc-arch="${esc(s.id)}" type="button">${s.archived?'إلغاء الأرشفة':'أرشفة'}</button></div>`).join('')||'<p class="muted">لا خدمات.</p>';
+  $$('#svcList [data-svc-new]').forEach(b=>b.addEventListener('click',()=>{openJobForm();const s=state.services.find(x=>x.id===b.dataset.svcNew);if(s){$q('#jobService').value=s.id;$q('#jobType').value=s.type;if(s.workflow)$q('#jobWorkflow').value=s.workflow;if(s.briefTemplate&&!$q('#jobBrief').value)$q('#jobBrief').value=s.briefTemplate;}}));
+  $$('#svcList [data-svc-edit]').forEach(b=>b.addEventListener('click',()=>{const s=state.services.find(x=>x.id===b.dataset.svcEdit);if(!s)return;const steps=prompt('خطوات مسار الخدمة (سطر لكل خطوة):',(s.steps||[]).join('\n'));if(steps===null)return;const tpl=prompt('قالب البريف الافتراضي:',s.briefTemplate||'');if(tpl===null)return;s.steps=lines(steps);s.briefTemplate=tpl;save();renderV2();showToast('حُدّثت الخدمة.');}));
+  $$('#svcList [data-svc-arch]').forEach(b=>b.addEventListener('click',()=>{const s=state.services.find(x=>x.id===b.dataset.svcArch);if(s){s.archived=!s.archived;save();render();showToast('حُدّثت أرشفة الخدمة.');}}));
+  const wf=$q('#wfCustomList');
+  wf.innerHTML=((state.customWorkflows||[]).map(w=>`<div class="hist-item"><b>${esc(w.name)}</b> — ${(w.steps||[]).length} خطوة <button class="iconbtn" data-wf-del="${esc(w.id)}" type="button">حذف</button></div>`).join('')||'<p class="muted small">لا مسارات مخصصة بعد.</p>')+((state.customTypes||[]).length?('<p class="small"><b>أنواع مخصصة:</b> '+state.customTypes.map(esc).join('، ')+'</p>'):'');
+  $$('#wfCustomList [data-wf-del]').forEach(b=>b.addEventListener('click',()=>{state.customWorkflows=state.customWorkflows.filter(w=>w.id!==b.dataset.wfDel);save();render();}));
+  const tpl=$q('#tplList');
+  tpl.innerHTML=(state.templates||[]).map(t=>`<div class="hist-item"><b>${esc(t.name)}</b> <button class="iconbtn primary" data-tpl-use="${esc(t.id)}" type="button">إنشاء مهمة من القالب</button> <button class="iconbtn" data-tpl-del="${esc(t.id)}" type="button">حذف</button></div>`).join('')||'<p class="muted small">لا قوالب محفوظة بعد.</p>';
+  $$('#tplList [data-tpl-use]').forEach(b=>b.addEventListener('click',()=>{const t=state.templates.find(x=>x.id===b.dataset.tplUse);if(!t)return;openJobForm();const d=t.data||{};['jobBrand','jobType','jobTitle','jobLanguage','jobWorkflow','jobPlatform','jobSize','jobBrief','jobAudience','jobObjective','jobMessage','jobVisual','jobVoice','jobDuration','jobCta','jobSlot','jobNext','jobNotes'].forEach(k=>{const map={jobBrand:'brandId',jobType:'type',jobTitle:'title',jobLanguage:'language',jobWorkflow:'workflow',jobPlatform:'platform',jobSize:'size',jobBrief:'brief',jobAudience:'audience',jobObjective:'objective',jobMessage:'message',jobVisual:'visual',jobVoice:'voice',jobDuration:'duration',jobCta:'cta',jobSlot:'slot',jobNext:'next',jobNotes:'notes'};const el2=$q('#'+k);if(el2&&d[map[k]]!=null)el2.value=d[map[k]];});showToast('طُبّق القالب «'+t.name+'» — راجع واحفظ.');}));
+  $$('#tplList [data-tpl-del]').forEach(b=>b.addEventListener('click',()=>{state.templates=state.templates.filter(t=>t.id!==b.dataset.tplDel);save();renderV2();}));
+  const pl=$q('#peopleList');
+  pl.innerHTML=actorList().map(p=>`<div class="hist-item"><b>${esc(p.name)}</b> — ${esc(ROLE_LABELS[p.role]||p.role)} ${p.id!=='owner'?`<button class="iconbtn" data-person-del="${esc(p.id)}" type="button">حذف</button>`:''}</div>`).join('');
+  $$('#peopleList [data-person-del]').forEach(b=>b.addEventListener('click',()=>{state.people=state.people.filter(p=>p.id!==b.dataset.personDel);save();render();}));
+  const ba=$q('#brandAdminList');
+  ba.innerHTML=state.brands.map(b=>`<div class="hist-item"><b>${esc(b.nameAr)}</b> ${b.archived?'<span class="pill">مؤرشفة</span>':''} — مهامها: ${state.jobs.filter(j=>j.brandId===b.id).length}<br>
+  <button class="iconbtn" data-ba-copy="${esc(b.id)}" type="button">نسخ</button>
+  <button class="iconbtn" data-ba-export="${esc(b.id)}" type="button">تصدير ملف العلامة</button>
+  <button class="iconbtn" data-ba-arch="${esc(b.id)}" type="button">${b.archived?'إلغاء الأرشفة':'أرشفة'}</button>
+  <button class="iconbtn" data-ba-del="${esc(b.id)}" type="button">حذف آمن…</button></div>`).join('');
+  $$('#brandAdminList [data-ba-copy]').forEach(b=>b.addEventListener('click',()=>{if(!licHas('brands-unlimited')&&state.brands.length>=3){showToast('طبعة الترخيص الحالية تسمح بـ ٣ علامات كحد أقصى.');return;}const src=brandById(b.dataset.baCopy);const name=prompt('اسم النسخة الجديدة:',src.nameAr+' — نسخة');if(!name)return;const nb=JSON.parse(JSON.stringify(src));nb.id=uid();nb.nameAr=name;state.brands.push(nb);save();render();showToast('نُسخت العلامة.');}));
+  $$('#brandAdminList [data-ba-export]').forEach(b=>b.addEventListener('click',()=>{const br=brandById(b.dataset.baExport);download(br.nameAr.replace(/[\\/:*?"<>|]/g,'-')+' - علامة.json',JSON.stringify({app:'content-studio-brand',brand:br},null,2),'application/json;charset=utf-8');}));
+  $$('#brandAdminList [data-ba-arch]').forEach(b=>b.addEventListener('click',()=>{const br=brandById(b.dataset.baArch);br.archived=!br.archived;save();render();}));
+  $$('#brandAdminList [data-ba-del]').forEach(b=>b.addEventListener('click',()=>{const br=brandById(b.dataset.baDel);$q('#brandDeletePanel').style.display='block';$q('#brandDeleteName').textContent='«'+br.nameAr+'» ('+state.jobs.filter(j=>j.brandId===br.id).length+' مهمة)';$q('#brandDeleteTarget').innerHTML=state.brands.filter(x=>x.id!==br.id).map(x=>`<option value="${esc(x.id)}">${esc(x.nameAr)}</option>`).join('');$q('#brandDeleteConfirm').dataset.brand=br.id;$q('#brandDeletePanel').scrollIntoView({behavior:'smooth'});}));
+}
+let pendingDeleteBrand=null;
+function renderRequests(){
+  const list=$q('#intakeList');if(!list)return;
+  let reqs=[];try{reqs=JSON.parse(localStorage.getItem(INTAKE_LS)||'[]');}catch(e){}
+  $q('#intakeCount').textContent=reqs.length;
+  list.innerHTML=reqs.length?reqs.map(r=>`<div class="card" style="margin-bottom:12px"><div class="meta"><span class="pill">${esc((state.services.find(s=>s.id===r.serviceId)||{}).name||'خدمة')}</span><span class="pill">${esc(r.status==='archived'?'مؤرشف':'جديد')}</span><span class="pill">${fmtDate(r.at)}</span>${r.hasRecording?'<span class="pill real">معه تسجيل صوتي (سُلّم كملف)</span>':''}</div>
+  <h3 style="margin:4px 0">${esc(r.name||'عميل')}</h3><p class="muted small">${esc(r.contact||'')} · المطلوب: ${esc(r.due||'—')} · المدة/المقاس: ${esc(r.durationSize||'—')}</p><p style="white-space:pre-wrap">${esc(r.desc||'')}</p>
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn gold small" data-req-job="${esc(r.id)}" type="button">تحويل لمهمة</button><button class="btn light small" data-req-arch="${esc(r.id)}" type="button">${r.status==='archived'?'إلغاء الأرشفة':'أرشفة'}</button><button class="btn danger small" data-req-del="${esc(r.id)}" type="button">حذف</button></div></div>`).join(''):'<div class="empty">لا طلبات واردة بعد. شارك رابط الباب العام: <code>#intake</code> في نهاية رابط الاستوديو.</div>';
+  const writeBack=a=>{try{localStorage.setItem(INTAKE_LS,JSON.stringify(a));}catch(e){}};
+  $$('#intakeList [data-req-job]').forEach(b=>b.addEventListener('click',()=>{const r=reqs.find(x=>x.id===b.dataset.reqJob);if(!r)return;const job=intakeToJob(r,state.services,state.brands);state.jobs.unshift(job);r.status='archived';writeBack(reqs);save();render();showToast('تحوّل الطلب إلى مهمة بحالة «فكرة».');goView('boardView');}));
+  $$('#intakeList [data-req-arch]').forEach(b=>b.addEventListener('click',()=>{const r=reqs.find(x=>x.id===b.dataset.reqArch);if(r){r.status=r.status==='archived'?'new':'archived';writeBack(reqs);renderRequests();}}));
+  $$('#intakeList [data-req-del]').forEach(b=>b.addEventListener('click',()=>{if(confirm('حذف هذا الطلب نهائيًا؟')){writeBack(reqs.filter(x=>x.id!==b.dataset.reqDel));renderRequests();}}));
+}
+function renderStatsV2(){
+  if(!$q('#statApprovals'))return;
+  const months={};let apprTimes=[];
+  state.jobs.forEach(j=>{(j.history||[]).filter(h=>h.action==='approve').forEach(h=>{const k=String(h.at||'').slice(0,7);if(k)months[k]=(months[k]||0)+1;});if(j.approvedAt&&j.createdAt){const d=(new Date(j.approvedAt)-new Date(j.createdAt))/86400000;if(!isNaN(d)&&d>=0)apprTimes.push(d);}});
+  $q('#statApprovals').innerHTML=Object.keys(months).length?barsHTML(months):'<p class="muted">لا اعتمادات مسجلة في السجل بعد (تُسجَّل من الآن فصاعدًا).</p>';
+  const avg=apprTimes.length?(apprTimes.reduce((a,b)=>a+b,0)/apprTimes.length).toFixed(1):'—';
+  $q('#statGeneral').innerHTML=`<dl class="kv"><dt>إجمالي المهام</dt><dd>${state.jobs.length}</dd><dt>معتمدة</dt><dd>${state.jobs.filter(j=>j.ownerApproved).length}</dd><dt>جاهزة للتصدير</dt><dd>${state.jobs.filter(j=>j.status==='export').length}</dd><dt>متأخرة الآن</dt><dd>${state.jobs.filter(j=>jobDueState(j)==='overdue').length}</dd><dt>متوسط زمن الاعتماد</dt><dd>${avg==='—'?'—':avg+' يوم (من الإنشاء لتسجيل الاعتماد)'}</dd><dt>تعليقات موثقة</dt><dd>${state.jobs.reduce((a,j)=>a+(j.comments||[]).length,0)}</dd></dl>`;
+  const byBrand={},byType={},byPlat={};
+  state.jobs.forEach(j=>{byBrand[brandById(j.brandId).nameAr]=(byBrand[brandById(j.brandId).nameAr]||0)+1;byType[j.type||'—']=(byType[j.type||'—']||0)+1;byPlat[j.platform||'بلا منصة']=(byPlat[j.platform||'بلا منصة']||0)+1;});
+  $q('#statBrands').innerHTML=barsHTML(byBrand);$q('#statTypes').innerHTML=barsHTML(byType);$q('#statPlatforms').innerHTML=barsHTML(byPlat);
+}
+function renderBoardBadges(){
+  $$('#board .job').forEach(card=>{
+    const job=state.jobs.find(j=>j.id===card.dataset.id);if(!job)return;
+    const meta=card.querySelector('.meta');if(!meta)return;
+    const ds=jobDueState(job);
+    if(ds)meta.insertAdjacentHTML('beforeend',`<span class="badge-due ${ds}">${ds==='overdue'?'متأخرة':'تستحق اليوم'}${job.dueDate?' · '+esc(job.dueDate):''}</span>`);
+    else if(job.dueDate)meta.insertAdjacentHTML('beforeend',`<span class="pill">الاستحقاق: ${esc(job.dueDate)}</span>`);
+    if(job.priority&&job.priority!=='normal')meta.insertAdjacentHTML('beforeend',`<span class="pill badge-pri">أولوية ${job.priority==='high'?'عالية':'منخفضة'}</span>`);
+    if(job.clientName)meta.insertAdjacentHTML('beforeend',`<span class="pill">العميل: ${esc(job.clientName)}</span>`);
+    if(job.reviewRound>1)meta.insertAdjacentHTML('beforeend',`<span class="pill real">جولة مراجعة ${job.reviewRound}</span>`);
+    const acts=card.querySelector('.card-actions');
+    if(acts&&!acts.querySelector('[data-dup]')){const b=document.createElement('button');b.className='iconbtn';b.type='button';b.dataset.dup='1';b.textContent='تكرار';b.addEventListener('click',()=>{const copy=JSON.parse(JSON.stringify(job));copy.id=uid();copy.title=job.title+' — نسخة';copy.status='idea';copy.ownerApproved=false;copy.approvedAt='';copy.createdAt=nowISO();copy.updatedAt=nowISO();copy.history=[{id:uid(),action:'create',detail:'نُسخت من مهمة: '+job.title,by:currentActorName(),at:nowISO()}];state.jobs.unshift(copy);save();render();showToast('كُرّرت المهمة بحالة «فكرة» وبلا اعتماد.');});acts.appendChild(b);}
+  });
+}
+function renderV2(){
+  populateFilters();
+  renderBoardBadges();
+  renderCalendar();renderServices();renderRequests();renderStatsV2();
+  const licEl=$q('#licStatus');if(licEl)licEl.textContent=licBadgeText();
+  const su=storageUsage();const sm=$q('#storageMeter');if(sm){sm.innerHTML=`استخدام ذاكرة المتصفح المحلية: <b>${(su.bytes/1024).toFixed(0)} KB</b> تقريبًا (${su.pct}٪ من حد ~٥MB) ${su.pct>=80?'<span class="badge-due overdue">تنبيه: قاربت الامتلاء — صدّر نسخة وقلّل البيانات</span>':''}<div class="bar-track" style="margin-top:6px"><span class="bar-fill" style="display:block;width:${su.pct}%"></span></div>`;}
+  const demoBtn=$q('#demoToggleBtn');if(demoBtn)demoBtn.textContent=inDemo()?'خروج من وضع العرض التجريبي (عودة لبياناتي)':'دخول وضع العرض التجريبي (بيانات محايدة)';
+  const licBadge=$q('#licBadgeTop');if(licBadge)licBadge.textContent=LIC.status==='active'?('مرخّص: '+(LIC.payload.buyer||'')):(LIC.status==='grace'?'ترخيص: فترة سماح':'وضع تجريبي');
+}
+const _renderV2Base=render;
+render=function(){_renderV2Base();renderV2();};
+/* تفاصيل المهمة: تعليقات + سجل + طلب تعديلات + حزمة تسليم */
+const _openDetails=openDetails;
+openDetails=function(id){
+  _openDetails(id);
+  const job=state.jobs.find(j=>j.id===id);if(!job)return;
+  const host=$q('#detailContent');if(!host)return;
+  const extra=document.createElement('div');extra.style.marginTop='14px';
+  extra.innerHTML=`
+  <div class="grid2">
+    <div class="card" style="box-shadow:none;padding:17px">
+      <h3>تعليقات المراجعة (جولة ${job.reviewRound||1})</h3>
+      <div>${(job.comments||[]).length?job.comments.map(c=>`<div class="cmt-item"><b>${esc(c.author||'—')}</b> <span class="muted small">(${esc(ROLE_LABELS[c.role]||c.role||'')}) · ${fmtDate(c.at)}</span><br>${esc(c.text)}</div>`).join(''):'<p class="muted small">لا تعليقات بعد.</p>'}</div>
+      <div class="field"><label for="cmtText">تعليق جديد باسم: ${esc(currentActorName())} (${esc(ROLE_LABELS[currentActor().role]||'')})</label><textarea id="cmtText" style="min-height:64px"></textarea></div>
+      <button class="btn small" id="cmtAdd" type="button">إضافة التعليق</button>
+      ${job.status==='review'?'<button class="btn danger small" id="reqChangesBtn" type="button">طلب تعديلات (إرجاع للإنتاج)</button>':''}
+    </div>
+    <div class="card" style="box-shadow:none;padding:17px">
+      <h3>سجل التغييرات</h3>
+      <div>${(job.history||[]).length?job.history.slice().reverse().map(h=>`<div class="hist-item"><b>${esc(h.action)}</b> — ${esc(h.detail||'')}<br><span class="muted small">${esc(h.by||'')} · ${h.at?new Date(h.at).toLocaleString('ar-EG'):''}</span></div>`).join(''):'<p class="muted small">لا سجل بعد (يُبنى من الآن فصاعدًا).</p>'}</div>
+      <h3 style="margin-top:14px">حزمة التسليم</h3>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn gold small" id="reportBtn" type="button">تقرير HTML للطباعة/PDF</button><button class="btn light small" id="packBtn" type="button">حزمة «جاهز للتصدير» (بريف + JSON)</button><button class="btn soft small" id="tplSaveBtn" type="button">حفظ كمهمة قالب</button></div>
+      ${(job.assetsList||[]).length?('<h3 style="margin-top:14px">الأصول المنظمة</h3>'+job.assetsList.map(a=>`<div class="hist-item"><b>${esc(a.name||'أصل')}</b> ${a.kind?'· '+esc(a.kind):''}${a.url?`<br><span class="small">${esc(a.url)}</span>`:''}${a.note?`<br>${esc(a.note)}`:''}</div>`).join('')):''}
+    </div>
+  </div>`;
+  host.appendChild(extra);
+  $q('#cmtAdd').addEventListener('click',()=>{const t=$q('#cmtText').value.trim();if(!t){showToast('اكتب التعليق أولًا.');return;}const a=currentActor();(job.comments=job.comments||[]).push({id:uid(),author:a.name,role:a.role,text:t,at:nowISO()});job.updatedAt=nowISO();save();openDetails(job.id);showToast('أُضيف التعليق ووثّق باسمك ودورك.');});
+  const rc=$q('#reqChangesBtn');if(rc)rc.addEventListener('click',()=>{const note=prompt('ملاحظة التعديلات المطلوبة (إلزامية):');if(note===null)return;const r=requestChanges(job,note);if(!r.ok){showToast(r.msg);return;}save();render();openDetails(job.id);showToast('طُلبت التعديلات: رجعت المهمة للإنتاج وصُفّر الاعتماد وسُجّل الطلب.');});
+  $q('#reportBtn').addEventListener('click',()=>openReport(job));
+  $q('#packBtn').addEventListener('click',()=>{download(job.title.replace(/[\\/:*?"<>|]/g,'-')+' - حزمة تسليم.json',JSON.stringify({job,brief:buildBrief(job),brand:brandById(job.brandId),exportedAt:nowISO()},null,2),'application/json;charset=utf-8');showToast('نُزّلت حزمة التسليم (بيانات + بريف). والتقرير HTML من الزر المجاور.');});
+  $q('#tplSaveBtn').addEventListener('click',()=>{if(!licHas('templates')){showToast('حفظ القوالب المتقدم من مزايا الطبعة الاحترافية فأعلى.');return;}const name=prompt('اسم القالب:',job.title);if(!name)return;const data=JSON.parse(JSON.stringify(job));delete data.id;delete data.status;delete data.ownerApproved;state.templates.push({id:uid(),name:name.trim(),data});save();renderV2();showToast('حُفظت المهمة كقالب «'+name.trim()+'».');});
+};
+function openReport(job){
+  const b=brandById(job.brandId);const wl=loadWL();
+  const w=window.open('','_blank');if(!w){showToast('اسمح بالنوافذ المنبثقة لعرض التقرير.');return;}
+  const html='<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><title>تقرير مهمة — '+esc(job.title)+'</title><style>body{font-family:"Segoe UI",Tahoma,Arial,sans-serif;color:#172736;max-width:820px;margin:24px auto;padding:0 18px;line-height:1.8}h1{color:'+safeColor(b.primary,'#0B3D66')+'}pre{white-space:pre-wrap;background:#F4F1E9;border-radius:12px;padding:16px}.meta{color:#5D6D79}@media print{button{display:none}}</style></head><body>'
+  +'<p class="meta">'+esc(wl.appName||'استوديو المحتوى')+' — تقرير تسليم</p><h1>'+esc(job.title)+'</h1>'
+  +'<p class="meta">العلامة: '+esc(b.nameAr)+' · النوع: '+esc(job.type)+' · الحالة: '+esc(statusLabel(job.status))+' · اعتماد المالك: '+(job.ownerApproved?('مسجل '+fmtDate(job.approvedAt)):'غير مسجل')+' · جولة المراجعة: '+(job.reviewRound||1)+'</p>'
+  +'<h2>البريف الكامل</h2><pre>'+esc(buildBrief(job))+'</pre>'
+  +((job.history||[]).length?'<h2>سجل الاعتماد والتغييرات</h2>'+job.history.map(h=>'<p>• '+esc(h.action)+' — '+esc(h.detail||'')+' ('+esc(h.by||'')+')</p>').join(''):'')
+  +'<button onclick="window.print()">طباعة / حفظ PDF</button></body></html>';
+  w.document.write(html);w.document.close();
+}
+</script>
+
+<script>
+'use strict';
+/* ===== مسجّل الصوت (MediaRecorder) — قابل لإعادة الاستخدام ===== */
+function setupRecorder(container,onDone){
+  if(!container)return;
+  container.innerHTML=`
+    <div style="display:flex;gap:9px;flex-wrap:wrap;align-items:center">
+      <button class="btn gold" data-rec="start" type="button">● ابدأ التسجيل</button>
+      <button class="btn danger" data-rec="stop" type="button" disabled>■ إيقاف</button>
+      <button class="btn light" data-rec="redo" type="button" disabled>↺ إعادة التسجيل</button>
+      <span data-rec="timer" style="font-weight:900;color:var(--navy)">٠٠:٠٠</span>
+      <span data-rec="live" style="display:none"><span class="rec-dot"></span> جارٍ التسجيل…</span>
+    </div>
+    <audio data-rec="preview" controls style="width:100%;margin-top:10px;display:none"></audio>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><a class="btn" data-rec="download" style="display:none" download>⬇ تنزيل التسجيل</a></div>
+    <p class="muted small" data-rec="msg" role="status" aria-live="polite"></p>`;
+  const btnStart=container.querySelector('[data-rec="start"]'),btnStop=container.querySelector('[data-rec="stop"]'),btnRedo=container.querySelector('[data-rec="redo"]'),
+        timerEl=container.querySelector('[data-rec="timer"]'),liveEl=container.querySelector('[data-rec="live"]'),
+        prev=container.querySelector('[data-rec="preview"]'),dl=container.querySelector('[data-rec="download"]'),msg=container.querySelector('[data-rec="msg"]');
+  let mr=null,chunks=[],stream=null,startedAt=0,tick=null,blobUrl='';
+  function fmt(ms){const s=Math.floor(ms/1000);return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');}
+  function cleanup(){if(tick)clearInterval(tick);tick=null;if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;}liveEl.style.display='none';}
+  async function start(){
+    if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||typeof MediaRecorder==='undefined'){msg.textContent='متصفحك لا يدعم التسجيل الصوتي من هنا — جرّب متصفحًا حديثًا (Chrome/Edge/Firefox/Safari حديث).';return;}
+    try{stream=await navigator.mediaDevices.getUserMedia({audio:true});}
+    catch(e){msg.textContent='لم يُمنح إذن الميكروفون أو لا يوجد ميكروفون متاح — فعّل الإذن من إعدادات المتصفح وحاول تاني.';return;}
+    chunks=[];mr=new MediaRecorder(stream);
+    mr.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data);};
+    mr.onstop=()=>{
+      cleanup();
+      const blob=new Blob(chunks,{type:mr.mimeType||'audio/webm'});
+      if(blobUrl)URL.revokeObjectURL(blobUrl);blobUrl=URL.createObjectURL(blob);
+      prev.src=blobUrl;prev.style.display='block';
+      const ext=(blob.type.includes('mp4')?'m4a':blob.type.includes('ogg')?'ogg':'webm');
+      const stamp=new Date().toISOString().slice(0,19).replace(/[:T]/g,'-');
+      dl.href=blobUrl;dl.download='تسجيل-صوتي-'+stamp+'.'+ext;dl.style.display='inline-flex';
+      btnRedo.disabled=false;btnStart.disabled=false;btnStop.disabled=true;
+      msg.textContent='التسجيل جاهز: عاينه من المشغّل، ونزّله وسلّمه مع طلبك/مهمتك. التسجيل لا يُحفظ داخل الاستوديو.';
+      if(onDone)onDone({recorded:true,seconds:Math.round((Date.now()-startedAt)/1000)});
+    };
+    mr.start(250);startedAt=Date.now();btnStart.disabled=true;btnStop.disabled=false;btnRedo.disabled=true;prev.style.display='none';dl.style.display='none';
+    liveEl.style.display='inline-flex';timerEl.textContent='٠٠:٠٠';
+    tick=setInterval(()=>{timerEl.textContent=fmt(Date.now()-startedAt);},500);
+    msg.textContent='جارٍ التسجيل… اتكلم براحتك، واضغط «إيقاف» لما تخلّص.';
+  }
+  btnStart.addEventListener('click',start);
+  btnRedo.addEventListener('click',start);
+  btnStop.addEventListener('click',()=>{if(mr&&mr.state!=='inactive')mr.stop();});
+}
+/* ===== باب العملاء العام (#intake) ===== */
+(function buildIntake(){
+  const ov=document.createElement('div');ov.id='intakeOverlay';
+  ov.innerHTML=`
+  <div style="max-width:760px;margin:0 auto">
+    <div class="card" style="padding:26px">
+      <h2 style="color:var(--navy);margin-top:0">اطلب خدمة إعلامية 🎬</h2>
+      <p class="muted">تعليق صوتي، تسجيل بصوتك، فيديو، تصميم، بودكاست، لعبة تفاعلية… املأ الطلب وهنرجع لك. <b>هذا النموذج لا ينشر أي شيء ولا يطلب أي كلمة سر.</b></p>
+      <form id="intakeForm">
+        <div class="form-grid">
+          <div class="field"><label for="inService">الخدمة المطلوبة</label><select id="inService" required></select></div>
+          <div class="field"><label for="inName">اسمك / اسم الجهة</label><input id="inName" type="text" required></div>
+          <div class="field full"><label for="inContact">وسيلة التواصل (هاتف/واتساب/بريد)</label><input id="inContact" type="text" required></div>
+          <div class="field full"><label for="inDesc">اوصف اللي عايزه بالتفصيل</label><textarea id="inDesc" required></textarea></div>
+          <div class="field"><label for="inSize">المدة / المقاس المطلوب</label><input id="inSize" type="text" placeholder="مثال: ٤٥ ثانية · 9:16"></div>
+          <div class="field"><label for="inDue">الموعد المطلوب</label><input id="inDue" type="date"></div>
+          <div class="field full"><label for="inAudience">الجمهور المستهدف</label><input id="inAudience" type="text"></div>
+          <div class="field full"><label for="inNotes">ملاحظات إضافية</label><textarea id="inNotes" style="min-height:64px"></textarea></div>
+        </div>
+      </form>
+      <h3 style="color:var(--navy)">🎙️ عايز تسجل بصوتك؟</h3>
+      <p class="muted small">سجّل من هنا ونزّل الملف وسلّمه لنا مع الطلب بأي وسيلة. التسجيل لا يُرفع لأي خادم ولا يُحفظ في المتصفح.</p>
+      <div id="intakeRecorder"></div>
+      <label class="checkline"><input type="checkbox" id="inHasRec"><span>سجّلت بصوتي ونزّلت التسجيل — هسلّمه مع الطلب</span></label>
+      <button class="btn gold block" id="inSubmit" type="button" style="margin-top:12px">إرسال الطلب</button>
+      <div id="inAfter" style="display:none;margin-top:14px">
+        <div class="notice ok">اتحفظ طلبك على الجهاز ده وهيتحول لمهمة عمل عندنا. لإيصال الطلب فورًا استخدم أي زر تحت (التنزيل والنسخ يعملان دائمًا):</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn" id="inWhats" type="button" style="display:none">إرسال واتساب</button>
+          <button class="btn" id="inMail" type="button" style="display:none">إرسال بالبريد</button>
+          <button class="btn light" id="inDownload" type="button">تنزيل ملف الطلب</button>
+          <button class="btn soft" id="inCopy" type="button">نسخ الطلب</button>
+        </div>
+      </div>
+      <p class="muted small" style="margin-top:14px">خصوصيتك: الطلب يُحفظ على هذا الجهاز فقط ولا يغادره إلا بالطريقة اللي تختارها فوق.</p>
+    </div>
+  </div>`;
+  document.body.appendChild(ov);
+  const svcSel=ov.querySelector('#inService');
+  function fillServices(){svcSel.innerHTML=(state.services||[]).filter(s=>!s.archived).map(s=>`<option value="${esc(s.id)}">${esc(s.name)}</option>`).join('');}
+  fillServices();
+  setupRecorder(ov.querySelector('#intakeRecorder'),()=>{ov.querySelector('#inHasRec').checked=true;});
+  let lastReq=null;
+  function reqText(r){const svc=(state.services.find(s=>s.id===r.serviceId)||{}).name||'';return ['طلب خدمة إعلامية','الخدمة: '+svc,'الاسم: '+r.name,'التواصل: '+r.contact,'الوصف: '+r.desc,'المدة/المقاس: '+(r.durationSize||'—'),'الموعد: '+(r.due||'—'),'الجمهور: '+(r.audience||'—'),'ملاحظات: '+(r.notes||'—'),'تسجيل صوتي مرفق: '+(r.hasRecording?'نعم — يُسلَّم كملف':'لا')].join('\n');}
+  ov.querySelector('#inSubmit').addEventListener('click',()=>{
+    const form=ov.querySelector('#intakeForm');if(!form.reportValidity())return;
+    if(!licHas('intake')){showToast('باب العملاء من مزايا طبعة الوكالة في النسخ المرخّصة.');}
+    const r={id:uid(),serviceId:svcSel.value,name:ov.querySelector('#inName').value.trim(),contact:ov.querySelector('#inContact').value.trim(),desc:ov.querySelector('#inDesc').value.trim(),durationSize:ov.querySelector('#inSize').value.trim(),due:ov.querySelector('#inDue').value,audience:ov.querySelector('#inAudience').value.trim(),notes:ov.querySelector('#inNotes').value.trim(),hasRecording:ov.querySelector('#inHasRec').checked,at:nowISO(),status:'new'};
+    let arr=[];try{arr=JSON.parse(localStorage.getItem(INTAKE_LS)||'[]');}catch(e){}
+    arr.unshift(r);try{localStorage.setItem(INTAKE_LS,JSON.stringify(arr));}catch(e){}
+    lastReq=r;ov.querySelector('#inAfter').style.display='block';
+    const wa=ov.querySelector('#inWhats'),ml=ov.querySelector('#inMail');
+    if(CONFIG.WHATSAPP){wa.style.display='inline-flex';wa.onclick=()=>window.open('https://wa.me/'+CONFIG.WHATSAPP.replace(/\D/g,'')+'?text='+encodeURIComponent(reqText(r)),'_blank');}
+    if(CONFIG.EMAIL){ml.style.display='inline-flex';ml.onclick=()=>{location.href='mailto:'+CONFIG.EMAIL+'?subject='+encodeURIComponent('طلب خدمة إعلامية — '+r.name)+'&body='+encodeURIComponent(reqText(r));};}
+    ov.querySelector('#inDownload').onclick=()=>download('طلب-خدمة-'+r.name.replace(/[\\/:*?"<>|]/g,'-')+'.txt',reqText(r));
+    ov.querySelector('#inCopy').onclick=async()=>{showToast(await copyText(reqText(r))?'نُسخ الطلب — الصقه في أي وسيلة تواصل.':'تعذّر النسخ.');};
+    showToast('اتحفظ طلبك بنجاح ✓');
+    ov.querySelector('#inAfter').scrollIntoView({behavior:'smooth'});
+  });
+  if(location.hash.indexOf('#intake')===0){ov.classList.add('open');document.title='اطلب خدمة — استوديو المحتوى';}
+  window.addEventListener('hashchange',()=>{if(location.hash.indexOf('#intake')===0){ov.classList.add('open');fillServices();}else{ov.classList.remove('open');}});
+})();
+/* ===== وايت-ليبل + ترخيص + دليل موسّع ===== */
+function loadWL(){try{return JSON.parse(localStorage.getItem(WL_LS)||'{}')||{};}catch(e){return {};}}
+function applyWL(){
+  const wl=loadWL();if(!wl||!Object.keys(wl).length)return;
+  if(wl.appName){document.title=wl.appName;const h=$q('.titleblock h1');if(h)h.textContent=wl.appName;}
+  if(wl.logoText){const b=$q('.brandmark');if(b)b.innerHTML='<span style="font-weight:900;color:#fff;font-size:15px;text-align:center;padding:4px">'+esc(wl.logoText)+'</span>';}
+  if(wl.logoImg){const b=$q('.brandmark');if(b)b.innerHTML='<img src="'+wl.logoImg+'" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:15px">';}
+  const root=document.documentElement.style;
+  if(wl.primary&&safeColor(wl.primary,'')){root.setProperty('--navy',wl.primary);root.setProperty('--navy2',wl.primary);}
+  if(wl.accent&&safeColor(wl.accent,'')){root.setProperty('--gold',wl.accent);root.setProperty('--gold2',wl.accent);}
+  if(wl.footer){const f=$q('.footer');if(f)f.textContent=wl.footer;}
+}
+(function buildGuideExtras(){
+  const guide=$q('#guideView');if(!guide)return;
+  const card=document.createElement('div');card.className='card';card.style.marginTop='16px';
+  card.innerHTML=`
+    <h2>النسخة التجارية 2.0 — الترخيص والهوية والحدود</h2>
+    <p><b>حالة الترخيص:</b> <span id="licStatus">…</span> <span class="pill" id="licBadgeTop"></span></p>
+    <p class="muted small">الترخيص «ترخيص استخدام» يفتح مزايا الطبعات (شخصية: حتى ٣ علامات · احترافية: + قوالب وتقارير وبلا حد علامات · وكالة: + وايت-ليبل وباب عملاء). هو رادع قانوني لا حماية تقنية مطلقة ضد تعديل الملف — ونقوله للمشتري بصدق. <b>بياناتك لا تُحذف ولا تُقيَّد أبدًا مهما كانت حالة الترخيص.</b></p>
+    <div class="field"><label for="licKeyInput">مفتاح الترخيص</label><textarea id="licKeyInput" style="min-height:64px" placeholder="الصق مفتاح الترخيص هنا"></textarea></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn gold" id="licActivate" type="button">تفعيل/استبدال المفتاح</button><button class="btn light" id="licRemove" type="button">إزالة المفتاح (عودة للتجريبي)</button></div>
+    <p class="small" id="licMsg" role="status"></p>
+    <hr style="border:none;border-top:1px solid var(--line);margin:16px 0">
+    <h3>هوية العميل (White-label) — تُحفظ على الجهاز فقط ولا تُصدَّر مع نسخة البيانات</h3>
+    <div class="form-grid">
+      <div class="field"><label for="wlName">اسم التطبيق</label><input id="wlName" type="text"></div>
+      <div class="field"><label for="wlLogoText">نص شعار قصير</label><input id="wlLogoText" type="text"></div>
+      <div class="field"><label for="wlPrimary">اللون الأساسي</label><input id="wlPrimary" type="color"></div>
+      <div class="field"><label for="wlAccent">لون التمييز</label><input id="wlAccent" type="color"></div>
+      <div class="field full"><label for="wlFooter">نص التذييل</label><input id="wlFooter" type="text"></div>
+      <div class="field full"><label for="wlLogoFile">صورة شعار (اختياري — حد أقصى ~١٥٠KB، تُحفظ داخل المتصفح)</label><input id="wlLogoFile" type="file" accept="image/*"></div>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn" id="wlSave" type="button">حفظ وتطبيق الهوية</button><button class="btn light" id="wlReset" type="button">استعادة هوية الاستوديو</button></div>
+    <hr style="border:none;border-top:1px solid var(--line);margin:16px 0">
+    <h3>الذاكرة والعرض التجريبي</h3>
+    <p id="storageMeter" class="small"></p>
+    <button class="btn light" id="demoToggleBtn" type="button">دخول وضع العرض التجريبي</button>
+    <h3 style="margin-top:16px">ما هذا المنتج وحدوده — بصدق</h3>
+    <ul class="small" style="line-height:1.9">
+      <li>يعمل بالكامل على جهازك وبلا إنترنت بعد التحميل، وبياناتك لا تذهب لأي خادم — لذلك <b>لا توجد مزامنة فريق سحابية</b> ولا حسابات متعددة الأجهزة؛ الانتقال بين الأجهزة بملفات JSON واعية.</li>
+      <li>الأدوار (مالك/مُعِدّ/مراجع) لتنظيم العمل وتوثيقه على الجهاز المشترك، وليست نظام صلاحيات سحابيًا مُلزمًا.</li>
+      <li>الاستوديو <b>لا ينشر أبدًا</b> ولا يرتبط بأي حساب سوشيال — الاعتماد البشري من المالك هو آخر خطوة دائمًا، والتصدير فقط.</li>
+      <li>التسجيلات الصوتية تُنزَّل كملفات ولا تُحفظ داخل الاستوديو لحجمها.</li>
+      <li>باب العملاء (#intake) يحفظ الطلبات على جهاز من يملؤها ويوصلها بوسائل يدوية (واتساب/بريد/تنزيل/نسخ عند ضبط بيانات التواصل في CONFIG أعلى سكربت الباب).</li>
+    </ul>`;
+  guide.appendChild(card);
+  $q('#licActivate').addEventListener('click',async()=>{
+    const v=$q('#licKeyInput').value.trim();const msg=$q('#licMsg');
+    if(!v){msg.textContent='الصق المفتاح أولًا.';return;}
+    msg.textContent='جارٍ التحقق محليًا…';
+    const r=await licenceVerify(v);
+    if(!r.ok){msg.textContent='المفتاح غير صالح أو توقيعه لا يطابق — لم يتغير شيء.';return;}
+    try{localStorage.setItem(LIC_LS,v);}catch(e){}
+    await licenceRefresh();renderV2();
+    msg.textContent='فُعّل الترخيص: '+(r.payload.buyer||'')+' — طبعة '+(r.payload.edition||'')+'.';
+  });
+  $q('#licRemove').addEventListener('click',async()=>{try{localStorage.removeItem(LIC_LS);}catch(e){}await licenceRefresh();renderV2();$q('#licMsg').textContent='أُزيل المفتاح — رجع الوضع التجريبي وبياناتك كما هي.';});
+  $q('#demoToggleBtn').addEventListener('click',()=>{if(inDemo())exitDemo();else if(confirm('الدخول لوضع العرض هيخفي بياناتك الحقيقية مؤقتًا (محفوظة بأمان) ويعرض بيانات وهمية مُعلنة كتجريبية. متابعة؟'))enterDemo();renderV2();});
+  const wl=loadWL();
+  $q('#wlName').value=wl.appName||'';$q('#wlLogoText').value=wl.logoText||'';$q('#wlPrimary').value=safeColor(wl.primary,'#0B3D66');$q('#wlAccent').value=safeColor(wl.accent,'#C09A4E');$q('#wlFooter').value=wl.footer||'';
+  let pendingLogoImg=wl.logoImg||'';
+  $q('#wlLogoFile').addEventListener('change',e=>{
+    const f=e.target.files[0];if(!f)return;
+    if(f.size>150*1024){showToast('الصورة أكبر من ~١٥٠KB — صغّرها أولًا.');e.target.value='';return;}
+    const rd=new FileReader();rd.onload=()=>{pendingLogoImg=String(rd.result||'');showToast('حُملت صورة الشعار — اضغط «حفظ وتطبيق الهوية».');};rd.readAsDataURL(f);
+  });
+  $q('#wlSave').addEventListener('click',()=>{
+    if(!licHas('whitelabel')){showToast('الوايت-ليبل من مزايا طبعة الوكالة (وفي الوضع التجريبي متاح للتجربة).');}
+    const data={appName:$q('#wlName').value.trim(),logoText:$q('#wlLogoText').value.trim(),primary:$q('#wlPrimary').value,accent:$q('#wlAccent').value,footer:$q('#wlFooter').value.trim(),logoImg:pendingLogoImg};
+    try{localStorage.setItem(WL_LS,JSON.stringify(data));}catch(e){showToast('تعذّر الحفظ — الذاكرة ممتلئة غالبًا.');return;}
+    applyWL();showToast('طُبّقت الهوية الجديدة على هذه النسخة.');
+  });
+  $q('#wlReset').addEventListener('click',()=>{try{localStorage.removeItem(WL_LS);}catch(e){}location.reload();});
+})();
+/* ===== i18n: تبديل عربي/English للنصوص الرئيسية ===== */
+const I18N_EN={ 'الأبواب — الرئيسية':'Doors — Home','لوحة الشغل':'Work Board','مركز العلامات':'Brand Center','مسارات جاهزة':'Workflows','كيف يعمل؟':'How it works?','التقويم':'Calendar','الخدمات والقوالب والأشخاص':'Services, Templates & People','طلبات العملاء':'Client Requests','الإحصائيات':'Statistics','تسجيل بصوتك':'Voice Recorder','＋ مهمة جديدة':'＋ New Job','تنزيل نسخة البيانات':'Download data backup','🔒 قفل الآن':'🔒 Lock now','استيراد':'Import' };
+function applyLang(lang){
+  try{localStorage.setItem(LANG_LS,lang);}catch(e){}
+  document.documentElement.lang=(lang==='en'?'en':'ar');document.documentElement.dir=(lang==='en'?'ltr':'rtl');
+  $$('.tab').forEach(t=>{const ar=t.dataset.ar||t.textContent;t.dataset.ar=ar;if(lang==='en'&&I18N_EN[ar])t.textContent=I18N_EN[ar];else if(lang!=='en')t.textContent=ar;});
+  [['#newJobTop'],['#exportDataBtn'],['#lockNowBtn'],['#importDataBtn']].forEach(([sel])=>{const el=$q(sel);if(!el)return;const ar=el.dataset.ar||el.textContent;el.dataset.ar=ar;if(lang==='en'&&I18N_EN[ar])el.textContent=I18N_EN[ar];else if(lang!=='en')el.textContent=ar;});
+}
+(function addLangBtn(){
+  const acts=$q('.top-actions');if(!acts)return;
+  const b=document.createElement('button');b.className='btn ghost';b.type='button';b.id='langToggleBtn';b.textContent='English / عربي';
+  b.addEventListener('click',()=>{const cur=(()=>{try{return localStorage.getItem(LANG_LS)||'ar';}catch(e){return 'ar';}})();applyLang(cur==='en'?'ar':'en');showToast(cur==='en'?'رجعت الواجهة للعربية.':'Main UI switched to English (content stays as written).');});
+  acts.appendChild(b);
+})();
+/* ===== أحداث الأقسام الجديدة ===== */
+$q('#calPrev').addEventListener('click',()=>{calCursor.setMonth(calCursor.getMonth()-1);renderCalendar();});
+$q('#calNext').addEventListener('click',()=>{calCursor.setMonth(calCursor.getMonth()+1);renderCalendar();});
+$q('#csvBtn').addEventListener('click',()=>{
+  if(!licHas('reports')){showToast('تصدير التقارير من مزايا الطبعة الاحترافية فأعلى (متاح في التجريبي).');}
+  const head=['العنوان','العلامة','النوع','الحالة','الأولوية','الاستحقاق','المسؤول','العميل','معتمد','أُنشئت','آخر تحديث'];
+  const rows=state.jobs.map(j=>[j.title,brandById(j.brandId).nameAr,j.type,statusLabel(j.status),j.priority||'normal',j.dueDate||'',j.assignee||'',j.clientName||'',j.ownerApproved?'نعم':'لا',j.createdAt||'',j.updatedAt||'']);
+  const csv='﻿'+[head].concat(rows).map(r=>r.map(c=>'"'+String(c??'').replace(/"/g,'""')+'"').join(',')).join('\n');
+  download('content-studio-jobs.csv',csv,'text/csv;charset=utf-8');showToast('نُزّل ملف CSV بكل المهام.');
+});
+$q('#svcAdd').addEventListener('click',()=>{
+  const name=prompt('اسم الخدمة الجديدة:');if(!name||!name.trim())return;
+  const steps=prompt('خطوات مسارها (سطر لكل خطوة) — أو اتركها فارغة:','')||'';
+  state.services.push({id:uid(),name:name.trim(),type:'ملصق / منشور',workflow:'none',steps:lines(steps),briefTemplate:'',archived:false});
+  save();render();showToast('أُضيفت الخدمة «'+name.trim()+'» للكتالوج.');
+});
+$q('#wfAdd').addEventListener('click',()=>{
+  const name=prompt('اسم المسار المخصص:');if(!name||!name.trim())return;
+  const steps=prompt('خطواته (سطر لكل خطوة):','');if(steps===null)return;
+  state.customWorkflows.push({id:uid(),name:name.trim(),desc:'مسار مخصص',steps:lines(steps)});save();render();showToast('أُضيف المسار المخصص ويظهر في نموذج المهمة.');
+});
+$q('#typeAdd').addEventListener('click',()=>{const name=prompt('اسم نوع المحتوى الجديد:');if(!name||!name.trim())return;state.customTypes.push(name.trim());save();render();showToast('أُضيف النوع ويظهر في القوائم.');});
+$q('#personAdd').addEventListener('click',()=>{
+  const name=prompt('اسم الشخص:');if(!name||!name.trim())return;
+  const role=prompt('الدور: owner (مالك) / producer (مُعِدّ) / reviewer (مراجع)','producer');
+  if(!['owner','producer','reviewer'].includes(role)){showToast('دور غير معروف — لم يُضف أحد.');return;}
+  state.people.push({id:uid(),name:name.trim(),role});save();render();showToast('أُضيف «'+name.trim()+'» بدور '+(ROLE_LABELS[role]||role)+'.');
+});
+$q('#brandAdd').addEventListener('click',()=>{
+  if(!licHas('brands-unlimited')&&state.brands.length>=3){showToast('طبعة الترخيص الحالية تسمح بـ ٣ علامات كحد أقصى.');return;}
+  const name=prompt('اسم العلامة الجديدة (بالعربية):');if(!name||!name.trim())return;
+  state.brands.push({id:uid(),nameAr:name.trim(),nameEn:'',logo:name.trim(),primary:'#0B3D66',accent:'#C09A4E',editions:[],tone:'',voices:[],banned:[],policy:'',archived:false});
+  save();render();fillBrandForm();showToast('أُضيفت العلامة — عدّل ملفها من نموذج العلامات فوق.');
+});
+$q('#brandImportBtn').addEventListener('click',()=>$q('#brandImportFile').click());
+$q('#brandImportFile').addEventListener('change',e=>{
+  const f=e.target.files[0];if(!f)return;const rd=new FileReader();
+  rd.onload=()=>{try{const p=JSON.parse(rd.result);const b=p.brand||p;if(!b||!b.nameAr)throw new Error('bad');
+    const nb={id:uid(),nameAr:String(b.nameAr),nameEn:String(b.nameEn||''),logo:String(b.logo||b.nameAr),primary:safeColor(b.primary,'#0B3D66'),accent:safeColor(b.accent,'#C09A4E'),editions:Array.isArray(b.editions)?b.editions.map(String):[],tone:String(b.tone||''),voices:Array.isArray(b.voices)?b.voices.map(String):[],banned:Array.isArray(b.banned)?b.banned.map(String):[],policy:String(b.policy||''),archived:false};
+    state.brands.push(nb);save();render();showToast('استُوردت العلامة «'+nb.nameAr+'».');}catch(_){showToast('ملف العلامة غير صالح.');}};
+  rd.readAsText(f);e.target.value='';
+});
+$q('#brandDeleteCancel').addEventListener('click',()=>{$q('#brandDeletePanel').style.display='none';});
+$q('#brandDeleteConfirm').addEventListener('click',()=>{
+  const brandId=$q('#brandDeleteConfirm').dataset.brand;const target=$q('#brandDeleteTarget').value;
+  const r=deleteBrandSafe(state,brandId,target);
+  if(!r.ok){showToast(r.msg);return;}
+  $q('#brandDeletePanel').style.display='none';save();render();fillBrandForm();
+  showToast('حُذفت العلامة ونُقلت '+r.moved+' مهمة للعلامة البديلة — لم تُحذف أي مهمة.');
+});
+/* أصول منظمة داخل نموذج المهمة */
+window.renderAssetsList=function(job){
+  const host=$q('#jobAssetsList');if(!host)return;
+  const items=(job&&job.assetsList&&job.assetsList.length)?job.assetsList:[];
+  host.innerHTML=items.map((a,i)=>`<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0"><input type="text" data-asset="name" data-i="${i}" value="${esc(a.name||'')}" placeholder="اسم الأصل"><input type="text" data-asset="url" data-i="${i}" value="${esc(a.url||'')}" placeholder="رابط/مكان الأصل"></div>`).join('')||'<p class="muted small">لا أصول منظمة — أضف أول أصل.</p>';
+};
+window.collectAssetsList=function(){
+  const host=$q('#jobAssetsList');if(!host)return (window.__lastAssetsList||[]);
+  const names=$$('#jobAssetsList [data-asset="name"]'),urls=$$('#jobAssetsList [data-asset="url"]');
+  const out=[];names.forEach((n,i)=>{if(n.value.trim())out.push({name:n.value.trim(),kind:'',url:urls[i]?urls[i].value.trim():'',note:''});});
+  return out;
+};
+(function addAssetBtn(){
+  const host=$q('#jobAssetsList');if(!host)return;
+  const b=document.createElement('button');b.className='btn light small';b.type='button';b.textContent='＋ أصل منظم';
+  b.addEventListener('click',()=>{const cur=collectAssetsList();cur.push({name:'',kind:'',url:'',note:''});window.__lastAssetsList=cur;renderAssetsList({assetsList:cur});});
+  host.parentElement.appendChild(b);
+})();
+/* ===== جولة تعريفية أولى مختصرة ===== */
+(function tour(){
+  let done=false;try{done=!!localStorage.getItem('cs_tour_done_v1');}catch(e){}
+  if(done||location.hash.indexOf('#intake')===0)return;
+  const steps=['أهلًا بيك في استوديو المحتوى 2.0 👋\nلوحة الشغل هي قلب العمل: ٦ مراحل، ومراجعة المالك بوابة صلبة قبل أي تصدير.','التقويم وطلبات العملاء والخدمات والتسجيل الصوتي أقسام جديدة في الأعلى.\nباب العملاء العام برابط ينتهي بـ #intake — شاركه مع عملائك.','بياناتك على جهازك فقط: نزّل نسخة احتياطية دوريًا من أعلى الصفحة.\n(هذه الجولة تظهر مرة واحدة.)'];
+  let i=0;
+  const show=()=>{if(i>=steps.length){try{localStorage.setItem('cs_tour_done_v1','1');}catch(e){}return;}if(confirm(steps[i]+'\n\nموافق = الخطوة التالية · إلغاء = تخطي الجولة')){i++;show();}else{try{localStorage.setItem('cs_tour_done_v1','1');}catch(e){}}};
+  setTimeout(show,1200);
+})();
+/* ===== بدء v2 ===== */
+setupRecorder($q('#studioRecorder'),null);
+applyWL();
+(function initLang(){let l='ar';try{l=localStorage.getItem(LANG_LS)||'ar';}catch(e){}if(l==='en')applyLang('en');})();
+licenceRefresh().then(()=>{render();});
+render();
+</script>
+
+<script>
 /* ===== تحديثات PWA — استوديو المحتوى (نفس آلية البرنامج الصحي) ===== */
 (function(){
-var APP_VERSION = '1.1.0';
+var APP_VERSION = '2.0.0';
 var RELOAD_FLAG='studioUpdReloading', DONE_FLAG='studioUpdDone';
 var reg=null, updateReady=false, updating=false, reloading=false, banner=null;
 try{ var vEl=document.getElementById('csAppVersion'); if(vEl) vEl.textContent=APP_VERSION; }catch(e){}
@@ -1181,7 +1931,8 @@ if(document.readyState==='complete') passiveCheck(); else window.addEventListene
   });
   var has=false, un=false;
   try{ var s0=getStored(); has=!!(s0.v2||s0.v1); un=(localStorage.getItem(UKEY)==='1')||(sessionStorage.getItem(UKEY)==='1'); }catch(e){}
-  if(!has){ lock('setup'); }
+  if(location.hash.indexOf('#intake')===0){ try{ gate.style.display='none'; document.body.style.overflow=''; }catch(e){} }
+  else if(!has){ lock('setup'); }
   else if(!un){ lock('enter'); }
 })();
 </script>
