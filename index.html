@@ -520,13 +520,13 @@ code{direction:ltr;unicode-bidi:embed;background:var(--soft);padding:1px 6px;bor
         </div>
         <p class="small" id="cpMsg" role="status" aria-live="polite"></p>
         <button class="btn light" id="cpBtn" type="button">حفظ كلمة السر الجديدة</button></div>
-        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:16px;border-top:1px solid var(--line);padding-top:16px"><span style="flex:1;min-width:200px"><strong>🔄 تحديث التطبيق</strong><br><span class="muted small">اضغط الزر وهيوصلك أحدث نسخة فورًا — بيانات الاستوديو محفوظة على جهازك زي ما هي. (النسخة <span id="csAppVersion">2.3.0</span>)</span></span><button type="button" class="btn gold" onclick="studioDoUpdate()">🔄 تحديث الآن</button></div>
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:16px;border-top:1px solid var(--line);padding-top:16px"><span style="flex:1;min-width:200px"><strong>🔄 تحديث التطبيق</strong><br><span class="muted small">اضغط الزر وهيوصلك أحدث نسخة فورًا — بيانات الاستوديو محفوظة على جهازك زي ما هي. (النسخة <span id="csAppVersion">2.3.1</span>)</span></span><button type="button" class="btn gold" onclick="studioDoUpdate()">🔄 تحديث الآن</button></div>
         <h3>الفتح والتثبيت</h3>
         <p>افتح ملف <code>index.html</code> مباشرة في المتصفح. يعمل دون اتصال بعد تحميله لأنه لا يستدعي أي ملفات أو خطوط خارجية. على الهاتف يمكن استخدام «إضافة إلى الشاشة الرئيسية» من متصفح يدعمها، لكن هذه النسخة المحلية ليست حزمة PWA منشورة.</p>
       </div>
     </div>
   </section>
-  <p class="footer">استوديو المحتوى — إنتاج إعلامي بلا نشر مباشر وبلا ربط حسابات سوشيال؛ النهاية الوحيدة هنا: جاهز للتصدير بعد اعتماد المالك. النسخة 2.3.0</p>
+  <p class="footer">استوديو المحتوى — إنتاج إعلامي بلا نشر مباشر وبلا ربط حسابات سوشيال؛ النهاية الوحيدة هنا: جاهز للتصدير بعد اعتماد المالك. النسخة 2.3.1</p>
 </main>
 
 <div class="modal" id="jobModal" aria-hidden="true">
@@ -553,7 +553,7 @@ code{direction:ltr;unicode-bidi:embed;background:var(--soft);padding:1px 6px;bor
         <div class="field"><label for="jobSlot">فتحة التوليد المقترحة</label><select id="jobSlot"><option>أدوات Muse الإعلامية</option><option>Lahajati — بنك الأصوات المعتمد</option><option>مصمم / محرر ضمن خط الإنتاج الحالي</option><option>أداة توليد خارجية يوافق عليها المالك</option><option>غير محدد بعد</option></select></div>
         <div class="field"><label for="jobService">الخدمة (من الكتالوج)</label><select id="jobService"></select></div>
         <div class="field"><label for="jobClient">اسم العميل (إن وُجد)</label><input id="jobClient" type="text"></div>
-        <div class="field"><label for="jobMarket">سوق التسعير</label><select id="jobMarket"><option value="eg">مصر 🇪🇬 — جنيه</option><option value="gulf">السعودية والخليج 🇸🇦 — ريال</option><option value="intl">دولي 🌍 — دولار</option></select></div>
+        <div class="field"><label for="jobMarket">سوق التسعير</label><select id="jobMarket"><option value="eg">مصر 🇪🇬 — جنيه</option><option value="gulf">الخليج — ريال</option><option value="intl">دولي 🌍 — دولار</option></select></div>
         <div class="field full"><label>التقدير المبدئي (من سعر الخدمة المعتمد وسوق المهمة)</label><div id="jobEstimate" class="notice info" style="margin:0">اختر خدمة من الكتالوج ليظهر تقديرها هنا.</div></div>
         <div class="field"><label for="jobDue">تاريخ الاستحقاق</label><input id="jobDue" type="date"></div>
         <div class="field"><label for="jobPriority">الأولوية</label><select id="jobPriority"><option value="high">عالية</option><option value="normal" selected>عادية</option><option value="low">منخفضة</option></select></div>
@@ -673,7 +673,7 @@ function safeColor(v,fallback){return /^#[0-9a-fA-F]{6}$/.test(String(v||''))?St
 /* ===== الأسعار المعتمدة — قائمة «المتوازن» المعتمدة من المالك بتاريخ 2026-12-08 (مصدرها الوحيد: دراسة التسعير study-pricing.md) ===== */
 const MARKETS={
   eg:{id:'eg',label:'مصر',flag:'🇪🇬',currency:'جنيه',key:'priceEGP'},
-  gulf:{id:'gulf',label:'السعودية والخليج',flag:'🇸🇦',currency:'ريال',key:'priceSAR'},
+  gulf:{id:'gulf',label:'الخليج',flag:'🌴',currency:'ريال',key:'priceSAR'},
   intl:{id:'intl',label:'دولي',flag:'🌍',currency:'دولار',key:'priceUSD'}
 };
 function marketOf(id){return MARKETS[id]||MARKETS.eg;}
@@ -781,7 +781,7 @@ function validateStudioData(parsed){
   return {version:2,brands,jobs,people,services,customWorkflows,templates,customTypes,savedFilters,stylePatterns};
 }
 function checksumStr(str){let h1=5381,h2=52711;for(let i=0;i<str.length;i++){const c=str.charCodeAt(i);h1=((h1*33)^c)>>>0;h2=((h2*31)^c)>>>0;}return ('0000000'+h1.toString(16)).slice(-8)+('0000000'+h2.toString(16)).slice(-8);}
-function makeBackupPayload(){const raw=JSON.stringify(state);return JSON.stringify({app:'content-studio',appVersion:'2.3.0',dataVersion:2,exportedAt:nowISO(),checksum:checksumStr(raw),data:state},null,2);}
+function makeBackupPayload(){const raw=JSON.stringify(state);return JSON.stringify({app:'content-studio',appVersion:'2.3.1',dataVersion:2,exportedAt:nowISO(),checksum:checksumStr(raw),data:state},null,2);}
 function markBackup(){try{localStorage.setItem(BACKUP_KEY,new Date().toISOString());}catch(e){}renderBackupNotice();}
 function renderBackupNotice(){
   const notice=document.getElementById('backupNotice'),txt=document.getElementById('backupNoticeText'),st=document.getElementById('backupStatus');
@@ -893,7 +893,7 @@ function migrateState(s){
   return s;
 }
 function checksumStr(str){let h1=5381,h2=52711;for(let i=0;i<str.length;i++){const c=str.charCodeAt(i);h1=((h1*33)^c)>>>0;h2=((h2*31)^c)>>>0;}return ('0000000'+h1.toString(16)).slice(-8)+('0000000'+h2.toString(16)).slice(-8);}
-function makeBackupPayload(){const data=state;const raw=JSON.stringify(data);return JSON.stringify({app:'content-studio',appVersion:'2.3.0',dataVersion:2,exportedAt:nowISO(),checksum:checksumStr(raw),data},null,2);}
+function makeBackupPayload(){const data=state;const raw=JSON.stringify(data);return JSON.stringify({app:'content-studio',appVersion:'2.3.1',dataVersion:2,exportedAt:nowISO(),checksum:checksumStr(raw),data},null,2);}
 
 let state=loadState();
 let activeJobId=null;
@@ -1693,7 +1693,7 @@ function setupRecorder(container,onDone){
       <form id="intakeForm">
         <div class="form-grid">
           <div class="field"><label for="inService">الخدمة المطلوبة</label><select id="inService" required></select></div>
-          <div class="field"><label for="inMarket">سوقك (لتسعير الطلب)</label><select id="inMarket"><option value="eg">مصر 🇪🇬 — جنيه</option><option value="gulf">السعودية والخليج 🇸🇦 — ريال</option><option value="intl">دولي 🌍 — دولار</option></select></div>
+          <div class="field"><label for="inMarket">سوقك (لتسعير الطلب)</label><select id="inMarket"><option value="eg">مصر 🇪🇬 — جنيه</option><option value="gulf">الخليج — ريال</option><option value="intl">دولي 🌍 — دولار</option></select></div>
           <div class="field full"><label>السعر المعروض لاختيارك</label><div id="inPriceHint" class="notice info" style="margin:0"></div></div>
           <div class="field"><label for="inName">اسمك / اسم الجهة</label><input id="inName" type="text" required></div>
           <div class="field full"><label for="inContact">وسيلة التواصل (هاتف/واتساب/بريد)</label><input id="inContact" type="text" required></div>
@@ -1948,7 +1948,7 @@ render();
 addTab('pricingView','الأسعار والباقات');
 addSection('pricingView',`
   <div class="hero"><div><h2>الأسعار والباقات المعتمدة</h2><p>${PRICING_RULES.listName} — اعتُمدت بتاريخ ${PRICING_RULES.approvedDate}. كل الأسعار تقديرية تعاقديًا: التقدير المبدئي لا يصبح سعرًا نهائيًا إلا باتفاق مكتوب قبل بدء التنفيذ. لا يوجد أي دفع إلكتروني داخل الاستوديو ولا أي ادعاء دفع.</p></div>
-  <div class="hero-stat"><b>٣</b><span>أسواق معتمدة: مصر (جنيه) · السعودية والخليج (ريال) · دولي (دولار)</span></div></div>
+  <div class="hero-stat"><b>٣</b><span>أسواق معتمدة: مصر (جنيه) · الخليج (ريال) · دولي (دولار)</span></div></div>
   <div class="card"><h3>قائمة الخدمات المعتمدة (بالوحدات كما في دراسة التسعير)</h3><div id="pricingTable"></div></div>
   <div class="card" style="margin-top:16px"><h3>الباقات المجمّعة المعتمدة</h3><div id="pricingPackages"></div></div>
   <div class="card" style="margin-top:16px"><h3>قواعد التسعير المعتمدة</h3><ul class="small" style="line-height:1.95">
@@ -1961,8 +1961,8 @@ addSection('pricingView',`
 function renderPricing(){
   const t=$q('#pricingTable');if(!t)return;
   const rows=(state.services||[]).map(s=>`<tr><td style="border-bottom:1px solid var(--line);padding:8px"><b>${esc(s.name)}</b>${s.archived?' (مؤرشفة)':''}</td><td style="border-bottom:1px solid var(--line);padding:8px">${esc(priceText(s,'eg'))}</td><td style="border-bottom:1px solid var(--line);padding:8px">${esc(priceText(s,'gulf'))}</td><td style="border-bottom:1px solid var(--line);padding:8px">${esc(priceText(s,'intl'))}</td></tr>`).join('');
-  t.innerHTML=`<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:16px"><thead><tr><th style="text-align:start;border-bottom:2px solid var(--line);padding:8px">الخدمة</th><th style="text-align:start;border-bottom:2px solid var(--line);padding:8px">مصر (جنيه)</th><th style="text-align:start;border-bottom:2px solid var(--line);padding:8px">السعودية والخليج (ريال)</th><th style="text-align:start;border-bottom:2px solid var(--line);padding:8px">دولي (دولار)</th></tr></thead><tbody>${rows}</tbody></table></div><p class="muted small">أي خدمة بلا سعر موثّق في دراسة التسعير المعتمدة تظهر «${PRICING_RULES.noPriceText}» — لا تُخترع لها أرقام.</p>`;
-  const pk=$q('#pricingPackages');if(pk)pk.innerHTML=APPROVED_PACKAGES.map(p=>`<div class="hist-item"><b>${esc(p.name)}</b> (${esc(p.period)}) — مصر: <b>${esc(pkgPriceText(p,'eg'))}</b> · السعودية والخليج: <b>${esc(pkgPriceText(p,'gulf'))}</b> · دولي: <b>${esc(pkgPriceText(p,'intl'))}</b><br><span class="muted small">${esc(p.contents)}</span></div>`).join('');
+  t.innerHTML=`<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:16px"><thead><tr><th style="text-align:start;border-bottom:2px solid var(--line);padding:8px">الخدمة</th><th style="text-align:start;border-bottom:2px solid var(--line);padding:8px">مصر (جنيه)</th><th style="text-align:start;border-bottom:2px solid var(--line);padding:8px">الخليج (ريال)</th><th style="text-align:start;border-bottom:2px solid var(--line);padding:8px">دولي (دولار)</th></tr></thead><tbody>${rows}</tbody></table></div><p class="muted small">أي خدمة بلا سعر موثّق في دراسة التسعير المعتمدة تظهر «${PRICING_RULES.noPriceText}» — لا تُخترع لها أرقام.</p>`;
+  const pk=$q('#pricingPackages');if(pk)pk.innerHTML=APPROVED_PACKAGES.map(p=>`<div class="hist-item"><b>${esc(p.name)}</b> (${esc(p.period)}) — مصر: <b>${esc(pkgPriceText(p,'eg'))}</b> · الخليج: <b>${esc(pkgPriceText(p,'gulf'))}</b> · دولي: <b>${esc(pkgPriceText(p,'intl'))}</b><br><span class="muted small">${esc(p.contents)}</span></div>`).join('');
 }
 const _renderV2Pricing=renderV2;
 renderV2=function(){_renderV2Pricing();renderPricing();};
@@ -1982,7 +1982,7 @@ renderPricing();
 
 <script>
 'use strict';
-/* ===== استوديو المحتوى v2.3.0 — قسم الإنتاج الإبداعي (بند ٢٨): مسارات وجودة وقسم وأنماط ومحرك صوت =====
+/* ===== استوديو المحتوى v2.3.1 — قسم الإنتاج الإبداعي (بند ٢٨): مسارات وجودة وقسم وأنماط ومحرك صوت =====
    طبقة إضافية فوق محرك المهام الحالي: لا تغيير في المراحل الست ولا canTransition ولا بوابة المالك ولا القفل ولا الأسعار ولا باب العملاء. */
 const CR_STYLE=document.createElement('style');
 CR_STYLE.textContent=`
@@ -2402,7 +2402,7 @@ if(jobFormEl)jobFormEl.addEventListener('submit',()=>{
 /* ===== ربط القسم والمكتبة بدورة الرسم العامة ===== */
 const _renderV2CR=renderV2;
 renderV2=function(){ _renderV2CR(); renderCreative(); renderStylePatterns(); };
-/* ===== بدء v2.3.0 ===== */
+/* ===== بدء v2.3.1 ===== */
 try{I18N_EN['الإنتاج الإبداعي']='Creative Production';}catch(e){}
 renderV2();
 </script>
@@ -2410,7 +2410,7 @@ renderV2();
 <script>
 /* ===== تحديثات PWA — استوديو المحتوى (نفس آلية البرنامج الصحي) ===== */
 (function(){
-var APP_VERSION = '2.3.0';
+var APP_VERSION = '2.3.1';
 var RELOAD_FLAG='studioUpdReloading', DONE_FLAG='studioUpdDone';
 var reg=null, updateReady=false, updating=false, reloading=false, banner=null;
 try{ var vEl=document.getElementById('csAppVersion'); if(vEl) vEl.textContent=APP_VERSION; }catch(e){}
