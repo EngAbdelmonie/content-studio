@@ -211,10 +211,13 @@ code{direction:ltr;unicode-bidi:embed;background:var(--soft);padding:1px 6px;bor
  main{padding-top:12px}
  .grid2,.grid3,.form-grid{grid-template-columns:1fr}
  .stats{grid-template-columns:1fr 1fr}
- .board{grid-template-columns:repeat(6,84vw);min-width:504vw}
+ .board{grid-template-columns:1fr;min-width:0}
+ .board-wrap{overflow-x:visible;padding-bottom:4px}
+ .column{min-height:0}
  .dialog{padding:16px}
  .kv{grid-template-columns:1fr}.kv dd{margin-bottom:6px}
- .tabs{flex-wrap:nowrap;overflow-x:auto;padding-bottom:5px}.tab{white-space:nowrap}
+ .tabs{flex-wrap:wrap;overflow:visible;padding-bottom:0}
+ .tab{white-space:normal;flex:1 1 30%;text-align:center}
  .hero{padding:15px}.hero h2{font-size:21px}
  .doors-hero{grid-template-columns:1fr;padding:16px}
  .doors-hero h2{font-size:23px}
@@ -520,13 +523,13 @@ code{direction:ltr;unicode-bidi:embed;background:var(--soft);padding:1px 6px;bor
         </div>
         <p class="small" id="cpMsg" role="status" aria-live="polite"></p>
         <button class="btn light" id="cpBtn" type="button">حفظ كلمة السر الجديدة</button></div>
-        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:16px;border-top:1px solid var(--line);padding-top:16px"><span style="flex:1;min-width:200px"><strong>🔄 تحديث التطبيق</strong><br><span class="muted small">اضغط الزر وهيوصلك أحدث نسخة فورًا — بيانات الاستوديو محفوظة على جهازك زي ما هي. (النسخة <span id="csAppVersion">2.3.1</span>)</span></span><button type="button" class="btn gold" onclick="studioDoUpdate()">🔄 تحديث الآن</button></div>
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:16px;border-top:1px solid var(--line);padding-top:16px"><span style="flex:1;min-width:200px"><strong>🔄 تحديث التطبيق</strong><br><span class="muted small">اضغط الزر وهيوصلك أحدث نسخة فورًا — بيانات الاستوديو محفوظة على جهازك زي ما هي. (النسخة <span id="csAppVersion">2.3.2</span>)</span></span><button type="button" class="btn gold" onclick="studioDoUpdate()">🔄 تحديث الآن</button></div>
         <h3>الفتح والتثبيت</h3>
         <p>افتح ملف <code>index.html</code> مباشرة في المتصفح. يعمل دون اتصال بعد تحميله لأنه لا يستدعي أي ملفات أو خطوط خارجية. على الهاتف يمكن استخدام «إضافة إلى الشاشة الرئيسية» من متصفح يدعمها، لكن هذه النسخة المحلية ليست حزمة PWA منشورة.</p>
       </div>
     </div>
   </section>
-  <p class="footer">استوديو المحتوى — إنتاج إعلامي بلا نشر مباشر وبلا ربط حسابات سوشيال؛ النهاية الوحيدة هنا: جاهز للتصدير بعد اعتماد المالك. النسخة 2.3.1</p>
+  <p class="footer">استوديو المحتوى — إنتاج إعلامي بلا نشر مباشر وبلا ربط حسابات سوشيال؛ النهاية الوحيدة هنا: جاهز للتصدير بعد اعتماد المالك. النسخة 2.3.2</p>
 </main>
 
 <div class="modal" id="jobModal" aria-hidden="true">
@@ -781,7 +784,7 @@ function validateStudioData(parsed){
   return {version:2,brands,jobs,people,services,customWorkflows,templates,customTypes,savedFilters,stylePatterns};
 }
 function checksumStr(str){let h1=5381,h2=52711;for(let i=0;i<str.length;i++){const c=str.charCodeAt(i);h1=((h1*33)^c)>>>0;h2=((h2*31)^c)>>>0;}return ('0000000'+h1.toString(16)).slice(-8)+('0000000'+h2.toString(16)).slice(-8);}
-function makeBackupPayload(){const raw=JSON.stringify(state);return JSON.stringify({app:'content-studio',appVersion:'2.3.1',dataVersion:2,exportedAt:nowISO(),checksum:checksumStr(raw),data:state},null,2);}
+function makeBackupPayload(){const raw=JSON.stringify(state);return JSON.stringify({app:'content-studio',appVersion:'2.3.2',dataVersion:2,exportedAt:nowISO(),checksum:checksumStr(raw),data:state},null,2);}
 function markBackup(){try{localStorage.setItem(BACKUP_KEY,new Date().toISOString());}catch(e){}renderBackupNotice();}
 function renderBackupNotice(){
   const notice=document.getElementById('backupNotice'),txt=document.getElementById('backupNoticeText'),st=document.getElementById('backupStatus');
@@ -893,7 +896,7 @@ function migrateState(s){
   return s;
 }
 function checksumStr(str){let h1=5381,h2=52711;for(let i=0;i<str.length;i++){const c=str.charCodeAt(i);h1=((h1*33)^c)>>>0;h2=((h2*31)^c)>>>0;}return ('0000000'+h1.toString(16)).slice(-8)+('0000000'+h2.toString(16)).slice(-8);}
-function makeBackupPayload(){const data=state;const raw=JSON.stringify(data);return JSON.stringify({app:'content-studio',appVersion:'2.3.1',dataVersion:2,exportedAt:nowISO(),checksum:checksumStr(raw),data},null,2);}
+function makeBackupPayload(){const data=state;const raw=JSON.stringify(data);return JSON.stringify({app:'content-studio',appVersion:'2.3.2',dataVersion:2,exportedAt:nowISO(),checksum:checksumStr(raw),data},null,2);}
 
 let state=loadState();
 let activeJobId=null;
@@ -1982,7 +1985,7 @@ renderPricing();
 
 <script>
 'use strict';
-/* ===== استوديو المحتوى v2.3.1 — قسم الإنتاج الإبداعي (بند ٢٨): مسارات وجودة وقسم وأنماط ومحرك صوت =====
+/* ===== استوديو المحتوى v2.3.2 — قسم الإنتاج الإبداعي (بند ٢٨): مسارات وجودة وقسم وأنماط ومحرك صوت =====
    طبقة إضافية فوق محرك المهام الحالي: لا تغيير في المراحل الست ولا canTransition ولا بوابة المالك ولا القفل ولا الأسعار ولا باب العملاء. */
 const CR_STYLE=document.createElement('style');
 CR_STYLE.textContent=`
@@ -2402,7 +2405,7 @@ if(jobFormEl)jobFormEl.addEventListener('submit',()=>{
 /* ===== ربط القسم والمكتبة بدورة الرسم العامة ===== */
 const _renderV2CR=renderV2;
 renderV2=function(){ _renderV2CR(); renderCreative(); renderStylePatterns(); };
-/* ===== بدء v2.3.1 ===== */
+/* ===== بدء v2.3.2 ===== */
 try{I18N_EN['الإنتاج الإبداعي']='Creative Production';}catch(e){}
 renderV2();
 </script>
@@ -2410,7 +2413,7 @@ renderV2();
 <script>
 /* ===== تحديثات PWA — استوديو المحتوى (نفس آلية البرنامج الصحي) ===== */
 (function(){
-var APP_VERSION = '2.3.1';
+var APP_VERSION = '2.3.2';
 var RELOAD_FLAG='studioUpdReloading', DONE_FLAG='studioUpdDone';
 var reg=null, updateReady=false, updating=false, reloading=false, banner=null;
 try{ var vEl=document.getElementById('csAppVersion'); if(vEl) vEl.textContent=APP_VERSION; }catch(e){}
