@@ -1,6 +1,7 @@
 // Service Worker — استوديو المحتوى (نسخة المالك)
-// PWA: تخزين هيكل التطبيق للعمل دون اتصال. بيانات الاستوديو كلها في localStorage على جهاز المالك فقط — لا تُرسل لأي مكان.
-var CACHE = 'content-studio-v10';
+// PWA: تخزين هيكل التطبيق للعمل دون اتصال. الصور (images/) تُخزَّن عند أول تحميل ناجح لها (runtime cache)
+// فتتوفر دون اتصال من بعدها — لا تُفرض في التثبيت الأول. بيانات الاستوديو كلها في localStorage على جهاز المالك فقط — لا تُرسل لأي مكان.
+var CACHE = 'content-studio-v11';
 var CORE = [
   './',
   './index.html',
@@ -41,6 +42,23 @@ self.addEventListener('fetch', function (e) {
         return res;
       }).catch(function () {
         return caches.match('./index.html', { ignoreSearch: true });
+      })
+    );
+    return;
+  }
+
+  // صور الاستوديو (images/): الكاش أولًا — تُخزَّن عند أول تحميل ناجح وتعمل دون اتصال من بعدها
+  if (url.pathname.indexOf('/images/') !== -1) {
+    e.respondWith(
+      caches.match(req, { ignoreSearch: true }).then(function (hit) {
+        if (hit) return hit;
+        return fetch(req).then(function (res) {
+          if (res && res.ok) {
+            var copy = res.clone();
+            caches.open(CACHE).then(function (c) { c.put(req, copy); });
+          }
+          return res;
+        });
       })
     );
     return;
