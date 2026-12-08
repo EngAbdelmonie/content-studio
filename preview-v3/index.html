@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>نموذج تصميم v3 — استوديو المحتوى</title>
+<style>
+:root{
+--navy-950:#070D1F;--navy-900:#0A1430;--navy-800:#101E42;--navy-700:#1B2C5C;--navy-600:#2A3F78;--navy-100:#D9E0F2;--navy-50:#EEF1F9;
+--gold-600:#A87F22;--gold-500:#C9A227;--gold-400:#DDB84A;--gold-100:#F5EAD0;--gold-50:#FBF6E9;
+--ink:#131722;--ink-2:#4A5064;--ink-3:#7A8098;--bg:#F6F7FB;--surface:#fff;--line:rgba(16,24,48,.09);
+--ok:#1E8E5A;--ok-bg:#E5F4EC;--warn:#B7791F;--warn-bg:#FBF0DA;--bad:#C0392B;--bad-bg:#FBEAE7;--info:#2A5BD7;--info-bg:#E7EDFC;
+--sh:0 1px 2px rgba(10,20,48,.05),0 8px 24px rgba(10,20,48,.06);
+--r-lg:16px;--r-md:10px;
+--font:"Segoe UI",Tahoma,"Noto Kufi Arabic","Geeza Pro",system-ui,-apple-system,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--font);background:var(--bg);color:var(--ink);font-size:15.5px;line-height:1.7;-webkit-font-smoothing:antialiased}
+button{font-family:inherit;cursor:pointer;transition:transform .12s ease,box-shadow .15s ease,background .15s ease}
+button:active{transform:scale(.98)}
+svg.ic{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.wrap{max-width:1120px;margin:0 auto;padding:0 16px}
+/* ===== mockup bar ===== */
+.mockbar{position:sticky;top:0;z-index:60;background:var(--navy-950);color:#fff;display:flex;align-items:center;gap:10px;padding:8px 14px;font-size:12.5px}
+.mockbar b{color:var(--gold-400)}
+.mockbar .seg{margin-inline-start:auto;display:flex;background:rgba(255,255,255,.1);border-radius:999px;padding:3px}
+.mockbar .seg button{border:0;background:transparent;color:#cfd6ea;padding:5px 14px;border-radius:999px;font-size:12.5px;font-weight:600}
+.mockbar .seg button.on{background:var(--gold-500);color:var(--navy-950)}
+/* ===== top nav (landing) ===== */
+.topnav{position:sticky;top:37px;z-index:50;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.topnav .in{display:flex;align-items:center;gap:12px;height:56px;max-width:1120px;margin:0 auto;padding:0 16px}
+.logo{display:flex;align-items:center;gap:9px;font-weight:800;font-size:17px;color:var(--navy-900)}
+.logo .mk{width:32px;height:32px;border-radius:9px;background:linear-gradient(150deg,var(--navy-800),var(--navy-600));color:var(--gold-400);display:grid;place-items:center}
+.logo .mk svg{width:19px;height:19px}
+.topnav nav{display:flex;gap:4px;margin-inline-start:8px}
+.topnav nav a{color:var(--ink-2);text-decoration:none;font-size:13.5px;font-weight:600;padding:6px 10px;border-radius:8px;transition:background .15s ease,color .15s ease}
+.topnav nav a:hover{background:var(--navy-50);color:var(--navy-900)}
+.mkt{margin-inline-start:auto;display:flex;background:var(--navy-50);border-radius:999px;padding:3px}
+.mkt button{border:0;background:transparent;padding:5px 12px;border-radius:999px;font-size:12.5px;font-weight:700;color:var(--ink-2)}
+.mkt button.on{background:var(--navy-900);color:#fff}
+.btn{display:inline-flex;align-items:center;gap:8px;border:0;border-radius:999px;font-weight:700;text-decoration:none;justify-content:center}
+.btn-gold{background:linear-gradient(180deg,var(--gold-400),var(--gold-500));color:var(--navy-950);padding:11px 22px;font-size:15px;box-shadow:0 4px 14px rgba(201,162,39,.35)}
+.btn-gold:hover{box-shadow:0 6px 20px rgba(201,162,39,.45)}
+.btn-ghost{background:rgba(255,255,255,.08);color:#fff;border:1px solid rgba(255,255,255,.35);padding:11px 20px;font-size:15px}
+.btn-ghost:hover{background:rgba(255,255,255,.16)}
+.btn-sm{padding:8px 16px;font-size:13.5px}
+/* ===== hero ===== */
+.hero{background:linear-gradient(160deg,rgba(6,17,43,.95) 0%,rgba(10,26,61,.90) 45%,rgba(23,48,102,.86) 85%,rgba(58,47,16,.88) 130%),url('images/hero.webp') center/cover no-repeat;background-size:160% 160%,cover;color:#fff;overflow:hidden;animation:heroShift 14s ease-in-out infinite alternate}
+.hero .in{max-width:1120px;margin:0 auto;padding:52px 16px 64px;display:grid;grid-template-columns:1.15fr .85fr;gap:36px;align-items:center}
+.hero .kick{display:inline-flex;gap:7px;align-items:center;background:rgba(201,162,39,.14);border:1px solid rgba(201,162,39,.4);color:var(--gold-400);border-radius:999px;padding:4px 13px;font-size:12.5px;font-weight:700}
+.hero h1{font-size:50px;line-height:1.18;font-weight:800;margin:18px 0 14px}
+.hero h1 em{font-style:normal;color:var(--gold-400)}
+.hero p{color:#C6CEE6;font-size:17px;max-width:52ch}
+.hero .cta{display:flex;gap:12px;margin-top:26px;flex-wrap:wrap}
+.trust{display:flex;gap:8px;flex-wrap:wrap;margin-top:30px}
+.trust span{display:inline-flex;gap:6px;align-items:center;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:5px 12px;font-size:12.5px;color:#E4E9F7}
+.trust svg{width:15px;height:15px;color:var(--gold-400)}
+/* hero scene (CSS product mock) */
+.scene{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:20px;padding:16px;box-shadow:0 24px 60px rgba(0,0,0,.35);animation:floaty 7s ease-in-out infinite alternate}
+.scene .bar{display:flex;align-items:center;gap:8px;margin-bottom:14px}
+.scene .bar i{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.25)}
+.scene .bar b{font-size:13px;color:#E4E9F7;margin-inline-start:4px}
+.scene .cols{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.scene .col{background:rgba(255,255,255,.05);border-radius:12px;padding:8px;min-height:150px;animation:floaty 8s ease-in-out infinite alternate}
+.scene .col:nth-child(2){animation-delay:.9s}.scene .col:nth-child(3){animation-delay:1.8s}
+.scene .col h5{font-size:11px;color:#9AA7C9;margin-bottom:8px;font-weight:700}
+.scene .mini{background:#fff;border-radius:9px;padding:8px;margin-bottom:8px;color:var(--ink)}
+.scene .mini b{font-size:11.5px;display:block;line-height:1.4}
+.scene .mini .pr{height:5px;border-radius:99px;background:var(--navy-100);margin-top:6px;overflow:hidden}
+.scene .mini .pr i{display:block;height:100%;background:var(--gold-500);border-radius:99px;animation:barGrow 1.2s .35s cubic-bezier(.2,.7,.2,1) both}
+.eq{display:inline-flex;gap:2.5px;align-items:flex-end;height:13px;margin-top:6px}
+.eq i{width:3.5px;background:var(--gold-500);border-radius:2px;height:100%;transform-origin:bottom;animation:eqA .8s ease-in-out infinite alternate}
+.eq i:nth-child(2){animation-delay:.14s;background:var(--navy-600)}.eq i:nth-child(3){animation-delay:.28s}.eq i:nth-child(4){animation-delay:.42s;background:var(--navy-600)}.eq i:nth-child(5){animation-delay:.56s}
+.pill{display:inline-block;font-size:10.5px;font-weight:700;border-radius:999px;padding:1px 8px;margin-top:5px}
+.pill.ok{background:var(--ok-bg);color:var(--ok)}.pill.warn{background:var(--warn-bg);color:var(--warn)}.pill.info{background:var(--info-bg);color:var(--info)}
+/* ===== sections ===== */
+section.blk{padding:56px 0 8px}
+.sec-h{margin-bottom:22px}
+.sec-h .k{color:var(--gold-600);font-weight:800;font-size:13px;letter-spacing:.2px}
+.sec-h h2{font-size:27px;font-weight:800;color:var(--navy-900);margin-top:4px}
+.sec-h p{color:var(--ink-2);max-width:65ch}
+.grid{display:grid;gap:14px}
+.g4{grid-template-columns:repeat(4,1fr)}.g3{grid-template-columns:repeat(3,1fr)}.g2{grid-template-columns:repeat(2,1fr)}
+/* tracks with scene banners */
+.track{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);overflow:hidden;box-shadow:var(--sh);transition:transform .18s ease,box-shadow .18s ease}
+.track:hover{transform:translateY(-3px);box-shadow:0 14px 30px rgba(10,20,48,.12)}
+.tscene{height:92px;position:relative;overflow:hidden}
+.track .tb{padding:15px 18px 19px}
+.track h3{font-size:16.5px;color:var(--navy-900)}
+.track p{font-size:13.5px;color:var(--ink-2)}
+/* per-service / per-track gradients */
+.g-voice{background:linear-gradient(140deg,#1B2C5C,#2A5BD7)}
+.g-ownvoice{background:linear-gradient(140deg,#083B3F,#0E9594)}
+.g-pod{background:linear-gradient(140deg,#241650,#5B4BD7)}
+.g-promo{background:linear-gradient(140deg,#4A3608,#C9A227)}
+.g-ad{background:linear-gradient(140deg,#571F08,#E07B2A)}
+.g-presenter{background:linear-gradient(140deg,#0C3B2E,#1E9E6A)}
+.g-edu{background:linear-gradient(140deg,#12283F,#3E7CB1)}
+.g-reels{background:linear-gradient(140deg,#57102F,#D63D7E)}
+.g-design{background:linear-gradient(140deg,#40224D,#C95D9B)}
+.g-product{background:linear-gradient(140deg,#2E2A26,#8C6D3F)}
+.g-game{background:linear-gradient(140deg,#0A2E1A,#22A35A)}
+.g-other{background:linear-gradient(140deg,#232A3D,#5A6B8C)}
+.scene-svg{position:absolute;inset:0;width:100%;height:100%;transition:transform .55s cubic-bezier(.2,.7,.2,1)}
+.svc:hover .scene-svg,.track:hover .scene-svg,.style-card:hover .scene-svg{transform:scale(1.07)}
+img.scene-svg{object-fit:cover;display:block}
+.svc .vis::after,.track .tscene::after,.style-card .cv::after{content:'';position:absolute;inset:auto 0 0 0;height:58%;background:linear-gradient(transparent,rgba(6,17,43,.45));z-index:1;pointer-events:none}
+.pkg .pscene::after{content:'';position:absolute;inset:auto 0 0 0;height:58%;background:linear-gradient(transparent,rgba(6,17,43,.35));z-index:1;pointer-events:none}
+.tthumb{width:42px;height:42px}
+.tthumb img{width:100%;height:100%;object-fit:cover;display:block}
+/* service cards */
+.svc{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);overflow:hidden;display:flex;flex-direction:column;transition:transform .18s ease,box-shadow .18s ease}
+.svc:hover{transform:translateY(-4px);box-shadow:0 16px 34px rgba(10,20,48,.13)}
+.svc .vis{height:118px;position:relative;overflow:hidden;color:#fff}
+.svc .vis .tag{position:absolute;top:10px;inset-inline-start:12px;background:rgba(0,0,0,.32);border-radius:999px;padding:2px 10px;font-size:11px;font-weight:700;z-index:2;backdrop-filter:blur(3px)}
+.svc .bd{padding:14px 16px 16px;display:flex;flex-direction:column;gap:6px;flex:1}
+.svc h3{font-size:16px;color:var(--navy-900)}
+.svc .bd p{font-size:13px;color:var(--ink-2);flex:1}
+.svc .pr{display:flex;align-items:baseline;gap:6px;margin-top:4px}
+.svc .pr b{font-size:21px;color:var(--navy-900);font-variant-numeric:tabular-nums}
+.svc .pr span{font-size:12px;color:var(--ink-3)}
+.svc .go{margin-top:10px;background:var(--navy-900);color:#fff;border:0;border-radius:var(--r-md);padding:9px;font-weight:700;font-size:13.5px}
+.svc .go:hover{background:var(--navy-700)}
+/* packages */
+.pkg{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:24px 22px;position:relative;display:flex;flex-direction:column;transition:transform .18s ease,box-shadow .18s ease}
+.pkg:hover{transform:translateY(-4px);box-shadow:0 16px 36px rgba(10,20,48,.12)}
+.pkg.hot{border:2px solid var(--gold-500);box-shadow:0 18px 44px rgba(201,162,39,.18)}
+.pkg .hotb{position:absolute;top:-13px;inset-inline-start:50%;transform:translateX(50%);background:linear-gradient(180deg,var(--gold-400),var(--gold-500));color:var(--navy-950);font-weight:800;font-size:12px;border-radius:999px;padding:3px 14px;z-index:3}
+.pscene{height:80px;margin:-24px -22px 16px;border-radius:19px 19px 0 0;overflow:hidden;position:relative}
+.pkg h3{font-size:18px;color:var(--navy-900)}
+.pkg .who{font-size:13px;color:var(--ink-2);min-height:42px}
+.pkg .amt{display:flex;align-items:baseline;gap:6px;margin:10px 0 4px}
+.pkg .amt b{font-size:34px;color:var(--navy-900);line-height:1;font-variant-numeric:tabular-nums}
+.pkg .amt span{color:var(--ink-3);font-size:13px}
+.pkg ul{list-style:none;margin:14px 0 18px;display:grid;gap:8px;font-size:14px;color:var(--ink-2)}
+.pkg ul li{display:flex;gap:8px;align-items:flex-start}
+.pkg ul svg{width:17px;height:17px;color:var(--ok);margin-top:4px}
+.pkg .terms{font-size:12px;color:var(--ink-3);border-top:1px dashed var(--line);padding-top:10px;margin-top:auto}
+.pkg .btn{margin-bottom:12px}
+/* steps */
+.steps{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+.step{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:18px 16px;position:relative;transition:transform .18s ease,box-shadow .18s ease}
+.step:hover{transform:translateY(-3px);box-shadow:var(--sh)}
+.step .n{width:34px;height:34px;border-radius:50%;background:var(--navy-900);color:#fff;display:grid;place-items:center;font-weight:800;margin-bottom:10px}
+.step.gold{border-color:var(--gold-500);background:linear-gradient(180deg,var(--gold-50),#fff)}
+.step.gold .n{background:linear-gradient(180deg,var(--gold-400),var(--gold-500));color:var(--navy-950)}
+.step h3{font-size:15px;color:var(--navy-900)}
+.step p{font-size:12.5px;color:var(--ink-2)}
+/* why + styles */
+.why{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:20px;transition:transform .18s ease,box-shadow .18s ease}
+.why:hover{transform:translateY(-3px);box-shadow:var(--sh)}
+.why .tic{width:44px;height:44px;border-radius:12px;background:var(--gold-50);color:var(--gold-600);display:grid;place-items:center;margin-bottom:10px}
+.why h3{font-size:15.5px;color:var(--navy-900)}
+.why p{font-size:13px;color:var(--ink-2)}
+.style-card{border-radius:var(--r-lg);overflow:hidden;border:1px solid var(--line);background:var(--surface);transition:transform .18s ease,box-shadow .18s ease}
+.style-card:hover{transform:translateY(-4px);box-shadow:0 16px 34px rgba(10,20,48,.13)}
+.style-card .cv{height:150px;position:relative;overflow:hidden;color:#fff}
+.style-card .cv .demo{position:absolute;top:10px;inset-inline-end:10px;background:rgba(0,0,0,.45);color:#fff;font-size:11px;font-weight:700;border-radius:999px;padding:2px 10px;z-index:2}
+.style-card .bd{padding:12px 14px}
+.style-card h3{font-size:14.5px;color:var(--navy-900)}
+.style-card p{font-size:12.5px;color:var(--ink-2)}
+/* terms + form */
+.terms-card{background:var(--navy-900);color:#DCE3F5;border-radius:20px;padding:26px}
+.terms-card h2{color:#fff;font-size:21px;margin-bottom:14px}
+.terms-card .grid{gap:10px}
+.terms-card .t{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:12px 14px;font-size:13.5px;transition:background .18s ease,transform .18s ease}
+.terms-card .t:hover{background:rgba(255,255,255,.11);transform:translateY(-2px)}
+.terms-card .t b{color:var(--gold-400);display:block;font-size:14px}
+.form-card{background:var(--surface);border:1px solid var(--line);border-radius:20px;box-shadow:var(--sh);padding:26px;margin-bottom:70px}
+.form-card h2{font-size:22px;color:var(--navy-900)}
+.fsec{font-weight:800;color:var(--navy-900);margin:20px 0 10px;display:flex;align-items:center;gap:8px}
+.fsec i{width:24px;height:24px;border-radius:50%;background:var(--gold-500);color:var(--navy-950);display:grid;place-items:center;font-style:normal;font-size:13px}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.fgrid .full{grid-column:1/-1}
+label.fl{font-size:13px;font-weight:700;color:var(--ink-2);display:block;margin-bottom:5px}
+input,select,textarea{width:100%;font-family:inherit;font-size:15px;padding:11px 13px;border:1px solid #D5DAE8;border-radius:var(--r-md);background:#fff;color:var(--ink)}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--gold-400);border-color:transparent}
+.recbtn{width:42px;height:42px;border-radius:50%;background:var(--bad);color:#fff;display:grid;place-items:center;flex:none;animation:pulseRing 2.2s ease-out infinite}
+.pricebox{position:sticky;bottom:12px;background:var(--navy-900);color:#fff;border-radius:14px;padding:14px 18px;display:flex;align-items:center;gap:12px;box-shadow:0 14px 34px rgba(10,20,48,.3);margin-top:20px}
+.pricebox b{font-size:20px;color:var(--gold-400);font-variant-numeric:tabular-nums;display:inline-block}
+.pricebox small{color:#B9C2DC;display:block;font-size:12px}
+.pricebox .btn{margin-inline-start:auto}
+footer{padding:34px 0 44px;color:var(--ink-3);font-size:13px;text-align:center}
+/* ===== internal ===== */
+#view-app{display:none}
+.apphead{position:sticky;top:37px;z-index:50;background:var(--navy-900);color:#fff}
+.apphead .in{max-width:1180px;margin:0 auto;height:54px;display:flex;align-items:center;gap:12px;padding:0 14px}
+.apphead .logo{color:#fff;font-size:15.5px}
+.tabs{display:flex;gap:4px;margin-inline-start:10px;overflow:auto}
+.tabs a{color:#B9C2DC;text-decoration:none;font-size:13px;font-weight:600;padding:6px 11px;border-radius:8px;white-space:nowrap;transition:background .15s ease,color .15s ease}
+.tabs a.on{background:rgba(255,255,255,.12);color:#fff}
+.appbody{max-width:1180px;margin:0 auto;padding:18px 14px 50px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:14px 16px;transition:transform .18s ease,box-shadow .18s ease}
+.stat:hover{transform:translateY(-2px);box-shadow:var(--sh)}
+.stat b{font-size:27px;color:var(--navy-900);line-height:1.1;display:block;font-variant-numeric:tabular-nums}
+.stat span{font-size:12.5px;color:var(--ink-3)}
+.stat.gold b{color:var(--gold-600)}
+.board{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.col{background:linear-gradient(180deg,var(--navy-50),#F2F4FA);border:1px solid var(--line);border-radius:var(--r-lg);padding:12px;min-height:300px}
+.col h4{font-size:13.5px;color:var(--navy-900);display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.col h4 .cnt{background:var(--navy-900);color:#fff;border-radius:999px;font-size:11px;padding:0 9px}
+.task{background:#fff;border:1px solid var(--line);border-radius:14px;padding:13px 14px;margin-bottom:10px;transition:transform .16s ease,box-shadow .16s ease}
+.task:hover{transform:translateY(-2px);box-shadow:var(--sh)}
+.task .thead{display:flex;gap:10px;align-items:flex-start}
+.tthumb{width:36px;height:36px;border-radius:10px;flex:none;display:grid;place-items:center;color:#fff;position:relative;overflow:hidden}
+.tthumb svg{width:19px;height:19px}
+.task b{font-size:14px;color:var(--navy-900);display:block;line-height:1.5}
+.task .meta{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}
+.task .bar{height:6px;background:var(--navy-100);border-radius:99px;margin-top:10px;overflow:hidden}
+.task .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--navy-600),var(--gold-500))}
+.task .due{font-size:11.5px;color:var(--ink-3);margin-top:8px;display:flex;gap:6px;align-items:center}
+.task .due svg{width:14px;height:14px}
+.roles{display:flex;gap:5px;margin-top:8px}
+.roles span{width:26px;height:26px;border-radius:50%;background:var(--navy-50);border:1px solid var(--line);display:grid;place-items:center;color:var(--navy-700);transition:transform .15s ease,background .15s ease}
+.roles span:hover{transform:translateY(-2px);background:var(--gold-50)}
+.roles span svg{width:14px;height:14px}
+.creative{margin-top:22px;background:linear-gradient(160deg,var(--navy-900),var(--navy-700));border-radius:20px;padding:22px;color:#fff}
+.creative h2{font-size:20px}
+.creative p{color:#C6CEE6;font-size:13.5px}
+.rolegrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px}
+.role{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.13);border-radius:14px;padding:13px 14px;display:flex;gap:11px;align-items:center;transition:background .16s ease,transform .16s ease}
+.role:hover{background:rgba(255,255,255,.12);transform:translateY(-2px)}
+.role .ri{width:38px;height:38px;border-radius:11px;background:rgba(201,162,39,.16);color:var(--gold-400);display:grid;place-items:center}
+.role b{font-size:13.5px;display:block}
+.role small{color:#9AA7C9;font-size:11.5px}
+/* ===== motion ===== */
+@keyframes floaty{from{transform:translateY(0)}to{transform:translateY(-7px)}}
+@keyframes heroShift{from{background-position:0% 40%}to{background-position:90% 60%}}
+@keyframes eqA{from{transform:scaleY(.3)}to{transform:scaleY(1)}}
+@keyframes barGrow{from{width:0}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes pricePop{0%{transform:translateY(5px) scale(.96);opacity:.3}100%{transform:none;opacity:1}}
+@keyframes pulseRing{0%{box-shadow:0 0 0 0 rgba(192,57,43,.4)}100%{box-shadow:0 0 0 13px rgba(192,57,43,0)}}
+.rv{opacity:0;transform:translateY(18px);transition:opacity .6s ease,transform .65s cubic-bezier(.2,.7,.2,1);transition-delay:var(--d,0s)}
+.rv.in{opacity:1;transform:none}
+.vin{animation:fadeUp .38s ease both}
+.pop{animation:pricePop .45s ease}
+@media(max-width:900px){.g4,.g3{grid-template-columns:repeat(2,1fr)}.steps{grid-template-columns:repeat(2,1fr)}.hero .in{grid-template-columns:1fr}.hero h1{font-size:36px}.board{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}.rolegrid{grid-template-columns:1fr 1fr}.topnav nav{display:none}}
+@media(max-width:560px){.g4,.g3,.g2,.fgrid{grid-template-columns:1fr}.steps{grid-template-columns:1fr}.scene .cols{grid-template-columns:1fr 1fr 1fr}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}.rv{opacity:1!important;transform:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+<symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></symbol>
+<symbol id="i-vid" viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3"/></symbol>
+<symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 5-5.5 8-5.5s6.5 1.5 8 5.5"/></symbol>
+<symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19a2 2 0 0 1 2-2h13"/></symbol>
+<symbol id="i-reel" viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/></symbol>
+<symbol id="i-pen" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></symbol>
+<symbol id="i-pod" viewBox="0 0 24 24"><circle cx="12" cy="11" r="3"/><path d="M12 14v7M8.5 6.5a5 5 0 0 0 0 7M15.5 6.5a5 5 0 0 1 0 7M6 4a9 9 0 0 0 0 12M18 4a9 9 0 0 1 0 12"/></symbol>
+<symbol id="i-game" viewBox="0 0 24 24"><path d="M6 9h12a4 4 0 0 1 4 4v2a3 3 0 0 1-5.4 1.8L15 15H9l-1.6 1.8A3 3 0 0 1 2 15v-2a4 4 0 0 1 4-4z"/><path d="M7 12v4M5 14h4"/><circle cx="16.5" cy="13" r=".6"/><circle cx="18.5" cy="15" r=".6"/></symbol>
+<symbol id="i-box" viewBox="0 0 24 24"><path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5"/></symbol>
+<symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 5-3.2 8.4-7 10-3.8-1.6-7-5-7-10V6z"/><path d="M9 12l2 2 4-4"/></symbol>
+<symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.3 1.1 6.1L12 17l-5.4 2.8 1.1-6.1L3.2 9.4l6.1-.8z"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+<symbol id="i-clap" viewBox="0 0 24 24"><path d="M3 9l18-5-2.5 6L21 16l-18 5z"/><path d="M3 9v11a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1v-4"/></symbol>
+<symbol id="i-cam" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></symbol>
+<symbol id="i-wave" viewBox="0 0 24 24"><path d="M3 12h2l2-6 3 12 3-16 3 14 2-4h3"/></symbol>
+<symbol id="i-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></symbol>
+<symbol id="i-logo" viewBox="0 0 24 24"><path d="M5 5v14M5 12h6M14 5l5 7-5 7"/></symbol>
+<!-- ===== مشاهد مصوّرة للخدمات (200×118) ===== -->
+<!-- ===== مشاهد المسارات (200×92) ===== -->
+<!-- ===== مشاهد الباقات (300×80) ===== -->
+<!-- ===== مشاهد الأنماط (200×150) ===== -->
+</svg>
+
+<div class="mockbar"><span><b>نموذج تصميم v3</b> — بيانات تجريبية للعرض على المالك فقط · لا يتصل بالتطبيق الحقيقي</span>
+<span class="seg"><button class="on" id="tab-out">الوجه الخارجي (العملاء)</button><button id="tab-in">الوجه الداخلي (الإنتاج)</button></span></div>
+
+<!-- ================= الوجه الخارجي ================= -->
+<div id="view-out">
+<div class="topnav"><div class="in">
+  <span class="logo"><span class="mk"><svg class="ic"><use href="#i-logo"/></svg></span>استوديو المحتوى</span>
+  <nav><a href="#services">الخدمات</a><a href="#packs">الباقات</a><a href="#how">كيف نعمل</a><a href="#styles">الأنماط</a></nav>
+  <span class="mkt" id="mktSw"><button class="on" data-m="0">مصر · جنيه</button><button data-m="1">الخليج · ريال</button><button data-m="2">دولي · $</button></span>
+  <a class="btn btn-gold btn-sm" href="#order">اطلب خدمة</a>
+</div></div>
+
+<header class="hero"><div class="in">
+  <div>
+    <span class="kick"><svg class="ic" style="width:14px;height:14px"><use href="#i-star"/></svg> قسم إنتاج إبداعي كامل — بأسعار معلنة</span>
+    <h1>محتوى إعلامي يُنتَج باحتراف…<br>ولا يُسلَّم إلا <em>باعتماد المالك</em></h1>
+    <p>تعليق صوتي، فيديوهات، تصميم، بودكاست وألعاب تفاعلية — فريق إنتاج كامل يعمل على طلبك بخطوات واضحة وسعر معروف قبل أن نبدأ، ومراجعة جودة داخلية قبل أن يصلك أي شيء.</p>
+    <div class="cta"><a class="btn btn-gold" href="#order">اطلب خدمتك الآن</a><a class="btn btn-ghost" href="#packs">شاهد الباقات والأسعار</a></div>
+    <div class="trust">
+      <span><svg class="ic"><use href="#i-check"/></svg>سعر معلن قبل الطلب</span>
+      <span><svg class="ic"><use href="#i-shield"/></svg>لا تسليم قبل اعتماد المالك</span>
+      <span><svg class="ic"><use href="#i-clock"/></svg>دفع 50٪ مقدمًا والباقي قبل التسليم</span>
+    </div>
+  </div>
+  <div class="scene" aria-hidden="true">
+    <div class="bar"><i></i><i></i><i></i><b>لوحة الإنتاج — هكذا يُتابَع طلبك</b></div>
+    <div class="cols">
+      <div class="col"><h5>قيد الإنتاج</h5>
+        <div class="mini"><b>تعليق صوتي — سورة الكهف</b><span class="eq"><i></i><i></i><i></i><i></i><i></i></span><div class="pr"><i style="width:65%"></i></div><span class="pill info">تسجيل</span></div>
+        <div class="mini"><b>ريلز إطلاق منتج</b><div class="pr"><i style="width:35%"></i></div><span class="pill info">مونتاج</span></div>
+      </div>
+      <div class="col"><h5>مراجعة الجودة</h5>
+        <div class="mini"><b>فيديو تعليمي — الحلقة ٤</b><div class="pr"><i style="width:90%"></i></div><span class="pill warn">فحص أخير</span></div>
+      </div>
+      <div class="col"><h5>اعتماد المالك</h5>
+        <div class="mini"><b>برومو الأكاديمية</b><div class="pr"><i style="width:100%"></i></div><span class="pill ok">جاهز للاعتماد</span></div>
+      </div>
+    </div>
+  </div>
+</div></header>
+
+<section class="blk"><div class="wrap">
+  <div class="sec-h rv"><span class="k">ابدأ من مسارك</span><h2>أربعة مسارات… وطلبك يصل في ثوانٍ</h2></div>
+  <div class="grid g4">
+    <div class="track rv"><div class="tscene g-voice"><img class="scene-svg" src="images/track-audio.webp" alt="" loading="lazy"></div><div class="tb"><h3>الصوتيات</h3><p>تعليق صوتي احترافي، تسجيل بصوتك مع مونتاج كامل، وحلقات بودكاست جاهزة للنشر.</p></div></div>
+    <div class="track rv" style="--d:.07s"><div class="tscene g-promo"><img class="scene-svg" src="images/track-video.webp" alt="" loading="lazy"></div><div class="tb"><h3>الفيديو</h3><p>برومو وإعلانات وفيديوهات مقدم وتعليمية وريلز — من النص المشكّل حتى التصدير.</p></div></div>
+    <div class="track rv" style="--d:.14s"><div class="tscene g-design"><img class="scene-svg" src="images/track-design.webp" alt="" loading="lazy"></div><div class="tb"><h3>التصميم والمنشورات</h3><p>منشورات وهوية بصرية وصور منتجات بأنماط معتمدة تناسب علامتك وجمهورك.</p></div></div>
+    <div class="track rv" style="--d:.21s"><div class="tscene g-game"><img class="scene-svg" src="images/track-game.webp" alt="" loading="lazy"></div><div class="tb"><h3>التفاعلي والألعاب</h3><p>ألعاب تفاعلية تعليمية بمحتوى أصلي وميكانيكية لعب مختبرة قبل التسليم.</p></div></div>
+  </div>
+</div></section>
+
+<section class="blk" id="services"><div class="wrap">
+  <div class="sec-h rv"><span class="k">الخدمات والأسعار</span><h2>اختر خدمتك — السعر أمامك الآن</h2><p>كل الأسعار هي القائمة المعتمدة، وبالوحدة الموضحة تحت كل خدمة. بدّل السوق من الأعلى لتظهر أسعار الخليج أو الدولي — وستتحرك الأسعار أمامك.</p></div>
+  <div class="grid g4" id="svcGrid"></div>
+</div></section>
+
+<section class="blk" id="packs"><div class="wrap">
+  <div class="sec-h rv"><span class="k">الباقات</span><h2>أو وفّر مع باقة جاهزة</h2><p>خصم التجميع محسوب داخل أسعار الباقات (حتى 15٪) — لا مفاجآت بعد ذلك.</p></div>
+  <div class="grid g3">
+    <div class="pkg rv"><div class="pscene g-voice"><img class="scene-svg" src="images/pack-launch.webp" alt="" loading="lazy"></div><h3>باقة الإطلاق</h3><p class="who">لبداية قوية: هوية ومحتوى انطلاق متكامل، مرة واحدة.</p>
+      <div class="amt"><b class="pnum" data-p="5450,3750,449" data-v="5450">5,450</b><span><span class="pcur">جنيه</span> · مرة واحدة</span></div>
+      <ul><li><svg class="ic"><use href="#i-check"/></svg>فيديو برومو 30–60 ثانية</li><li><svg class="ic"><use href="#i-check"/></svg>تعليق صوتي حتى 3 دقائق</li><li><svg class="ic"><use href="#i-check"/></svg>6 تصاميم منشورات</li><li><svg class="ic"><use href="#i-check"/></svg>2 ريلز سوشيال</li></ul>
+      <a class="btn btn-gold" href="#order" style="background:var(--navy-900);color:#fff;box-shadow:none">اختيار الباقة</a>
+      <p class="terms">دفع 50٪ مقدمًا والباقي قبل التسليم النهائي · جولتا تعديل داخل البريف</p></div>
+    <div class="pkg hot rv" style="--d:.08s"><span class="hotb">الأكثر طلبًا</span><div class="pscene g-promo"><img class="scene-svg" src="images/pack-growth.webp" alt="" loading="lazy"></div><h3>باقة النمو</h3><p class="who">محتوى شهري منتظم يبني حضورك باستمرار.</p>
+      <div class="amt"><b class="pnum" data-p="10500,6650,849" data-v="10500">10,500</b><span><span class="pcur">جنيه</span> · شهريًا</span></div>
+      <ul><li><svg class="ic"><use href="#i-check"/></svg>8 ريلز + 8 تصاميم شهريًا</li><li><svg class="ic"><use href="#i-check"/></svg>فيديو برومو أو إعلاني شهريًا</li><li><svg class="ic"><use href="#i-check"/></svg>تعليق صوتي حتى 10 دقائق</li><li><svg class="ic"><use href="#i-check"/></svg>حلقة بودكاست شهريًا</li></ul>
+      <a class="btn btn-gold" href="#order">اختيار الباقة</a>
+      <p class="terms">الباقات الشهرية تُدفع مقدمًا · خصم 10٪ عند التجديد ربع السنوي مقدمًا</p></div>
+    <div class="pkg rv" style="--d:.16s"><div class="pscene g-edu"><img class="scene-svg" src="images/pack-full.webp" alt="" loading="lazy"></div><h3>الإدارة الكاملة</h3><p class="who">قسم محتوى كامل يعمل لعلامتك: إنتاجًا ومتابعة.</p>
+      <div class="amt"><b class="pnum" data-p="18600,9999,1449" data-v="18600">18,600</b><span><span class="pcur">جنيه</span> · شهريًا</span></div>
+      <ul><li><svg class="ic"><use href="#i-check"/></svg>كل محتوى باقة النمو بمضاعفاته</li><li><svg class="ic"><use href="#i-check"/></svg>فيديوهان شهريًا + مشتقات لكل القنوات</li><li><svg class="ic"><use href="#i-check"/></svg>أولوية إنتاج ومتابعة مخصصة</li><li><svg class="ic"><use href="#i-check"/></svg>تقارير متابعة دورية</li></ul>
+      <a class="btn btn-gold" href="#order" style="background:var(--navy-900);color:#fff;box-shadow:none">اختيار الباقة</a>
+      <p class="terms">دفع شهري مقدم · التعديلات الإضافية 15٪ من قيمة البند</p></div>
+  </div>
+</div></section>
+
+<section class="blk" id="how"><div class="wrap">
+  <div class="sec-h rv"><span class="k">كيف نعمل</span><h2>من طلبك إلى التسليم — خمس خطوات تراها كلها</h2></div>
+  <div class="steps">
+    <div class="step rv"><span class="n">1</span><h3>طلبك والبريف</h3><p>تملأ النموذج بالأسفل، ويصلك تقدير مكتوب قبل أي التزام.</p></div>
+    <div class="step rv" style="--d:.06s"><span class="n">2</span><h3>الإنتاج</h3><p>قسم الإنتاج الإبداعي ينفّذ: إخراج، نص، صوت، تصميم — كلٌّ في تخصصه.</p></div>
+    <div class="step rv" style="--d:.12s"><span class="n">3</span><h3>مراجعة الجودة</h3><p>فحص داخلي شامل: قصة وصورة وصوت وإيقاع وملاءمة للجمهور.</p></div>
+    <div class="step gold rv" style="--d:.18s"><span class="n">4</span><h3>اعتماد المالك</h3><p>لا يخرج أي عمل من الاستوديو قبل اعتماد مالكه شخصيًا — قانون لا يُتخطى.</p></div>
+    <div class="step rv" style="--d:.24s"><span class="n">5</span><h3>التسليم</h3><p>حزمة تسليم كاملة بهوية علامتك، جاهزة للاستخدام فورًا.</p></div>
+  </div>
+</div></section>
+
+<section class="blk"><div class="wrap">
+  <div class="sec-h rv"><span class="k">لماذا نحن</span><h2>ثقة مبنية على نظام… لا على وعود</h2></div>
+  <div class="grid g4">
+    <div class="why rv"><span class="tic"><svg class="ic"><use href="#i-grid"/></svg></span><h3>أسعار معلنة</h3><p>القائمة كاملة أمامك قبل أن تطلب. لا «السعر في المكالمة» ولا بنود مخفية.</p></div>
+    <div class="why rv" style="--d:.07s"><span class="tic"><svg class="ic"><use href="#i-shield"/></svg></span><h3>بوابة اعتماد صلبة</h3><p>مرحلة مراجعة المالك خطوة إلزامية في كل مسار إنتاج — لا قفز فوقها أبدًا.</p></div>
+    <div class="why rv" style="--d:.14s"><span class="tic"><svg class="ic"><use href="#i-star"/></svg></span><h3>جودة تُفحص مرتين</h3><p>مراجعة جودة داخلية بقائمة فحص، ثم اعتماد المالك — طبقتان قبل التسليم.</p></div>
+    <div class="why rv" style="--d:.21s"><span class="tic"><svg class="ic"><use href="#i-clap"/></svg></span><h3>فريق كامل لا فرد</h3><p>مخرج ومدير تصوير وسيناريست ومبدع صوتي ومصممون ومراجع جودة على كل مشروع.</p></div>
+  </div>
+</div></section>
+
+<section class="blk" id="styles"><div class="wrap">
+  <div class="sec-h rv"><span class="k">الأنماط</span><h2>أنماط إنتاج نعمل بها</h2><p>بطاقات توضيحية لأنماط الإنتاج المعتمدة في الاستوديو — تُستبدل بأمثلة من أعمال حقيقية كلما توفرت ونُشرت بإذن أصحابها.</p></div>
+  <div class="grid g4">
+    <div class="style-card rv"><div class="cv g-voice"><img class="scene-svg" src="images/style-audio.webp" alt="" loading="lazy"><span class="demo">نموذج نمط — مثال توضيحي</span></div><div class="bd"><h3>تلاوة وتعليق بصوت رخيم</h3><p>نمط صوتي هادئ للمحتوى التعليمي والديني.</p></div></div>
+    <div class="style-card rv" style="--d:.07s"><div class="cv g-ad"><img class="scene-svg" src="images/style-cine.webp" alt="" loading="lazy"><span class="demo">نموذج نمط — مثال توضيحي</span></div><div class="bd"><h3>برومو سينمائي قصير</h3><p>إيقاع سريع وذروة بصرية في أول ٣ ثوانٍ.</p></div></div>
+    <div class="style-card rv" style="--d:.14s"><div class="cv g-design"><img class="scene-svg" src="images/style-design.webp" alt="" loading="lazy"><span class="demo">نموذج نمط — مثال توضيحي</span></div><div class="bd"><h3>منشورات بهوية ثابتة</h3><p>قوالب علامة موحّدة الألوان والخطوط.</p></div></div>
+    <div class="style-card rv" style="--d:.21s"><div class="cv g-game"><img class="scene-svg" src="images/style-game.webp" alt="" loading="lazy"><span class="demo">نموذج نمط — مثال توضيحي</span></div><div class="bd"><h3>لعبة تعليمية تفاعلية</h3><p>أسئلة ومكافآت فورية تناسب عمر الطالب.</p></div></div>
+  </div>
+</div></section>
+
+<section class="blk"><div class="wrap">
+  <div class="terms-card rv"><h2>شروط التسعير باختصار — قبل أن تطلب</h2>
+    <div class="grid g4">
+      <div class="t"><b>الدفع</b>50٪ مقدمًا، والباقي قبل التسليم النهائي. الباقات الشهرية مقدمًا.</div>
+      <div class="t"><b>التعديلات</b>جولتان مجانًا داخل البريف؛ الإضافية 15٪ من البند، وتغيير النص بعد التسجيل 50٪ من بند الصوت.</div>
+      <div class="t"><b>الاستعجال</b>+50٪ للتسليم خلال 48 ساعة، +100٪ خلال 24 ساعة — ولا يُخصم أبدًا.</div>
+      <div class="t"><b>الخصومات</b>تجميع الباقات، و10٪ للتجديد ربع السنوي مقدمًا، وحتى 20٪ لأول 3 عملاء مؤسسين مقابل حق إعلان العمل.</div>
+    </div>
+  </div>
+</div></section>
+
+<section class="blk" id="order"><div class="wrap">
+  <div class="form-card rv"><h2>اطلب خدمتك</h2><p style="color:var(--ink-2);font-size:14px">النموذج بنفس حقول ومنطق النموذج الحالي في التطبيق — أعدنا تجميله فقط.</p>
+    <div class="fsec"><i>1</i> الخدمة والسوق</div>
+    <div class="fgrid">
+      <div><label class="fl">الخدمة المطلوبة</label><select id="fSvc"></select></div>
+      <div><label class="fl">السوق / العملة</label><select id="fMkt"><option value="0">مصر — جنيه مصري</option><option value="1">السعودية والخليج — ريال</option><option value="2">دولي — دولار</option></select></div>
+    </div>
+    <div class="fsec"><i>2</i> بياناتك</div>
+    <div class="fgrid">
+      <div><label class="fl">الاسم</label><input placeholder="اسمك أو اسم جهتك"></div>
+      <div><label class="fl">وسيلة التواصل (واتساب / بريد)</label><input placeholder="+20… أو بريدك الإلكتروني"></div>
+    </div>
+    <div class="fsec"><i>3</i> تفاصيل المشروع</div>
+    <div class="fgrid">
+      <div class="full"><label class="fl">وصف المشروع</label><textarea rows="3" placeholder="اشرح ما تريده باختصار…"></textarea></div>
+      <div><label class="fl">المدة التقديرية</label><input placeholder="مثال: دقيقتان / ٨ حلقات"></div>
+      <div><label class="fl">الموعد المطلوب</label><input type="date"></div>
+      <div><label class="fl">الجمهور المستهدف</label><input placeholder="مثال: طلاب أجانب / أمهات"></div>
+      <div><label class="fl">ملاحظات</label><input placeholder="أي تفاصيل إضافية"></div>
+    </div>
+    <div class="fsec"><i>4</i> التسجيل الصوتي (اختياري)</div>
+    <div style="display:flex;gap:10px;align-items:center;background:var(--navy-50);border:1px dashed #C3CCE4;border-radius:12px;padding:14px">
+      <span class="recbtn"><svg class="ic" style="width:20px;height:20px"><use href="#i-mic"/></svg></span>
+      <div><b style="font-size:14px;color:var(--navy-900)">سجّل بصوتك مباشرة</b><br><small style="color:var(--ink-2)">اشرح طلبك صوتيًا بدل الكتابة — التسجيل لا يُحفظ إلا عند الإرسال.</small></div>
+    </div>
+    <div class="pricebox"><div><small>السعر المعروض لاختيارك (تقدير مبدئي)</small><b id="priceOut">600 جنيه · للدقيقة النهائية</b></div><button class="btn btn-gold">إرسال الطلب</button></div>
+    <p style="font-size:12px;color:var(--ink-3);margin-top:12px">السعر النهائي باتفاق مكتوب قبل بدء التنفيذ. بإرسالك الطلب يصلنا عبر واتساب الاستوديو الموحّد أو التنزيل/النسخ.</p>
+  </div>
+</div></section>
+<footer>استوديو المحتوى — إنتاج إعلامي بلا نشر مباشر؛ النهاية الوحيدة: جاهز للتصدير بعد اعتماد المالك · نموذج تصميم v3</footer>
+</div>
+
+<!-- ================= الوجه الداخلي ================= -->
+<div id="view-app">
+<div class="apphead"><div class="in">
+  <span class="logo"><span class="mk" style="width:30px;height:30px;border-radius:8px;background:rgba(255,255,255,.1);color:var(--gold-400);display:grid;place-items:center"><svg class="ic" style="width:17px;height:17px"><use href="#i-logo"/></svg></span>استوديو المحتوى</span>
+  <nav class="tabs"><a href="#" class="on">لوحة الشغل</a><a href="#">الإنتاج الإبداعي</a><a href="#">العلامات</a><a href="#">الخدمات والأسعار</a><a href="#">طلبات العملاء</a></nav>
+  <button class="btn btn-gold btn-sm" style="margin-inline-start:auto">+ مهمة جديدة</button>
+</div></div>
+<div class="appbody">
+  <div class="stats">
+    <div class="stat"><b class="cnt-num" data-count="14">٠</b><span>مهمة نشطة الآن</span></div>
+    <div class="stat gold"><b class="cnt-num" data-count="3">٠</b><span>بانتظار مراجعة المالك</span></div>
+    <div class="stat"><b class="cnt-num" data-count="5">٠</b><span>في قسم الإنتاج الإبداعي</span></div>
+    <div class="stat"><b class="cnt-num" data-count="2">٠</b><span>طلب عميل جديد اليوم</span></div>
+  </div>
+  <div class="board">
+    <div class="col"><h4>قيد الإنتاج <span class="cnt">4</span></h4>
+      <div class="task"><div class="thead"><span class="tthumb"><img src="images/svc-voice.webp" alt="" loading="lazy"></span><b>تعليق صوتي — وحدة التجويد ٢</b></div><div class="meta"><span class="pill info">تعليق صوتي</span> <span class="pill">ثقة</span></div><div class="bar"><i style="width:65%"></i></div>
+        <div class="roles"><span title="مخرج"><svg class="ic"><use href="#i-clap"/></svg></span><span title="مبدع صوتي"><svg class="ic"><use href="#i-mic"/></svg></span><span title="مراجع جودة"><svg class="ic"><use href="#i-star"/></svg></span></div>
+        <div class="due"><svg class="ic"><use href="#i-clock"/></svg>يستحق: الخميس</div></div>
+      <div class="task"><div class="thead"><span class="tthumb"><img src="images/svc-reels.webp" alt="" loading="lazy"></span><b>ريلز إطلاق — حملة التسجيل</b></div><div class="meta"><span class="pill info">ريلز</span> <span class="pill">طريق النور</span></div><div class="bar"><i style="width:40%"></i></div>
+        <div class="due"><svg class="ic"><use href="#i-clock"/></svg>يستحق: غدًا · أولوية عالية</div></div>
+    </div>
+    <div class="col"><h4>بانتظار مراجعة المالك <span class="cnt">3</span></h4>
+      <div class="task" style="border-color:var(--gold-500)"><div class="thead"><span class="tthumb"><img src="images/svc-promo.webp" alt="" loading="lazy"></span><b>برومو الأكاديمية — نسخة الإطلاق</b></div><div class="meta"><span class="pill warn">جودة: اجتازت الفحص</span> <span class="pill">ثقة</span></div><div class="bar"><i style="width:100%"></i></div>
+        <div class="roles"><span><svg class="ic"><use href="#i-clap"/></svg></span><span><svg class="ic"><use href="#i-cam"/></svg></span><span><svg class="ic"><use href="#i-shield"/></svg></span></div>
+        <div class="due"><svg class="ic"><use href="#i-clock"/></svg>بانتظار اعتمادك منذ ساعتين</div></div>
+      <div class="task"><div class="thead"><span class="tthumb"><img src="images/svc-pod.webp" alt="" loading="lazy"></span><b>حلقة بودكاست — تربية الأبناء</b></div><div class="meta"><span class="pill warn">جودة: اجتازت الفحص</span></div><div class="bar"><i style="width:100%"></i></div>
+        <div class="due"><svg class="ic"><use href="#i-clock"/></svg>بانتظار اعتمادك</div></div>
+    </div>
+    <div class="col"><h4>جاهز للتصدير <span class="cnt">2</span></h4>
+      <div class="task"><div class="thead"><span class="tthumb"><img src="images/svc-design.webp" alt="" loading="lazy"></span><b>منشورات أسبوعية — ٦ تصاميم</b></div><div class="meta"><span class="pill ok">معتمد من المالك ✓</span></div><div class="bar"><i style="width:100%"></i></div>
+        <div class="due"><svg class="ic"><use href="#i-check"/></svg>حزمة التسليم جاهزة بهوية العلامة</div></div>
+      <div class="task"><div class="thead"><span class="tthumb"><img src="images/svc-product.webp" alt="" loading="lazy"></span><b>صورة منتج — عبوة العسل</b></div><div class="meta"><span class="pill ok">معتمد من المالك ✓</span></div><div class="bar"><i style="width:100%"></i></div>
+        <div class="due"><svg class="ic"><use href="#i-check"/></svg>بانتظار إرسال الحزمة للعميل</div></div>
+    </div>
+  </div>
+
+  <div class="creative">
+    <h2>قسم الإنتاج الإبداعي</h2><p>أدوار بند ٢٨ وأحمالها الحالية — كل مشروع يُسند لفريق، لا لفرد واحد.</p>
+    <div class="rolegrid">
+      <div class="role"><span class="ri"><svg class="ic"><use href="#i-clap"/></svg></span><div><b>المخرج</b><small>مشروعان نشطان</small></div></div>
+      <div class="role"><span class="ri"><svg class="ic"><use href="#i-cam"/></svg></span><div><b>مدير التصوير</b><small>مشروع نشط</small></div></div>
+      <div class="role"><span class="ri"><svg class="ic"><use href="#i-pen"/></svg></span><div><b>السيناريست</b><small>٣ نصوص قيد الكتابة</small></div></div>
+      <div class="role"><span class="ri"><svg class="ic"><use href="#i-mic"/></svg></span><div><b>المبدع الصوتي</b><small>مشروعان نشطان</small></div></div>
+      <div class="role"><span class="ri"><svg class="ic"><use href="#i-wave"/></svg></span><div><b>مدير الأصوات</b><small>بنك أصوات: ٦ أنماط معتمدة</small></div></div>
+      <div class="role"><span class="ri"><svg class="ic"><use href="#i-star"/></svg></span><div><b>مراجع الجودة</b><small>عملان بانتظار الفحص</small></div></div>
+    </div>
+  </div>
+</div>
+</div>
+
+<script>
+var RM=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+function fmt(n){return n.toLocaleString('en')}
+function fmtAr(n){return String(n).replace(/\d/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[+d]})}
+function tween(el,to,formatter){
+  formatter=formatter||fmt;
+  if(!el)return;
+  if(RM){el.textContent=formatter(to);el.dataset.v=to;return}
+  var from=parseFloat(el.dataset.v||'0'),t0=null;
+  function step(t){if(!t0)t0=t;var p=Math.min(1,(t-t0)/550),e=1-Math.pow(1-p,3),v=Math.round(from+(to-from)*e);el.textContent=formatter(v);if(p<1)requestAnimationFrame(step);else el.dataset.v=to}
+  requestAnimationFrame(step);
+}
+/* ===== الخدمات: مشهد مصوّر + سعر بالعملات الثلاث ===== */
+var CUR=['جنيه','ريال','دولار'],MI=0;
+var IMG={'sc-voice':'svc-voice','sc-ownvoice':'svc-ownvoice','sc-pod':'svc-pod','sc-promo':'svc-promo','sc-ad':'svc-ad','sc-presenter':'svc-presenter','sc-edu':'svc-edu','sc-reels':'svc-reels','sc-design':'svc-design','sc-product':'svc-product','sc-game':'svc-game','sc-other':'svc-other'};
+var SVC=[
+['تعليق صوتي','صوت','تسجيل احترافي بصوت معلّق معتمد، معالجة ومكساج كامل.','sc-voice','g-voice',[600,300,40],'للدقيقة النهائية'],
+['تسجيل بصوت العميل','صوت','سجّل بصوتك مع إخراج ومونتاج صوتي كامل من فريقنا.','sc-ownvoice','g-ownvoice',[990,390,65],'للجلسة'],
+['بودكاست','صوت','حلقة كاملة: إعداد وتسجيل ومونتاج ونشر جاهز.','sc-pod','g-pod',[1750,749,99],'للحلقة'],
+['فيديو برومو','فيديو','فيديو ترويجي ٣٠–٦٠ ثانية يقدّم علامتك بقوة.','sc-promo','g-promo',[2900,2499,249],'للفيديو'],
+['فيديو إعلاني','فيديو','إعلان ٣٠ ثانية موجّه للتحويل والمبيعات.','sc-ad','g-ad',[3900,2999,349],'للفيديو'],
+['فيديو مقدم','فيديو','فيديو بمقدّم ٦٠–٩٠ ثانية يشرح ويقرّب.','sc-presenter','g-presenter',[1900,1499,149],'للفيديو'],
+['فيديو تعليمي','فيديو','حلقة تعليمية حتى ١٠ دقائق بمسار إنتاج كامل.','sc-edu','g-edu',[2750,1999,199],'للحلقة'],
+['ريلز سوشيال','فيديو','ريل حتى ٦٠ ثانية بإيقاع منصات التواصل.','sc-reels','g-reels',[490,349,39],'للريل'],
+['تصميم / منشورات','تصميم','تصميم منشور بهوية علامتك وقوالبها المعتمدة.','sc-design','g-design',[220,99,18],'للتصميم'],
+['صورة منتج','تصميم','صورة منتج احترافية جاهزة للمتجر والإعلانات.','sc-product','g-product',[249,129,20],'للصورة'],
+['لعبة تفاعلية','تفاعلي','لعبة تعليمية بسيطة بمحتوى أصلي واختبار لعب.','sc-game','g-game',[9900,4999,499],'للعبة البسيطة'],
+['خدمة أخرى','عام','طلب خاص؟ صفْه لنا وسندرسه ونرد بتقدير مكتوب.','sc-other','g-other',[0,0,0],'يُحدد بعد دراسة الطلب']
+];
+var grid=document.getElementById('svcGrid'),sel=document.getElementById('fSvc'),priceOut=document.getElementById('priceOut');
+SVC.forEach(function(s,i){
+  var d=document.createElement('div');d.className='svc rv';d.style.setProperty('--d',(i%4)*0.07+'s');
+  d.innerHTML='<div class="vis '+s[4]+'"><img class="scene-svg" src="images/'+IMG[s[3]]+'.webp" alt="" loading="lazy"><span class="tag">'+s[1]+'</span></div><div class="bd"><h3>'+s[0]+'</h3><p>'+s[2]+'</p><div class="pr">'+(s[5][0]?'<b class="pnum" data-p="'+s[5].join(',')+'" data-v="'+s[5][0]+'">'+fmt(s[5][0])+'</b><span><span class="pcur">جنيه</span> · '+s[6]+'</span>':'<b style="font-size:15px">يُحدد بعد دراسة الطلب</b>')+'</div><button class="go">اطلبها الآن</button></div>';
+  d.querySelector('.go').onclick=function(){sel.value=i;updPrice(true);document.getElementById('order').scrollIntoView({behavior:RM?'auto':'smooth'})};
+  grid.appendChild(d);
+  var o=document.createElement('option');o.value=i;o.textContent=s[0];sel.appendChild(o);
+});
+function updPrice(popIt){
+  var s=SVC[+sel.value];
+  priceOut.textContent=s[5][MI]?(fmt(s[5][MI])+' '+CUR[MI]+' · '+s[6]):'يُحدد بعد دراسة الطلب';
+  if(popIt&&!RM){priceOut.classList.remove('pop');void priceOut.offsetWidth;priceOut.classList.add('pop')}
+}
+sel.onchange=function(){updPrice(true)};
+/* ===== مبدّل السوق: يحرّك كل الأسعار ===== */
+var fMkt=document.getElementById('fMkt'),mktBtns=document.querySelectorAll('#mktSw button');
+function setMkt(i){
+  MI=i;
+  mktBtns.forEach(function(b){b.classList.toggle('on',+b.dataset.m===i)});
+  fMkt.value=String(i);
+  document.querySelectorAll('.pnum').forEach(function(el){tween(el,+el.dataset.p.split(',')[i])});
+  document.querySelectorAll('.pcur').forEach(function(el){el.textContent=CUR[i]});
+  updPrice(true);
+}
+mktBtns.forEach(function(b){b.onclick=function(){setMkt(+b.dataset.m)}});
+fMkt.onchange=function(){setMkt(+fMkt.value)};
+updPrice(false);
+/* ===== ظهور الأقسام عند التمرير ===== */
+var rvEls=document.querySelectorAll('.rv');
+if(RM||!('IntersectionObserver' in window)){rvEls.forEach(function(el){el.classList.add('in')})}
+else{
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{threshold:.12});
+  rvEls.forEach(function(el){io.observe(el)});
+}
+/* ===== تبديل الوجهين + عدّادات الداخلي ===== */
+var vo=document.getElementById('view-out'),va=document.getElementById('view-app'),to=document.getElementById('tab-out'),ti=document.getElementById('tab-in'),counted=false;
+function enter(v){if(RM)return;v.classList.remove('vin');void v.offsetWidth;v.classList.add('vin')}
+to.onclick=function(){vo.style.display='';va.style.display='none';to.classList.add('on');ti.classList.remove('on');enter(vo);window.scrollTo(0,0)};
+ti.onclick=function(){vo.style.display='none';va.style.display='block';ti.classList.add('on');to.classList.remove('on');enter(va);window.scrollTo(0,0);
+  if(!counted){counted=true;document.querySelectorAll('.cnt-num').forEach(function(el){tween(el,+el.dataset.count,fmtAr)})}};
+</script>
+</body>
+</html>
