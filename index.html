@@ -211,13 +211,10 @@ code{direction:ltr;unicode-bidi:embed;background:var(--soft);padding:1px 6px;bor
  main{padding-top:12px}
  .grid2,.grid3,.form-grid{grid-template-columns:1fr}
  .stats{grid-template-columns:1fr 1fr}
- .board{grid-template-columns:1fr;min-width:0}
- .board-wrap{overflow-x:visible;padding-bottom:4px}
- .column{min-height:0}
+ .board{grid-template-columns:repeat(6,84vw);min-width:504vw}
  .dialog{padding:16px}
  .kv{grid-template-columns:1fr}.kv dd{margin-bottom:6px}
- .tabs{flex-wrap:wrap;overflow:visible;padding-bottom:0}
- .tab{white-space:normal;flex:1 1 30%;text-align:center}
+ .tabs{flex-wrap:nowrap;overflow-x:auto;padding-bottom:5px}.tab{white-space:nowrap}
  .hero{padding:15px}.hero h2{font-size:21px}
  .doors-hero{grid-template-columns:1fr;padding:16px}
  .doors-hero h2{font-size:23px}
@@ -242,6 +239,75 @@ code{direction:ltr;unicode-bidi:embed;background:var(--soft);padding:1px 6px;bor
 #lockGate .link{background:none;color:#F3DFA7;font-size:14.5px;text-decoration:underline;margin-top:14px}
 #lockGate label{display:flex;gap:8px;align-items:center;justify-content:center;font-size:15px;margin-top:8px}
 #lockGate label input{width:auto;margin:0;letter-spacing:0}
+/* ===== نظام التصميم CS v3 (v3.0.0) — توكنز موسّعة فوق هوية الكحلي/الذهبي القائمة ===== */
+:root{
+  --navy-950:#051C30; --navy-900:#082A47; --navy-800:#0B3D66; --navy-700:#12548A; --navy-600:#2A6FA8; --navy-100:#D9E4EC; --navy-50:#EDF3F8;
+  --gold-600:#A87F22; --gold-500:#C9A227; --gold-400:#D4AF37; --gold-100:#F5EAD0; --gold-50:#FBF6E9;
+  --ink-2:#4A5064; --ink-3:#7A8098;
+  --ok:#177245; --ok-bg:#E6F4EC; --warn:#85600A; --warn-bg:#FFF3CF; --bad:#B3261E; --bad-bg:#FDECEA; --info:#2A5BD7; --info-bg:#E7EDFC;
+  --sh-v3:0 1px 2px rgba(8,42,71,.05),0 8px 24px rgba(8,42,71,.06);
+}
+/* تدرّجات الخدمات — بديل لوني فوري خلف كل صورة حقيقية قبل تحميلها */
+.g-voice{background:linear-gradient(140deg,#1B2C5C,#2A5BD7)}
+.g-ownvoice{background:linear-gradient(140deg,#083B3F,#0E9594)}
+.g-pod{background:linear-gradient(140deg,#241650,#5B4BD7)}
+.g-promo{background:linear-gradient(140deg,#4A3608,#C9A227)}
+.g-ad{background:linear-gradient(140deg,#571F08,#E07B2A)}
+.g-presenter{background:linear-gradient(140deg,#0C3B2E,#1E9E6A)}
+.g-edu{background:linear-gradient(140deg,#12283F,#3E7CB1)}
+.g-reels{background:linear-gradient(140deg,#57102F,#D63D7E)}
+.g-design{background:linear-gradient(140deg,#40224D,#C95D9B)}
+.g-product{background:linear-gradient(140deg,#2E2A26,#8C6D3F)}
+.g-game{background:linear-gradient(140deg,#0A2E1A,#22A35A)}
+.g-other{background:linear-gradient(140deg,#232A3D,#5A6B8C)}
+/* أعمدة المراحل: خلفية متدرجة + شريط حالة ملوّن + عدّاد كبسولي */
+.column{background:linear-gradient(180deg,var(--navy-50),#F7FAFC);border-top:4px solid var(--navy-600)}
+.column[data-status="idea"]{border-top-color:var(--navy-600)}
+.column[data-status="script"]{border-top-color:var(--navy-700)}
+.column[data-status="production"]{border-top-color:var(--info)}
+.column[data-status="review"]{border-top-color:var(--gold2)}
+.column[data-status="export"]{border-top-color:var(--green)}
+.column[data-status="archive"]{border-top-color:var(--ink-3)}
+.column[data-status="review"] .count{background:var(--warn-bg);color:var(--warn);border-color:#E6CF72}
+.column[data-status="export"] .count{background:var(--ok-bg);color:var(--ok);border-color:#9BD3AE}
+/* بطاقات المهام الغنية: مصغّر صورة حقيقية + صف أدوار مصغّر + تقدّم متدرج */
+.job{transition:transform .16s ease,box-shadow .16s ease}
+.job:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(8,42,71,.12)}
+.job-top{display:flex;gap:10px;align-items:flex-start}
+.job-thumb{width:48px;height:48px;border-radius:11px;overflow:hidden;flex:0 0 auto;position:relative}
+.job-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.job-head{flex:1;min-width:0}
+.job-head .meta{margin-top:0}
+.job-roles{display:flex;gap:5px;flex-wrap:wrap;margin-top:8px}
+.job-roles span{display:inline-flex;align-items:center;gap:5px;background:var(--navy-50);border:1px solid var(--line);border-radius:999px;padding:1px 8px;font-size:12.5px;font-weight:700;color:var(--navy)}
+.job-roles span i{width:7px;height:7px;border-radius:50%;background:var(--gold2);flex:0 0 auto;font-style:normal}
+.progress>div{background:linear-gradient(90deg,var(--navy2),var(--gold2))}
+/* بطاقات الإحصاء: رقم ضخم واستجابة لمسية */
+.stat{transition:transform .16s ease,box-shadow .16s ease}
+.stat:hover{transform:translateY(-2px);box-shadow:var(--sh-v3)}
+.stat b{font-size:27px;line-height:1.15}
+.hero-stat b{font-size:28px}
+/* لمسية الأزرار بنمط v3 */
+.btn{transition:filter .12s ease,transform .12s ease,box-shadow .15s ease}
+.btn:active{transform:scale(.98)}
+.iconbtn{transition:background .13s ease,transform .12s ease,border-color .13s ease}
+.iconbtn:active{transform:scale(.97)}
+.tab{transition:background .15s ease,color .15s ease,border-color .15s ease,transform .12s ease}
+.tab:active{transform:scale(.97)}
+/* شاشة القفل بتدرّج البطل */
+#lockGate{background:linear-gradient(160deg,var(--navy-950),var(--navy-900) 45%,var(--navy-800) 82%,#3A2F10 125%)}
+/* مصغّرات الكتالوج ومكتبة الأنماط */
+.svc-thumb{width:74px;height:56px;object-fit:cover;border-radius:10px;float:inline-start;margin-inline-end:10px;margin-bottom:4px;background:var(--navy-50)}
+.pat-thumb{width:74px;height:56px;object-fit:cover;border-radius:10px;vertical-align:middle;margin-inline-end:10px;background:var(--navy-50)}
+/* ===== قاعدة الجوال الملزمة (شكوى المالك 2026-12-09): لا تمرير أفقي لإظهار محتوى أساسي =====
+   التبويبات تلتف في صفوف ظاهرة، وأعمدة اللوحة تُرصّ عموديًا بعرض كامل — التمرير عمودي فقط. */
+@media(max-width:720px){
+  .tabs{flex-wrap:wrap;overflow-x:visible;padding-bottom:0}
+  .tab{flex:1 1 30%;white-space:normal;text-align:center;padding:7px 8px}
+  .board-wrap{overflow-x:visible;padding:4px 0 8px}
+  .board{grid-template-columns:1fr;min-width:0}
+  .column{min-height:0}
+}
 </style>
 </head>
 <body>
@@ -523,13 +589,13 @@ code{direction:ltr;unicode-bidi:embed;background:var(--soft);padding:1px 6px;bor
         </div>
         <p class="small" id="cpMsg" role="status" aria-live="polite"></p>
         <button class="btn light" id="cpBtn" type="button">حفظ كلمة السر الجديدة</button></div>
-        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:16px;border-top:1px solid var(--line);padding-top:16px"><span style="flex:1;min-width:200px"><strong>🔄 تحديث التطبيق</strong><br><span class="muted small">اضغط الزر وهيوصلك أحدث نسخة فورًا — بيانات الاستوديو محفوظة على جهازك زي ما هي. (النسخة <span id="csAppVersion">2.3.2</span>)</span></span><button type="button" class="btn gold" onclick="studioDoUpdate()">🔄 تحديث الآن</button></div>
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:16px;border-top:1px solid var(--line);padding-top:16px"><span style="flex:1;min-width:200px"><strong>🔄 تحديث التطبيق</strong><br><span class="muted small">اضغط الزر وهيوصلك أحدث نسخة فورًا — بيانات الاستوديو محفوظة على جهازك زي ما هي. (النسخة <span id="csAppVersion">3.0.0</span>)</span></span><button type="button" class="btn gold" onclick="studioDoUpdate()">🔄 تحديث الآن</button></div>
         <h3>الفتح والتثبيت</h3>
-        <p>افتح ملف <code>index.html</code> مباشرة في المتصفح. يعمل دون اتصال بعد تحميله لأنه لا يستدعي أي ملفات أو خطوط خارجية. على الهاتف يمكن استخدام «إضافة إلى الشاشة الرئيسية» من متصفح يدعمها، لكن هذه النسخة المحلية ليست حزمة PWA منشورة.</p>
+        <p>افتح ملف <code>index.html</code> مباشرة في المتصفح. يعمل دون اتصال بعد أول تحميل متصل — التطبيق وصوره (مجلد images) تُخزَّن على الجهاز عند أول زيارة، ومن بعدها يعمل كل شيء دون اتصال، ولا يستدعي خطوطًا أو مكتبات خارجية أبدًا. على الهاتف يمكن استخدام «إضافة إلى الشاشة الرئيسية» من متصفح يدعمها، لكن هذه النسخة المحلية ليست حزمة PWA منشورة.</p>
       </div>
     </div>
   </section>
-  <p class="footer">استوديو المحتوى — إنتاج إعلامي بلا نشر مباشر وبلا ربط حسابات سوشيال؛ النهاية الوحيدة هنا: جاهز للتصدير بعد اعتماد المالك. النسخة 2.3.2</p>
+  <p class="footer">استوديو المحتوى — إنتاج إعلامي بلا نشر مباشر وبلا ربط حسابات سوشيال؛ النهاية الوحيدة هنا: جاهز للتصدير بعد اعتماد المالك. النسخة 3.0.0</p>
 </main>
 
 <div class="modal" id="jobModal" aria-hidden="true">
@@ -630,6 +696,34 @@ const CREATIVE_TYPES=[
 const CREATIVE_TYPE_IDS=CREATIVE_TYPES.map(t=>t.id);
 const CREATIVE_TYPE_LABEL=Object.fromEntries(CREATIVE_TYPES.map(t=>[t.id,t.label]));
 const SERVICE_CREATIVE_TYPE={'svc-voiceover':'audio','svc-ownvoice':'audio','svc-podcast':'audio','svc-promo':'video-promo','svc-ad':'video-promo','svc-presenter':'video-presenter','svc-edu':'video-edu','svc-reels':'design','svc-design':'design','svc-product':'design','svc-game':'game'};
+/* ===== v3.0.0: قاموس الصور الحقيقية (ملفات images/ المحلية — تُخزَّن عند أول تحميل وتعمل دون اتصال من بعدها) ===== */
+const SERVICE_IMG={'svc-voiceover':['svc-voice','g-voice'],'svc-ownvoice':['svc-ownvoice','g-ownvoice'],'svc-podcast':['svc-pod','g-pod'],'svc-promo':['svc-promo','g-promo'],'svc-ad':['svc-ad','g-ad'],'svc-presenter':['svc-presenter','g-presenter'],'svc-edu':['svc-edu','g-edu'],'svc-reels':['svc-reels','g-reels'],'svc-design':['svc-design','g-design'],'svc-product':['svc-product','g-product'],'svc-game':['svc-game','g-game'],'svc-other':['svc-other','g-other']};
+const TYPE_IMG={'فيديو برومو':['svc-promo','g-promo'],'فيديو مقدم':['svc-presenter','g-presenter'],'تعليق صوتي':['svc-voice','g-voice'],'صورة منتج':['svc-product','g-product'],'لعبة تفاعلية':['svc-game','g-game'],'ملصق / منشور':['svc-design','g-design']};
+const CREATIVE_TYPE_IMG={'audio':['svc-voice','g-voice'],'video-story':['svc-promo','g-promo'],'video-promo':['svc-promo','g-promo'],'video-presenter':['svc-presenter','g-presenter'],'video-edu':['svc-edu','g-edu'],'design':['svc-design','g-design'],'game':['svc-game','g-game']};
+function imgForJob(job){
+  if(!job)return SERVICE_IMG['svc-other'];
+  if(job.serviceId&&SERVICE_IMG[job.serviceId])return SERVICE_IMG[job.serviceId];
+  if(job.creative&&job.creativeType&&CREATIVE_TYPE_IMG[job.creativeType])return CREATIVE_TYPE_IMG[job.creativeType];
+  if(job.type&&TYPE_IMG[job.type])return TYPE_IMG[job.type];
+  return SERVICE_IMG['svc-other'];
+}
+function imgForService(svc){
+  if(svc&&svc.id&&SERVICE_IMG[svc.id])return SERVICE_IMG[svc.id];
+  if(svc&&svc.type&&TYPE_IMG[svc.type])return TYPE_IMG[svc.type];
+  return SERVICE_IMG['svc-other'];
+}
+function jobThumbHTML(job){
+  const im=imgForJob(job);
+  return `<span class="job-thumb ${im[1]}"><img src="images/${im[0]}.webp" alt="" loading="lazy"></span>`;
+}
+function jobRolesHTML(job){
+  if(!job||!job.creative||!job.roleAssignments)return '';
+  const chips=CREATIVE_ROLES.filter(r=>job.roleAssignments[r.id]).map(r=>{
+    const p=(state.people||[]).find(x=>x.id===job.roleAssignments[r.id]);
+    return `<span title="${esc(r.label)}: ${esc(p?p.name:'')}"><i></i>${esc(r.label)}${p?' · '+esc(p.name):''}</span>`;
+  }).join('');
+  return chips?`<div class="job-roles">${chips}</div>`:'';
+}
 const CHAIN_WORKFLOW_BY_TYPE={audio:'audio','video-story':'video-story','video-presenter':'video-presenter','video-edu':'video-edu'};
 const WORKFLOW_STEP_ROLES={
   audio:['screenwriter','screenwriter','shariaReviewer','voiceDirector','soundCreator','soundCreator','qualityReviewer','',''],
@@ -784,7 +878,7 @@ function validateStudioData(parsed){
   return {version:2,brands,jobs,people,services,customWorkflows,templates,customTypes,savedFilters,stylePatterns};
 }
 function checksumStr(str){let h1=5381,h2=52711;for(let i=0;i<str.length;i++){const c=str.charCodeAt(i);h1=((h1*33)^c)>>>0;h2=((h2*31)^c)>>>0;}return ('0000000'+h1.toString(16)).slice(-8)+('0000000'+h2.toString(16)).slice(-8);}
-function makeBackupPayload(){const raw=JSON.stringify(state);return JSON.stringify({app:'content-studio',appVersion:'2.3.2',dataVersion:2,exportedAt:nowISO(),checksum:checksumStr(raw),data:state},null,2);}
+function makeBackupPayload(){const raw=JSON.stringify(state);return JSON.stringify({app:'content-studio',appVersion:'3.0.0',dataVersion:2,exportedAt:nowISO(),checksum:checksumStr(raw),data:state},null,2);}
 function markBackup(){try{localStorage.setItem(BACKUP_KEY,new Date().toISOString());}catch(e){}renderBackupNotice();}
 function renderBackupNotice(){
   const notice=document.getElementById('backupNotice'),txt=document.getElementById('backupNoticeText'),st=document.getElementById('backupStatus');
@@ -896,7 +990,7 @@ function migrateState(s){
   return s;
 }
 function checksumStr(str){let h1=5381,h2=52711;for(let i=0;i<str.length;i++){const c=str.charCodeAt(i);h1=((h1*33)^c)>>>0;h2=((h2*31)^c)>>>0;}return ('0000000'+h1.toString(16)).slice(-8)+('0000000'+h2.toString(16)).slice(-8);}
-function makeBackupPayload(){const data=state;const raw=JSON.stringify(data);return JSON.stringify({app:'content-studio',appVersion:'2.3.2',dataVersion:2,exportedAt:nowISO(),checksum:checksumStr(raw),data},null,2);}
+function makeBackupPayload(){const data=state;const raw=JSON.stringify(data);return JSON.stringify({app:'content-studio',appVersion:'3.0.0',dataVersion:2,exportedAt:nowISO(),checksum:checksumStr(raw),data},null,2);}
 
 let state=loadState();
 let activeJobId=null;
@@ -982,8 +1076,8 @@ function renderBoard(){
       const brand=brandById(job.brandId);const progress=jobProgress(job);const idx=statusIndex(job.status);
       const card=document.createElement('article');card.className='job';card.draggable=true;card.dataset.id=job.id;card.style.borderTopColor=brand.primary;
       card.innerHTML=`
-        <div class="meta"><span class="pill" style="border-color:${safeColor(brand.accent,'#C09A4E')}">${esc(brand.nameAr)}</span><span class="pill">${esc(job.type)}</span>${job.realQueue?'<span class="pill real">عنصر حقيقي من طابور العمل</span>':''}</div>
-        <h4>${esc(job.title)}</h4><p>${esc(job.brief)}</p>
+        <div class="job-top">${jobThumbHTML(job)}<div class="job-head"><div class="meta"><span class="pill" style="border-color:${safeColor(brand.accent,'#C09A4E')}">${esc(brand.nameAr)}</span><span class="pill">${esc(job.type)}</span>${job.realQueue?'<span class="pill real">عنصر حقيقي من طابور العمل</span>':''}</div>
+        <h4>${esc(job.title)}</h4></div></div><p>${esc(job.brief)}</p>${jobRolesHTML(job)}
         <div class="meta"><span class="pill lang">${esc(job.language||'—')}</span><span class="pill">${esc(job.platform||'بلا منصة محددة')}</span><span class="pill">${esc(job.size||'مقاس غير محدد')}</span></div>
         <div class="progress" aria-label="تقدم الخطوات"><div style="width:${progress}%"></div></div><div class="progress-label">خطوات المسار: ${job.steps.filter(s=>s.done).length}/${job.steps.length} — ${progress}%</div>
         ${job.next?`<div class="nextstep"><strong>التالي:</strong> ${esc(job.next)}</div>`:''}
@@ -1515,10 +1609,10 @@ function renderCalendar(){
 }
 function renderServices(){
   const el=$q('#svcList');if(!el)return;
-  el.innerHTML=(state.services||[]).map(s=>`<div class="hist-item"><b>${esc(s.name)}</b> ${s.archived?'<span class="pill">مؤرشفة</span>':''}<br><span class="muted small">النوع: ${esc(s.type)} · خطوات: ${(s.steps||[]).length} · قالب: ${esc((s.briefTemplate||'').slice(0,80))}…</span><br><span class="small"><b>السعر المعتمد:</b> مصر: ${esc(priceText(s,'eg'))} · الخليج: ${esc(priceText(s,'gulf'))} · دولي: ${esc(priceText(s,'intl'))}</span><br>
+  el.innerHTML=(state.services||[]).map(s=>{const im=imgForService(s);return `<div class="hist-item"><img class="svc-thumb ${im[1]}" src="images/${im[0]}.webp" alt="" loading="lazy"><b>${esc(s.name)}</b> ${s.archived?'<span class="pill">مؤرشفة</span>':''}<br><span class="muted small">النوع: ${esc(s.type)} · خطوات: ${(s.steps||[]).length} · قالب: ${esc((s.briefTemplate||'').slice(0,80))}…</span><br><span class="small"><b>السعر المعتمد:</b> مصر: ${esc(priceText(s,'eg'))} · الخليج: ${esc(priceText(s,'gulf'))} · دولي: ${esc(priceText(s,'intl'))}</span><br>
   <button class="iconbtn" data-svc-new="${esc(s.id)}" type="button">مهمة بهذه الخدمة</button>
   <button class="iconbtn" data-svc-edit="${esc(s.id)}" type="button">تعديل الخطوات/القالب</button>
-  <button class="iconbtn" data-svc-arch="${esc(s.id)}" type="button">${s.archived?'إلغاء الأرشفة':'أرشفة'}</button></div>`).join('')||'<p class="muted">لا خدمات.</p>';
+  <button class="iconbtn" data-svc-arch="${esc(s.id)}" type="button">${s.archived?'إلغاء الأرشفة':'أرشفة'}</button><div style="clear:both"></div></div>`;}).join('')||'<p class="muted">لا خدمات.</p>';
   $$('#svcList [data-svc-new]').forEach(b=>b.addEventListener('click',()=>{openJobForm();const s=state.services.find(x=>x.id===b.dataset.svcNew);if(s){$q('#jobService').value=s.id;$q('#jobType').value=s.type;if(s.workflow)$q('#jobWorkflow').value=s.workflow;if(s.briefTemplate&&!$q('#jobBrief').value)$q('#jobBrief').value=s.briefTemplate;if(typeof refreshJobEstimate==='function')refreshJobEstimate();}}));
   $$('#svcList [data-svc-edit]').forEach(b=>b.addEventListener('click',()=>{const s=state.services.find(x=>x.id===b.dataset.svcEdit);if(!s)return;const steps=prompt('خطوات مسار الخدمة (سطر لكل خطوة):',(s.steps||[]).join('\n'));if(steps===null)return;const tpl=prompt('قالب البريف الافتراضي:',s.briefTemplate||'');if(tpl===null)return;const pr=prompt('أسعار الخدمة المعتمدة (جنيه مصري، ريال، دولار — بأرقام فقط، واترك أي خانة فارغة لسعر غير محدد):',[s.priceEGP||'',s.priceSAR||'',s.priceUSD||''].join(','));if(pr===null)return;const un=prompt('وحدة القياس (مثال: للدقيقة، للجلسة، للحلقة):',s.priceUnit||'');if(un===null)return;const pv=String(pr).split(/[,،]/).map(x=>{const n=parseFloat(String(x).replace(/[^0-9.]/g,''));return (isFinite(n)&&n>0)?n:null;});s.priceEGP=pv[0]||null;s.priceSAR=pv[1]||null;s.priceUSD=pv[2]||null;s.priceUnit=un.trim();s.steps=lines(steps);s.briefTemplate=tpl;save();renderV2();showToast('حُدّثت الخدمة وأسعارها.');}));
   $$('#svcList [data-svc-arch]').forEach(b=>b.addEventListener('click',()=>{const s=state.services.find(x=>x.id===b.dataset.svcArch);if(s){s.archived=!s.archived;save();render();showToast('حُدّثت أرشفة الخدمة.');}}));
@@ -1688,31 +1782,102 @@ function setupRecorder(container,onDone){
 /* ===== باب العملاء العام (#intake) ===== */
 (function buildIntake(){
   const ov=document.createElement('div');ov.id='intakeOverlay';
-  ov.innerHTML=`
-  <div style="max-width:760px;margin:0 auto">
-    <div class="card" style="padding:22px">
-      <h2 style="color:var(--navy);margin-top:0">اطلب خدمة إعلامية 🎬</h2>
-      <p class="muted">تعليق صوتي، تسجيل بصوتك، فيديو، تصميم، بودكاست، لعبة تفاعلية… املأ الطلب وهنرجع لك. <b>هذا النموذج لا ينشر أي شيء ولا يطلب أي كلمة سر.</b></p>
-      <form id="intakeForm">
-        <div class="form-grid">
-          <div class="field"><label for="inService">الخدمة المطلوبة</label><select id="inService" required></select></div>
-          <div class="field"><label for="inMarket">سوقك (لتسعير الطلب)</label><select id="inMarket"><option value="eg">مصر 🇪🇬 — جنيه</option><option value="gulf">الخليج — ريال</option><option value="intl">دولي 🌍 — دولار</option></select></div>
-          <div class="field full"><label>السعر المعروض لاختيارك</label><div id="inPriceHint" class="notice info" style="margin:0"></div></div>
-          <div class="field"><label for="inName">اسمك / اسم الجهة</label><input id="inName" type="text" required></div>
-          <div class="field full"><label for="inContact">وسيلة التواصل (هاتف/واتساب/بريد)</label><input id="inContact" type="text" required></div>
-          <div class="field full"><label for="inDesc">اوصف اللي عايزه بالتفصيل</label><textarea id="inDesc" required></textarea></div>
-          <div class="field"><label for="inSize">المدة / المقاس المطلوب</label><input id="inSize" type="text" placeholder="مثال: ٤٥ ثانية · 9:16"></div>
-          <div class="field"><label for="inDue">الموعد المطلوب</label><input id="inDue" type="date"></div>
-          <div class="field full"><label for="inAudience">الجمهور المستهدف</label><input id="inAudience" type="text"></div>
-          <div class="field full"><label for="inNotes">ملاحظات إضافية</label><textarea id="inNotes" style="min-height:64px"></textarea></div>
+  ov.innerHTML=`  <div class="in-wrap">
+    <div class="in-topnav">
+      <span class="in-logo"><span class="in-mk"><svg viewBox="0 0 64 64" fill="none" aria-hidden="true"><rect x="15" y="13" width="34" height="7" rx="2" fill="#D4AF37"/><rect x="15" y="27" width="24" height="7" rx="2" fill="white"/><rect x="15" y="41" width="34" height="7" rx="2" fill="#D4AF37"/></svg></span>استوديو المحتوى</span>
+      <nav class="in-nav">
+        <button type="button" data-goto="inServicesSec">الخدمات</button>
+        <button type="button" data-goto="inPacksSec">الباقات</button>
+        <button type="button" data-goto="inHowSec">كيف نعمل</button>
+        <button type="button" data-goto="inStylesSec">الأنماط</button>
+      </nav>
+      <span class="in-mkt" id="inMktPills"><button type="button" data-mkt="eg">مصر · جنيه</button><button type="button" data-mkt="gulf">الخليج · ريال</button><button type="button" data-mkt="intl">دولي · $</button></span>
+      <button type="button" class="in-btn-gold in-btn-sm" data-goto="inFormCard">اطلب خدمة</button>
+    </div>
+
+    <header class="in-hero"><div class="in-hero-in">
+      <div>
+        <span class="in-kick">★ قسم إنتاج إبداعي كامل — بأسعار معلنة</span>
+        <h1>محتوى إعلامي يُنتَج باحتراف…<br>ولا يُسلَّم إلا <em>باعتماد المالك</em></h1>
+        <p>تعليق صوتي، فيديوهات، تصميم، بودكاست وألعاب تفاعلية — فريق إنتاج كامل يعمل على طلبك بخطوات واضحة وسعر معروف قبل أن نبدأ، ومراجعة جودة داخلية قبل أن يصلك أي شيء.</p>
+        <div class="in-cta"><button type="button" class="in-btn-gold" data-goto="inFormCard">اطلب خدمتك الآن</button><button type="button" class="in-btn-ghost" data-goto="inPacksSec">شاهد الباقات والأسعار</button></div>
+        <div class="in-trust">
+          <span><svg class="in-ic" viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5"/></svg>سعر معلن قبل الطلب</span>
+          <span><svg class="in-ic" viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 5-3.2 8.4-7 10-3.8-1.6-7-5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg>لا تسليم قبل اعتماد المالك</span>
+          <span><svg class="in-ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>دفع 50٪ مقدمًا والباقي قبل التسليم</span>
         </div>
-      </form>
-      <h3 style="color:var(--navy)">📦 الباقات الجاهزة</h3>
-      <p class="muted small">أسعار «قائمة المتوازن المعتمدة من المالك» (اعتُمدت 2026-12-08) حسب سوقك المختار فوق — تقدير مبدئي، والسعر النهائي باتفاق مكتوب قبل بدء التنفيذ.</p>
+      </div>
+      <div class="in-scene" aria-hidden="true">
+        <div class="in-scene-bar"><i></i><i></i><i></i><b>لوحة الإنتاج — هكذا يُتابَع طلبك</b></div>
+        <div class="in-scene-cols">
+          <div class="in-scene-col"><h5>قيد الإنتاج</h5>
+            <div class="in-mini"><b>تعليق صوتي — سورة الكهف</b><span class="in-eq"><i></i><i></i><i></i><i></i><i></i></span><div class="in-pr2"><i style="width:65%"></i></div><span class="in-pill info">تسجيل</span></div>
+            <div class="in-mini"><b>ريلز إطلاق منتج</b><div class="in-pr2"><i style="width:35%"></i></div><span class="in-pill info">مونتاج</span></div>
+          </div>
+          <div class="in-scene-col"><h5>مراجعة الجودة</h5>
+            <div class="in-mini"><b>فيديو تعليمي — الحلقة ٤</b><div class="in-pr2"><i style="width:90%"></i></div><span class="in-pill warn">فحص أخير</span></div>
+          </div>
+          <div class="in-scene-col"><h5>اعتماد المالك</h5>
+            <div class="in-mini"><b>برومو الأكاديمية</b><div class="in-pr2"><i style="width:100%"></i></div><span class="in-pill ok">جاهز للاعتماد</span></div>
+          </div>
+        </div>
+      </div>
+    </div></header>
+
+    <section class="in-blk"><div class="in-wrap2">
+      <div class="in-sec-h rv"><span class="k">ابدأ من مسارك</span><h2>أربعة مسارات… وطلبك يصل في ثوانٍ</h2></div>
+      <div class="in-grid g4">
+        <button type="button" class="in-track rv" data-goto="inServicesSec"><span class="in-tscene g-voice"><img src="images/track-audio.webp" alt="" loading="lazy"></span><span class="tb"><span class="tt">الصوتيات</span><span class="tp">تعليق صوتي احترافي، تسجيل بصوتك مع مونتاج كامل، وحلقات بودكاست جاهزة للتسليم.</span></span></button>
+        <button type="button" class="in-track rv" style="--d:.07s" data-goto="inServicesSec"><span class="in-tscene g-promo"><img src="images/track-video.webp" alt="" loading="lazy"></span><span class="tb"><span class="tt">الفيديو</span><span class="tp">برومو وإعلانات وفيديوهات مقدم وتعليمية وريلز — من النص المشكّل حتى التصدير.</span></span></button>
+        <button type="button" class="in-track rv" style="--d:.14s" data-goto="inServicesSec"><span class="in-tscene g-design"><img src="images/track-design.webp" alt="" loading="lazy"></span><span class="tb"><span class="tt">التصميم والمنشورات</span><span class="tp">منشورات وهوية بصرية وصور منتجات بأنماط معتمدة تناسب علامتك وجمهورك.</span></span></button>
+        <button type="button" class="in-track rv" style="--d:.21s" data-goto="inServicesSec"><span class="in-tscene g-game"><img src="images/track-game.webp" alt="" loading="lazy"></span><span class="tb"><span class="tt">التفاعلي والألعاب</span><span class="tp">ألعاب تفاعلية تعليمية بمحتوى أصلي وميكانيكية لعب مختبرة قبل التسليم.</span></span></button>
+      </div>
+    </div></section>
+
+    <section class="in-blk" id="inServicesSec"><div class="in-wrap2">
+      <div class="in-sec-h rv"><span class="k">الخدمات والأسعار</span><h2>اختر خدمتك — السعر أمامك الآن</h2><p>كل الأسعار هي القائمة المعتمدة من المالك، وبالوحدة الموضحة تحت كل خدمة. السوق يُكتشف تلقائيًا من بلدك، وبدّله يدويًا من الأعلى إن كنت تزورنا من بلد آخر — وستتحرك الأسعار أمامك.</p></div>
+      <div class="in-grid g4" id="inSvcGrid"></div>
+    </div></section>
+
+    <section class="in-blk" id="inPacksSec"><div class="in-wrap2">
+      <div class="in-sec-h rv"><span class="k">الباقات</span><h2>أو وفّر مع باقة جاهزة</h2><p>أسعار «قائمة المتوازن المعتمدة من المالك» (اعتُمدت 2026-12-08) حسب سوقك — خصم التجميع محسوب داخل أسعار الباقات (حتى 15٪). تقدير مبدئي، والسعر النهائي باتفاق مكتوب قبل بدء التنفيذ. اختر باقة لتنعكس في نموذج الطلب تحت.</p></div>
       <div id="inPackages"></div>
-      <div class="card" style="box-shadow:none;padding:15px;margin:12px 0">
-        <h3 style="margin-top:0;color:var(--navy)">شروط التسعير باختصار</h3>
-        <ul class="small" style="line-height:1.9;margin:0">
+    </div></section>
+
+    <section class="in-blk" id="inHowSec"><div class="in-wrap2">
+      <div class="in-sec-h rv"><span class="k">كيف نعمل</span><h2>من طلبك إلى التسليم — خمس خطوات تراها كلها</h2></div>
+      <div class="in-steps">
+        <div class="in-step rv"><span class="n">1</span><h3>طلبك والبريف</h3><p>تملأ النموذج بالأسفل، ويصلك تقدير مكتوب قبل أي التزام.</p></div>
+        <div class="in-step rv" style="--d:.06s"><span class="n">2</span><h3>الإنتاج</h3><p>قسم الإنتاج الإبداعي ينفّذ: إخراج، نص، صوت، تصميم — كلٌّ في تخصصه.</p></div>
+        <div class="in-step rv" style="--d:.12s"><span class="n">3</span><h3>مراجعة الجودة</h3><p>فحص داخلي شامل: قصة وصورة وصوت وإيقاع وملاءمة للجمهور.</p></div>
+        <div class="in-step gold rv" style="--d:.18s"><span class="n">4</span><h3>اعتماد المالك</h3><p>لا يخرج أي عمل من الاستوديو قبل اعتماد مالكه شخصيًا — قانون لا يُتخطى.</p></div>
+        <div class="in-step rv" style="--d:.24s"><span class="n">5</span><h3>التسليم</h3><p>حزمة تسليم كاملة بهوية علامتك، جاهزة للاستخدام فورًا.</p></div>
+      </div>
+    </div></section>
+
+    <section class="in-blk"><div class="in-wrap2">
+      <div class="in-sec-h rv"><span class="k">لماذا نحن</span><h2>ثقة مبنية على نظام… لا على وعود</h2></div>
+      <div class="in-grid g4">
+        <div class="in-why rv"><span class="tic"><svg class="in-ic" viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg></span><h3>أسعار معلنة</h3><p>القائمة كاملة أمامك قبل أن تطلب. لا «السعر في المكالمة» ولا بنود مخفية.</p></div>
+        <div class="in-why rv" style="--d:.07s"><span class="tic"><svg class="in-ic" viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 5-3.2 8.4-7 10-3.8-1.6-7-5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg></span><h3>بوابة اعتماد صلبة</h3><p>مرحلة مراجعة المالك خطوة إلزامية في كل مسار إنتاج — لا قفز فوقها أبدًا.</p></div>
+        <div class="in-why rv" style="--d:.14s"><span class="tic"><svg class="in-ic" viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.3 1.1 6.1L12 17l-5.4 2.8 1.1-6.1L3.2 9.4l6.1-.8z"/></svg></span><h3>جودة تُفحص مرتين</h3><p>مراجعة جودة داخلية بقائمة فحص، ثم اعتماد المالك — طبقتان قبل التسليم.</p></div>
+        <div class="in-why rv" style="--d:.21s"><span class="tic"><svg class="in-ic" viewBox="0 0 24 24"><path d="M3 9l18-5-2.5 6L21 16l-18 5z"/><path d="M3 9v11a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1v-4"/></svg></span><h3>فريق كامل لا فرد</h3><p>مخرج ومدير تصوير وسيناريست ومبدع صوتي ومصممون ومراجع جودة على كل مشروع.</p></div>
+      </div>
+    </div></section>
+
+    <section class="in-blk" id="inStylesSec"><div class="in-wrap2">
+      <div class="in-sec-h rv"><span class="k">الأنماط</span><h2>أنماط إنتاج نعمل بها</h2><p>بطاقات توضيحية لأنماط الإنتاج المعتمدة في الاستوديو — تُستبدل بأمثلة من أعمال حقيقية كلما توفرت ونُشرت بإذن أصحابها.</p></div>
+      <div class="in-grid g4">
+        <div class="in-style rv"><div class="in-cv g-voice"><img src="images/style-audio.webp" alt="" loading="lazy"><span class="in-demo">نموذج نمط — مثال توضيحي</span></div><div class="bd"><h3>تلاوة وتعليق بصوت رخيم</h3><p>نمط صوتي هادئ للمحتوى التعليمي والديني.</p></div></div>
+        <div class="in-style rv" style="--d:.07s"><div class="in-cv g-ad"><img src="images/style-cine.webp" alt="" loading="lazy"><span class="in-demo">نموذج نمط — مثال توضيحي</span></div><div class="bd"><h3>برومو سينمائي قصير</h3><p>إيقاع سريع وذروة بصرية في أول ٣ ثوانٍ.</p></div></div>
+        <div class="in-style rv" style="--d:.14s"><div class="in-cv g-design"><img src="images/style-design.webp" alt="" loading="lazy"><span class="in-demo">نموذج نمط — مثال توضيحي</span></div><div class="bd"><h3>منشورات بهوية ثابتة</h3><p>قوالب علامة موحّدة الألوان والخطوط.</p></div></div>
+        <div class="in-style rv" style="--d:.21s"><div class="in-cv g-game"><img src="images/style-game.webp" alt="" loading="lazy"><span class="in-demo">نموذج نمط — مثال توضيحي</span></div><div class="bd"><h3>لعبة تعليمية تفاعلية</h3><p>أسئلة ومكافآت فورية تناسب عمر الطالب.</p></div></div>
+      </div>
+    </div></section>
+
+    <section class="in-blk"><div class="in-wrap2">
+      <div class="in-terms rv"><h2>شروط التسعير باختصار — قبل أن تطلب</h2>
+        <ul>
           <li>كل الأسعار المعروضة <b>تقدير مبدئي</b> — السعر النهائي باتفاق مكتوب قبل بدء التنفيذ.</li>
           <li>الدفع: ٥٠٪ مقدمًا لبدء الإنتاج و٥٠٪ قبل تسليم الملفات النهائية؛ الباقات الشهرية مقدمًا بالكامل.</li>
           <li>جولتا تعديل مجانيتان داخل نطاق البريف المعتمد (جولة واحدة في باقة النمو بمصر)؛ الجولة الإضافية ١٥٪ من سعر البند؛ تغيير النص بعد تسجيل الصوت = ٥٠٪ من بند الصوت.</li>
@@ -1720,33 +1885,306 @@ function setupRecorder(container,onDone){
           <li>الخصومات محصورة في تجميع الباقات، وتجديد ربع سنوي مقدمًا (١٠٪)، وحتى ٢٠٪ لأول ٣ عملاء مؤسسين مقابل حق إعلان العمل.</li>
         </ul>
       </div>
-      <h3 style="color:var(--navy)">🎙️ عايز تسجل بصوتك؟</h3>
-      <p class="muted small">سجّل من هنا ونزّل الملف وسلّمه لنا مع الطلب بأي وسيلة. التسجيل لا يُرفع لأي خادم ولا يُحفظ في المتصفح.</p>
-      <div id="intakeRecorder"></div>
-      <label class="checkline"><input type="checkbox" id="inHasRec"><span>سجّلت بصوتي ونزّلت التسجيل — هسلّمه مع الطلب</span></label>
-      <button class="btn gold block" id="inSubmit" type="button" style="margin-top:12px">إرسال الطلب</button>
-      <div id="inAfter" style="display:none;margin-top:14px">
-        <div class="notice ok">اتحفظ طلبك على الجهاز ده وهيتحول لمهمة عمل عندنا. لإيصال الطلب فورًا استخدم أي زر تحت (التنزيل والنسخ يعملان دائمًا):</div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap">
-          <button class="btn" id="inWhats" type="button" style="display:none">إرسال واتساب</button>
-          <button class="btn" id="inMail" type="button" style="display:none">إرسال بالبريد</button>
-          <button class="btn light" id="inDownload" type="button">تنزيل ملف الطلب</button>
-          <button class="btn soft" id="inCopy" type="button">نسخ الطلب</button>
+    </div></section>
+
+    <section class="in-blk" id="inFormCard"><div class="in-wrap2">
+      <div class="card in-form">
+        <h2 style="color:var(--navy);margin-top:0">اطلب خدمة إعلامية 🎬</h2>
+        <p class="muted">تعليق صوتي، تسجيل بصوتك، فيديو، تصميم، بودكاست، لعبة تفاعلية… املأ الطلب وهنرجع لك. <b>هذا النموذج لا ينشر أي شيء ولا يطلب أي كلمة سر.</b></p>
+        <form id="intakeForm">
+          <div class="in-fsec"><i>1</i> الخدمة والسوق</div>
+          <div class="form-grid">
+            <div class="field"><label for="inService">الخدمة المطلوبة</label><select id="inService" required></select></div>
+            <div class="field"><label for="inMarket">سوقك (لتسعير الطلب)</label><select id="inMarket"><option value="eg">مصر 🇪🇬 — جنيه</option><option value="gulf">الخليج — ريال</option><option value="intl">دولي 🌍 — دولار</option></select></div>
+            <div class="field full"><label>السعر المعروض لاختيارك</label><div id="inPriceHint" class="notice info" style="margin:0"></div></div>
+            <p class="muted small full" style="margin:0">الأسعار المعروضة بعملة بلدك حسب موقعك التقريبي — وإن كنت تزورنا من بلد آخر أو عبر VPN، بدّل السوق من قائمة «سوقك» بالأعلى وستتحدث كل الأسعار فورًا.</p>
+          </div>
+          <div class="in-fsec"><i>2</i> بياناتك</div>
+          <div class="form-grid">
+            <div class="field"><label for="inName">اسمك / اسم الجهة</label><input id="inName" type="text" required></div>
+            <div class="field full"><label for="inContact">وسيلة التواصل (هاتف/واتساب/بريد)</label><input id="inContact" type="text" required></div>
+          </div>
+          <div class="in-fsec"><i>3</i> تفاصيل المشروع</div>
+          <div class="form-grid">
+            <div class="field full"><label for="inDesc">اوصف اللي عايزه بالتفصيل</label><textarea id="inDesc" required></textarea></div>
+            <div class="field"><label for="inSize">المدة / المقاس المطلوب</label><input id="inSize" type="text" placeholder="مثال: ٤٥ ثانية · 9:16"></div>
+            <div class="field"><label for="inDue">الموعد المطلوب</label><input id="inDue" type="date"></div>
+            <div class="field full"><label for="inAudience">الجمهور المستهدف</label><input id="inAudience" type="text"></div>
+            <div class="field full"><label for="inNotes">ملاحظات إضافية</label><textarea id="inNotes" style="min-height:64px"></textarea></div>
+          </div>
+        </form>
+        <div class="in-fsec"><i>4</i> التسجيل الصوتي (اختياري)</div>
+        <h3 style="color:var(--navy)">🎙️ عايز تسجل بصوتك؟</h3>
+        <p class="muted small">سجّل من هنا ونزّل الملف وسلّمه لنا مع الطلب بأي وسيلة. التسجيل لا يُرفع لأي خادم ولا يُحفظ في المتصفح.</p>
+        <div id="intakeRecorder"></div>
+        <label class="checkline"><input type="checkbox" id="inHasRec"><span>سجّلت بصوتي ونزّلت التسجيل — هسلّمه مع الطلب</span></label>
+        <button class="btn gold block" id="inSubmit" type="button" style="margin-top:12px">إرسال الطلب</button>
+        <div id="inAfter" style="display:none;margin-top:14px">
+          <div class="notice ok">اتحفظ طلبك على الجهاز ده وهيتحول لمهمة عمل عندنا. لإيصال الطلب فورًا استخدم أي زر تحت (التنزيل والنسخ يعملان دائمًا):</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn" id="inWhats" type="button" style="display:none">إرسال واتساب</button>
+            <button class="btn" id="inMail" type="button" style="display:none">إرسال بالبريد</button>
+            <button class="btn light" id="inDownload" type="button">تنزيل ملف الطلب</button>
+            <button class="btn soft" id="inCopy" type="button">نسخ الطلب</button>
+          </div>
         </div>
+        <p class="muted small" style="margin-top:14px">خصوصيتك: الطلب يُحفظ على هذا الجهاز فقط ولا يغادره إلا بالطريقة اللي تختارها فوق.</p>
       </div>
-      <p class="muted small" style="margin-top:14px">خصوصيتك: الطلب يُحفظ على هذا الجهاز فقط ولا يغادره إلا بالطريقة اللي تختارها فوق.</p>
-    </div>
-  </div>`;
+      <div class="in-pricebar"><div><small>السعر المعروض لاختيارك (تقدير مبدئي)</small><b id="inPriceBarText">—</b></div><button class="in-btn-gold in-btn-sm" data-goto="inFormCard" type="button">إلى نموذج الطلب</button></div>
+    </div></section>
+
+    <footer class="in-footer">استوديو المحتوى — إنتاج إعلامي بلا نشر مباشر؛ النهاية الوحيدة: جاهز للتصدير بعد اعتماد المالك · النسخة 3.0.0</footer>
+  </div>
+`;
   document.body.appendChild(ov);
   const svcSel=ov.querySelector('#inService');
   let selectedPkg=null;
+  /* ===== التسعير الجغرافي التلقائي (قرار المالك 2026-12-08) =====
+     السوق الافتراضي = سوق بلد الزائر فقط: كشف أولي بالمنطقة الزمنية (Intl)، ثم تحسين اختياري
+     بموقع IP عند توفر الاتصال. فشل أي خطوة لا يعطّل الصفحة، والاختيار اليدوي يتقدّم دائمًا. */
+  let manualMarket=false;
+  function marketByTZ(){try{const tz=(Intl.DateTimeFormat().resolvedOptions().timeZone||'');if(tz==='Africa/Cairo')return 'eg';if(['Asia/Riyadh','Asia/Dubai','Asia/Qatar','Asia/Kuwait','Asia/Muscat','Asia/Bahrain'].indexOf(tz)>=0)return 'gulf';}catch(e){}return 'intl';}
+  function marketByCountry(cc){if(!cc)return '';cc=String(cc).toUpperCase();if(cc==='EG')return 'eg';if(['SA','AE','QA','KW','OM','BH'].indexOf(cc)>=0)return 'gulf';return 'intl';}
+  function applyMarket(m){const ms=ov.querySelector('#inMarket');if(!ms||!m||ms.value===m)return;ms.value=m;fillServices();renderPackages();}
+  let geoTried=false;
+  function geoRefine(){
+    if(geoTried||manualMarket)return;geoTried=true;
+    if(typeof fetch!=='function')return;
+    try{
+      const ctrl=(typeof AbortController!=='undefined')?new AbortController():null;
+      const to=ctrl?setTimeout(()=>{try{ctrl.abort();}catch(e){}},2500):null;
+      fetch('https://ipwho.is/?fields=country_code',ctrl?{signal:ctrl.signal}:undefined).then(r=>r.json()).then(j=>{if(to)clearTimeout(to);if(manualMarket)return;const m=marketByCountry(j&&j.country_code);if(m)applyMarket(m);}).catch(()=>{if(to)clearTimeout(to);});
+    }catch(e){}
+  }
   function curMarket(){const ms=ov.querySelector('#inMarket');return ms?ms.value:'eg';}
   function updatePriceHint(){const hint=ov.querySelector('#inPriceHint');if(!hint)return;const svc=(state.services||[]).find(s=>s.id===svcSel.value);hint.textContent=selectedPkg?('اخترت: '+selectedPkg.name+' — '+pkgPriceText(selectedPkg,curMarket())+' — تقدير مبدئي، والسعر النهائي باتفاق مكتوب قبل بدء التنفيذ.'):(svc?('سعر الخدمة في سوقك: '+priceText(svc,curMarket())+' — تقدير مبدئي، والسعر النهائي باتفاق مكتوب قبل بدء التنفيذ.'):'');}
-  function renderPackages(){const host=ov.querySelector('#inPackages');if(!host)return;const m=curMarket();host.innerHTML=APPROVED_PACKAGES.map(p=>`<div class="card" style="box-shadow:none;padding:15px;margin:8px 0;${selectedPkg&&selectedPkg.id===p.id?'border:2px solid var(--gold2)':''}"><b>${esc(p.name)}</b> — <b>${esc(pkgPriceText(p,m))}</b><p class="muted small" style="margin:6px 0">${esc(p.contents)}</p><button class="btn ${selectedPkg&&selectedPkg.id===p.id?'gold':'light'} small" type="button" data-pkg="${esc(p.id)}">${selectedPkg&&selectedPkg.id===p.id?'✓ الباقة المختارة':'اختيار الباقة'}</button></div>`).join('');host.querySelectorAll('[data-pkg]').forEach(b=>b.addEventListener('click',()=>{const p=APPROVED_PACKAGES.find(x=>x.id===b.dataset.pkg);selectedPkg=(selectedPkg&&selectedPkg.id===p.id)?null:p;renderPackages();updatePriceHint();}));}
+  function renderPackages(){const host=ov.querySelector('#inPackages');if(!host)return;const m=curMarket();const PKG_IMG={'pkg-launch':'pack-launch','pkg-growth':'pack-growth','pkg-full':'pack-full'};
+    host.innerHTML='<div class="in-grid g3">'+APPROVED_PACKAGES.map(p=>{const img=PKG_IMG[p.id]||'pack-launch';const sel=selectedPkg&&selectedPkg.id===p.id;return `<div class="in-pkg${p.id==='pkg-growth'?' hot':''}${sel?' sel':''}">${p.id==='pkg-growth'?'<span class="in-hotb">الأكثر طلبًا</span>':''}<div class="in-pscene"><img src="images/${img}.webp" alt="" loading="lazy"></div><h3>${esc(p.name)}</h3><div class="in-amt"><b>${esc(pkgPriceText(p,m))}</b></div><p class="in-pkg-c">${esc(p.contents)}</p><button class="btn ${sel?'gold':'light'} block" type="button" data-pkg="${esc(p.id)}">${sel?'✓ الباقة المختارة':'اختيار الباقة'}</button></div>`;}).join('')+'</div>';
+    host.querySelectorAll('[data-pkg]').forEach(b=>b.addEventListener('click',()=>{const p=APPROVED_PACKAGES.find(x=>x.id===b.dataset.pkg);selectedPkg=(selectedPkg&&selectedPkg.id===p.id)?null:p;renderPackages();updatePriceHint();}));}
   function fillServices(){const m=curMarket();svcSel.innerHTML=(state.services||[]).filter(s=>!s.archived).map(s=>`<option value="${esc(s.id)}">${esc(s.name)} — ${esc(priceText(s,m))}</option>`).join('');updatePriceHint();}
+  try{ov.querySelector('#inMarket').value=marketByTZ();}catch(e){}
   fillServices();renderPackages();
   svcSel.addEventListener('change',updatePriceHint);
-  ov.querySelector('#inMarket').addEventListener('change',()=>{fillServices();renderPackages();});
+  ov.querySelector('#inMarket').addEventListener('change',()=>{manualMarket=true;fillServices();renderPackages();});
+  /* ===== v3.0.0: صفحة الهبوط داخل باب العملاء — طبقة عرض حول نفس النموذج والمنطق والأسعار ===== */
+  const IN_STYLE=document.createElement('style');
+  IN_STYLE.textContent=`#intakeOverlay{padding:0;background:var(--bg)}
+#intakeOverlay .in-wrap{max-width:1120px;margin:0 auto}
+#intakeOverlay .in-wrap2{max-width:1120px;margin:0 auto;padding:0 16px}
+svg.in-ic{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.in-topnav{position:sticky;top:0;z-index:60;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 14px}
+.in-logo{display:flex;align-items:center;gap:9px;font-weight:800;font-size:17px;color:var(--navy-800)}
+.in-mk{width:32px;height:32px;border-radius:9px;background:linear-gradient(150deg,var(--navy-800),var(--navy-600));display:grid;place-items:center;flex:none}
+.in-mk svg{width:19px;height:19px}
+.in-nav{display:flex;gap:2px;flex-wrap:wrap}
+.in-nav button{background:none;border:0;font-family:inherit;font-weight:700;font-size:13.5px;color:var(--ink-2);padding:6px 10px;border-radius:8px;cursor:pointer;transition:background .15s ease,color .15s ease}
+.in-nav button:hover{background:var(--navy-50);color:var(--navy-800)}
+.in-mkt{margin-inline-start:auto;display:flex;background:var(--navy-50);border-radius:999px;padding:3px;flex-wrap:wrap}
+.in-mkt button{border:0;background:transparent;padding:5px 12px;border-radius:999px;font-size:12.5px;font-weight:700;color:var(--ink-2);cursor:pointer;font-family:inherit;transition:background .15s ease,color .15s ease}
+.in-mkt button.on{background:var(--navy-800);color:#fff}
+.in-btn-gold{display:inline-flex;align-items:center;gap:8px;border:0;border-radius:999px;font-weight:700;justify-content:center;background:linear-gradient(180deg,var(--gold-400),var(--gold-500));color:#211900;padding:11px 22px;font-size:15px;font-family:inherit;cursor:pointer;box-shadow:0 4px 14px rgba(201,162,39,.35);transition:transform .12s ease,box-shadow .15s ease}
+.in-btn-gold:active{transform:scale(.98)}
+.in-btn-ghost{display:inline-flex;align-items:center;gap:8px;border-radius:999px;font-weight:700;justify-content:center;background:rgba(255,255,255,.08);color:#fff;border:1px solid rgba(255,255,255,.35);padding:11px 20px;font-size:15px;font-family:inherit;cursor:pointer;transition:background .15s ease,transform .12s ease}
+.in-btn-ghost:active{transform:scale(.98)}
+.in-btn-sm{padding:8px 16px;font-size:13.5px}
+.in-hero{background:linear-gradient(160deg,rgba(5,28,48,.95) 0%,rgba(8,42,71,.92) 45%,rgba(18,84,138,.88) 85%,rgba(58,47,16,.9) 130%),url('images/hero.webp') center/cover no-repeat;background-size:160% 160%,cover;color:#fff;overflow:hidden;animation:inHeroShift 14s ease-in-out infinite alternate}
+.in-hero-in{max-width:1120px;margin:0 auto;padding:46px 16px 56px;display:grid;grid-template-columns:1.15fr .85fr;gap:34px;align-items:center}
+.in-kick{display:inline-flex;gap:7px;align-items:center;background:rgba(201,162,39,.14);border:1px solid rgba(201,162,39,.4);color:var(--gold-400);border-radius:999px;padding:4px 13px;font-size:12.5px;font-weight:700}
+#intakeOverlay .in-hero h1{font-size:46px;line-height:1.2;font-weight:800;margin:16px 0 12px;color:#fff}
+.in-hero h1 em{font-style:normal;color:var(--gold-400)}
+.in-hero p{color:#C6D6E6;font-size:16.5px;max-width:52ch}
+.in-cta{display:flex;gap:12px;margin-top:24px;flex-wrap:wrap}
+.in-trust{display:flex;gap:8px;flex-wrap:wrap;margin-top:26px}
+.in-trust span{display:inline-flex;gap:6px;align-items:center;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:5px 12px;font-size:12.5px;color:#E4EDF7}
+.in-trust svg.in-ic{width:15px;height:15px;color:var(--gold-400)}
+.in-scene{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:20px;padding:16px;box-shadow:0 24px 60px rgba(0,0,0,.35);animation:inFloaty 7s ease-in-out infinite alternate}
+.in-scene-bar{display:flex;align-items:center;gap:8px;margin-bottom:14px}
+.in-scene-bar i{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.25)}
+.in-scene-bar b{font-size:13px;color:#E4EDF7;margin-inline-start:4px}
+.in-scene-cols{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.in-scene-col{background:rgba(255,255,255,.05);border-radius:12px;padding:8px;min-height:150px;animation:inFloaty 8s ease-in-out infinite alternate}
+.in-scene-col:nth-child(2){animation-delay:.9s}.in-scene-col:nth-child(3){animation-delay:1.8s}
+.in-scene-col h5{font-size:11px;color:#9FB8CC;margin:0 0 8px;font-weight:700}
+.in-mini{background:#fff;border-radius:9px;padding:8px;margin-bottom:8px;color:var(--ink)}
+.in-mini b{font-size:11.5px;display:block;line-height:1.4}
+.in-pr2{height:5px;border-radius:99px;background:var(--navy-100);margin-top:6px;overflow:hidden}
+.in-pr2 i{display:block;height:100%;background:var(--gold-500);border-radius:99px;animation:inBarGrow 1.2s .35s cubic-bezier(.2,.7,.2,1) both}
+.in-eq{display:inline-flex;gap:2.5px;align-items:flex-end;height:13px;margin-top:6px}
+.in-eq i{width:3.5px;background:var(--gold-500);border-radius:2px;height:100%;transform-origin:bottom;animation:inEq .8s ease-in-out infinite alternate}
+.in-eq i:nth-child(2){animation-delay:.14s;background:var(--navy-600)}.in-eq i:nth-child(3){animation-delay:.28s}.in-eq i:nth-child(4){animation-delay:.42s;background:var(--navy-600)}.in-eq i:nth-child(5){animation-delay:.56s}
+.in-pill{display:inline-block;font-size:10.5px;font-weight:700;border-radius:999px;padding:1px 8px;margin-top:5px}
+.in-pill.ok{background:var(--ok-bg);color:var(--ok)}.in-pill.warn{background:var(--warn-bg);color:var(--warn)}.in-pill.info{background:var(--info-bg);color:var(--info)}
+.in-blk{padding:50px 0 6px}
+.in-sec-h{margin-bottom:20px}
+.in-sec-h .k{color:var(--gold-600);font-weight:800;font-size:13px}
+#intakeOverlay .in-sec-h h2{font-size:27px;font-weight:800;color:var(--navy-800);margin:4px 0}
+.in-sec-h p{color:var(--ink-2);max-width:65ch}
+.in-grid{display:grid;gap:14px}
+.in-grid.g4{grid-template-columns:repeat(4,1fr)}
+.in-grid.g3{grid-template-columns:repeat(3,1fr)}
+.in-track{background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:var(--sh-v3);text-align:start;font-family:inherit;cursor:pointer;padding:0;width:100%;display:block;transition:transform .18s ease,box-shadow .18s ease}
+.in-track:hover{transform:translateY(-3px);box-shadow:0 14px 30px rgba(8,42,71,.12)}
+.in-track:active{transform:scale(.99)}
+.in-tscene{height:92px;position:relative;overflow:hidden;display:block}
+.in-tscene img,.in-vis img,.in-pscene img,.in-cv img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .55s cubic-bezier(.2,.7,.2,1)}
+.in-track:hover .in-tscene img,.in-svc:hover .in-vis img,.in-style:hover .in-cv img{transform:scale(1.07)}
+.in-vis::after,.in-tscene::after,.in-cv::after{content:'';position:absolute;inset:auto 0 0 0;height:58%;background:linear-gradient(transparent,rgba(5,28,48,.45));z-index:1;pointer-events:none}
+.in-pscene::after{content:'';position:absolute;inset:auto 0 0 0;height:58%;background:linear-gradient(transparent,rgba(5,28,48,.35));z-index:1;pointer-events:none}
+.in-track .tb{padding:14px 16px 17px;display:block}
+.in-track .tt{display:block;font-size:16px;font-weight:800;color:var(--navy-800)}
+.in-track .tp{display:block;font-size:13.5px;color:var(--ink-2);margin-top:3px;line-height:1.6}
+.in-svc{background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;transition:transform .18s ease,box-shadow .18s ease}
+.in-svc:hover{transform:translateY(-4px);box-shadow:0 16px 34px rgba(8,42,71,.13)}
+.in-vis{height:118px;position:relative;overflow:hidden;flex:none}
+.in-tag{position:absolute;top:10px;inset-inline-start:12px;background:rgba(0,0,0,.32);color:#fff;border-radius:999px;padding:2px 10px;font-size:11px;font-weight:700;z-index:2}
+.in-svc-bd{padding:14px 16px 16px;display:flex;flex-direction:column;gap:6px;flex:1}
+#intakeOverlay .in-svc-bd h3{font-size:16px;color:var(--navy-800);margin:0}
+.in-svc-bd p{font-size:13px;color:var(--ink-2);flex:1;margin:0}
+.in-pr{display:flex;align-items:baseline;gap:6px;margin-top:4px}
+.in-pr b{font-size:21px;color:var(--navy-800);font-variant-numeric:tabular-nums}
+.in-pr span{font-size:12px;color:var(--ink-3)}
+.in-go{margin-top:10px;background:var(--navy-800);color:#fff;border:0;border-radius:10px;padding:9px;font-weight:700;font-size:13.5px;cursor:pointer;font-family:inherit;transition:background .15s ease,transform .12s ease}
+.in-go:hover{background:var(--navy-700)}
+.in-go:active{transform:scale(.98)}
+.in-pkg{background:#fff;border:1px solid var(--line);border-radius:20px;padding:22px;position:relative;display:flex;flex-direction:column;transition:transform .18s ease,box-shadow .18s ease}
+.in-pkg:hover{transform:translateY(-4px);box-shadow:0 16px 36px rgba(8,42,71,.12)}
+.in-pkg.hot{border:2px solid var(--gold-500);box-shadow:0 18px 44px rgba(201,162,39,.18)}
+.in-pkg.sel{border:2px solid var(--gold-600)}
+.in-hotb{position:absolute;top:-13px;inset-inline-start:50%;transform:translateX(50%);background:linear-gradient(180deg,var(--gold-400),var(--gold-500));color:#211900;font-weight:800;font-size:12px;border-radius:999px;padding:3px 14px;z-index:3}
+.in-pscene{height:80px;margin:-22px -22px 14px;border-radius:19px 19px 0 0;overflow:hidden;position:relative}
+#intakeOverlay .in-pkg h3{font-size:18px;color:var(--navy-800);margin:0}
+.in-amt{margin:8px 0 2px}
+.in-amt b{font-size:23px;color:var(--navy-800);font-variant-numeric:tabular-nums}
+.in-pkg-c{font-size:13.5px;color:var(--ink-2);flex:1;margin:6px 0 14px;line-height:1.7}
+.in-steps{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+.in-step{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 16px;transition:transform .18s ease,box-shadow .18s ease}
+.in-step:hover{transform:translateY(-3px);box-shadow:var(--sh-v3)}
+.in-step .n{width:34px;height:34px;border-radius:50%;background:var(--navy-800);color:#fff;display:grid;place-items:center;font-weight:800;margin-bottom:10px}
+.in-step.gold{border-color:var(--gold-500);background:linear-gradient(180deg,var(--gold-50),#fff)}
+.in-step.gold .n{background:linear-gradient(180deg,var(--gold-400),var(--gold-500));color:#211900}
+#intakeOverlay .in-step h3{font-size:15px;color:var(--navy-800);margin:0 0 4px}
+.in-step p{font-size:12.5px;color:var(--ink-2);margin:0}
+.in-why{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px;transition:transform .18s ease,box-shadow .18s ease}
+.in-why:hover{transform:translateY(-3px);box-shadow:var(--sh-v3)}
+.in-why .tic{width:44px;height:44px;border-radius:12px;background:var(--gold-50);color:var(--gold-600);display:grid;place-items:center;margin-bottom:10px}
+#intakeOverlay .in-why h3{font-size:15.5px;color:var(--navy-800);margin:0 0 4px}
+.in-why p{font-size:13px;color:var(--ink-2);margin:0}
+.in-style{border-radius:16px;overflow:hidden;border:1px solid var(--line);background:#fff;transition:transform .18s ease,box-shadow .18s ease}
+.in-style:hover{transform:translateY(-4px);box-shadow:0 16px 34px rgba(8,42,71,.13)}
+.in-cv{height:150px;position:relative;overflow:hidden}
+.in-demo{position:absolute;top:10px;inset-inline-end:10px;background:rgba(0,0,0,.45);color:#fff;font-size:11px;font-weight:700;border-radius:999px;padding:2px 10px;z-index:2}
+.in-style .bd{padding:12px 14px}
+#intakeOverlay .in-style .bd h3{font-size:14.5px;color:var(--navy-800);margin:0 0 3px}
+.in-style .bd p{font-size:12.5px;color:var(--ink-2);margin:0}
+.in-terms{background:var(--navy-800);color:#DCE8F1;border-radius:20px;padding:24px 26px}
+#intakeOverlay .in-terms h2{color:#fff;font-size:21px;margin:0 0 12px}
+.in-terms ul{line-height:1.95;font-size:14.5px;margin:0;padding-inline-start:20px}
+.in-terms b{color:var(--gold-400)}
+.in-form{padding:24px}
+.in-fsec{font-weight:800;color:var(--navy-800);margin:20px 0 10px;display:flex;align-items:center;gap:8px;font-size:16.5px}
+.in-fsec i{width:24px;height:24px;border-radius:50%;background:var(--gold-500);color:#211900;display:grid;place-items:center;font-style:normal;font-size:13px;flex:none}
+.in-pricebar{position:sticky;bottom:10px;z-index:55;background:var(--navy-800);color:#fff;border-radius:14px;padding:12px 16px;display:flex;align-items:center;gap:12px;box-shadow:0 14px 34px rgba(8,42,71,.3);margin-top:16px}
+.in-pricebar b{font-size:16.5px;color:var(--gold-400);font-variant-numeric:tabular-nums;display:inline-block}
+.in-pricebar small{color:#B9C8DC;display:block;font-size:12px}
+.in-pricebar .in-btn-gold{margin-inline-start:auto;flex:none}
+.in-footer{padding:30px 16px 42px;color:var(--ink-3);font-size:13px;text-align:center}
+#intakeOverlay .rv{opacity:0;transform:translateY(18px);transition:opacity .6s ease,transform .65s cubic-bezier(.2,.7,.2,1);transition-delay:var(--d,0s)}
+#intakeOverlay .rv.in{opacity:1;transform:none}
+.in-pop{animation:inPricePop .45s ease}
+@keyframes inFloaty{from{transform:translateY(0)}to{transform:translateY(-7px)}}
+@keyframes inHeroShift{from{background-position:0% 40%}to{background-position:90% 60%}}
+@keyframes inEq{from{transform:scaleY(.3)}to{transform:scaleY(1)}}
+@keyframes inBarGrow{from{width:0}}
+@keyframes inPricePop{0%{transform:translateY(5px) scale(.96);opacity:.3}100%{transform:none;opacity:1}}
+@media(max-width:900px){
+  .in-grid.g4,.in-grid.g3{grid-template-columns:repeat(2,1fr)}
+  .in-steps{grid-template-columns:repeat(2,1fr)}
+  .in-hero-in{grid-template-columns:1fr}
+  #intakeOverlay .in-hero h1{font-size:34px}
+}
+@media(max-width:720px){
+  .in-nav{order:3;width:100%}
+  .in-mkt{margin-inline-start:0}
+  .in-scene-cols{grid-template-columns:1fr 1fr 1fr}
+}
+@media(max-width:560px){
+  .in-grid.g4,.in-grid.g3,.in-steps{grid-template-columns:1fr}
+  .in-pricebar b{font-size:14.5px}
+}
+@media(prefers-reduced-motion:reduce){
+  #intakeOverlay .rv{opacity:1!important;transform:none!important}
+}
+`;
+  document.head.appendChild(IN_STYLE);
+  const CS_RM=!!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const SVC_DESC={'svc-voiceover':'تسجيل احترافي بصوت معلّق معتمد، معالجة ومكساج كامل.','svc-ownvoice':'سجّل بصوتك مع إخراج ومونتاج صوتي كامل من فريقنا.','svc-podcast':'حلقة كاملة: إعداد وتسجيل ومونتاج وتجهيز للتسليم.','svc-promo':'فيديو ترويجي ٣٠–٦٠ ثانية يقدّم علامتك بقوة.','svc-ad':'إعلان ٣٠ ثانية موجّه للتحويل والمبيعات.','svc-presenter':'فيديو بمقدّم ٦٠–٩٠ ثانية يشرح ويقرّب.','svc-edu':'حلقة تعليمية حتى ١٠ دقائق بمسار إنتاج كامل.','svc-reels':'ريل حتى ٦٠ ثانية بإيقاع منصات التواصل.','svc-design':'تصميم منشور بهوية علامتك وقوالبها المعتمدة.','svc-product':'صورة منتج احترافية جاهزة للمتجر والإعلانات.','svc-game':'لعبة تعليمية بسيطة بمحتوى أصلي واختبار لعب.','svc-other':'طلب خاص؟ صفْه لنا وسندرسه ونرد بتقدير مكتوب.'};
+  const SVC_TRACK={'svc-voiceover':'صوت','svc-ownvoice':'صوت','svc-podcast':'صوت','svc-promo':'فيديو','svc-ad':'فيديو','svc-presenter':'فيديو','svc-edu':'فيديو','svc-reels':'فيديو','svc-design':'تصميم','svc-product':'تصميم','svc-game':'تفاعلي','svc-other':'عام'};
+  function svcTrackLabel(svc){
+    if(svc&&SVC_TRACK[svc.id])return SVC_TRACK[svc.id];
+    const ct=svc?SERVICE_CREATIVE_TYPE[svc.id]:'';
+    if(ct==='audio')return 'صوت'; if(ct&&ct.indexOf('video')===0)return 'فيديو'; if(ct==='design')return 'تصميم'; if(ct==='game')return 'تفاعلي';
+    return 'خدمة';
+  }
+  const prevPrice={};let landingSeen=false,inIO=null;
+  function observeRv(scope){
+    const els=(scope||ov).querySelectorAll('.rv');if(!els||!els.length)return;
+    if(CS_RM||typeof IntersectionObserver==='undefined'){els.forEach(e=>e.classList.add('in'));return;}
+    if(!inIO)inIO=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');inIO.unobserve(e.target);}});},{threshold:.1});
+    els.forEach(e=>{if(!e.classList.contains('in'))inIO.observe(e);});
+  }
+  function tweenPrice(el,from,to){
+    if(!el)return;
+    if(CS_RM||typeof requestAnimationFrame!=='function'||from===to){el.textContent=fmtPrice(to);return;}
+    const t0=Date.now();
+    const step=()=>{const p=Math.min(1,(Date.now()-t0)/550);const e=1-Math.pow(1-p,3);el.textContent=fmtPrice(Math.round(from+(to-from)*e));if(p<1)requestAnimationFrame(step);};
+    requestAnimationFrame(step);
+  }
+  function renderLanding(){
+    const grid=ov.querySelector('#inSvcGrid');if(!grid)return;
+    const m=curMarket();
+    const svcs=(state.services||[]).filter(x=>!x.archived);
+    grid.innerHTML=svcs.map(svc=>{
+      const im=imgForService(svc);const p=svcPrice(svc,m);
+      const desc=SVC_DESC[svc.id]||String(svc.briefTemplate||'').slice(0,90);
+      return `<div class="in-svc rv${landingSeen?' in':''}" style="--d:${(svcs.indexOf(svc)%4)*0.07}s"><div class="in-vis ${im[1]}"><img src="images/${im[0]}.webp" alt="" loading="lazy"><span class="in-tag">${esc(svcTrackLabel(svc))}</span></div><div class="in-svc-bd"><h3>${esc(svc.name)}</h3><p>${esc(desc)}</p><div class="in-pr">${p?`<b class="in-pnum" data-pnum="${esc(svc.id)}">${fmtPrice(p.value)}</b><span>${esc(p.currency)} · ${esc(p.unit||'')}</span>`:`<b style="font-size:15px">${esc(PRICING_RULES.noPriceText)}</b>`}</div><button class="in-go" type="button" data-order-svc="${esc(svc.id)}">اطلبها الآن</button></div></div>`;
+    }).join('');
+    svcs.forEach(svc=>{
+      const p=svcPrice(svc,m);if(!p)return;
+      const prev=prevPrice[svc.id];
+      if(prev!=null&&prev!==p.value){
+        grid.querySelectorAll('.in-pnum').forEach(el=>{if(el.dataset.pnum===svc.id)tweenPrice(el,prev,p.value);});
+      }
+      prevPrice[svc.id]=p.value;
+    });
+    grid.querySelectorAll('[data-order-svc]').forEach(b=>b.addEventListener('click',()=>{
+      svcSel.value=b.dataset.orderSvc;updatePriceHint();
+      const fc=ov.querySelector('#inFormCard');if(fc)fc.scrollIntoView({behavior:CS_RM?'auto':'smooth',block:'start'});
+    }));
+    observeRv(grid);
+    landingSeen=true;
+    syncMktPills();
+  }
+  function syncMktPills(){
+    const m=curMarket();
+    ov.querySelectorAll('#inMktPills [data-mkt]').forEach(b=>b.classList.toggle('on',b.dataset.mkt===m));
+  }
+  function syncPriceBar(){
+    const bar=ov.querySelector('#inPriceBarText');const hint=ov.querySelector('#inPriceHint');
+    if(bar&&hint){bar.textContent=hint.textContent||'—';if(!CS_RM){bar.classList.remove('in-pop');void bar.offsetWidth;bar.classList.add('in-pop');}}
+  }
+  const _updPHv3=updatePriceHint;
+  updatePriceHint=function(){_updPHv3();renderLanding();syncPriceBar();};
+  ov.querySelectorAll('#inMktPills [data-mkt]').forEach(b=>b.addEventListener('click',()=>{
+    const ms=ov.querySelector('#inMarket');if(!ms||ms.value===b.dataset.mkt)return;
+    manualMarket=true;ms.value=b.dataset.mkt;fillServices();renderPackages();
+  }));
+  ov.querySelectorAll('[data-goto]').forEach(b=>b.addEventListener('click',()=>{
+    const t=ov.querySelector('#'+b.dataset.goto);if(t)t.scrollIntoView({behavior:CS_RM?'auto':'smooth',block:'start'});
+  }));
+  svcSel.addEventListener('change',()=>{syncPriceBar();});
+  observeRv(ov);
+  renderLanding();
+  syncPriceBar();
   setupRecorder(ov.querySelector('#intakeRecorder'),()=>{ov.querySelector('#inHasRec').checked=true;});
   let lastReq=null;
   function reqText(r){const svc=(state.services.find(s=>s.id===r.serviceId)||{}).name||'';return ['طلب خدمة إعلامية','الخدمة: '+svc,'السوق: '+((MARKETS[r.market]||{}).label||'—'),'الباقة: '+(r.packageName||'—'),'السعر المعروض وقت الطلب: '+(r.priceShown||'—')+' (تقدير مبدئي — السعر النهائي باتفاق مكتوب قبل بدء التنفيذ)','الاسم: '+r.name,'التواصل: '+r.contact,'الوصف: '+r.desc,'المدة/المقاس: '+(r.durationSize||'—'),'الموعد: '+(r.due||'—'),'الجمهور: '+(r.audience||'—'),'ملاحظات: '+(r.notes||'—'),'تسجيل صوتي مرفق: '+(r.hasRecording?'نعم — يُسلَّم كملف':'لا')].join('\n');}
@@ -1766,8 +2204,8 @@ function setupRecorder(container,onDone){
     showToast('اتحفظ طلبك بنجاح ✓');
     ov.querySelector('#inAfter').scrollIntoView({behavior:'smooth'});
   });
-  if(location.hash.indexOf('#intake')===0){ov.classList.add('open');document.title='اطلب خدمة — استوديو المحتوى';}
-  window.addEventListener('hashchange',()=>{if(location.hash.indexOf('#intake')===0){ov.classList.add('open');fillServices();renderPackages();}else{ov.classList.remove('open');}});
+  if(location.hash.indexOf('#intake')===0){ov.classList.add('open');document.title='اطلب خدمة — استوديو المحتوى';geoRefine();}
+  window.addEventListener('hashchange',()=>{if(location.hash.indexOf('#intake')===0){ov.classList.add('open');fillServices();renderPackages();geoRefine();}else{ov.classList.remove('open');}});
 })();
 /* ===== وايت-ليبل + ترخيص + دليل موسّع ===== */
 function loadWL(){try{return JSON.parse(localStorage.getItem(WL_LS)||'{}')||{};}catch(e){return {};}}
@@ -1808,7 +2246,7 @@ function applyWL(){
     <button class="btn light" id="demoToggleBtn" type="button">دخول وضع العرض التجريبي</button>
     <h3 style="margin-top:16px">ما هذا المنتج وحدوده — بصدق</h3>
     <ul class="small" style="line-height:1.9">
-      <li>يعمل بالكامل على جهازك وبلا إنترنت بعد التحميل، وبياناتك لا تذهب لأي خادم — لذلك <b>لا توجد مزامنة فريق سحابية</b> ولا حسابات متعددة الأجهزة؛ الانتقال بين الأجهزة بملفات JSON واعية.</li>
+      <li>يعمل بالكامل على جهازك وبلا إنترنت بعد أول تحميل (صور الواجهة تُخزَّن على الجهاز عند أول زيارة)، وبياناتك لا تذهب لأي خادم — لذلك <b>لا توجد مزامنة فريق سحابية</b> ولا حسابات متعددة الأجهزة؛ الانتقال بين الأجهزة بملفات JSON واعية.</li>
       <li>الأدوار (مالك/مُعِدّ/مراجع) لتنظيم العمل وتوثيقه على الجهاز المشترك، وليست نظام صلاحيات سحابيًا مُلزمًا.</li>
       <li>الاستوديو <b>لا ينشر أبدًا</b> ولا يرتبط بأي حساب سوشيال — الاعتماد البشري من المالك هو آخر خطوة دائمًا، والتصدير فقط.</li>
       <li>التسجيلات الصوتية تُنزَّل كملفات ولا تُحفظ داخل الاستوديو لحجمها.</li>
@@ -1985,7 +2423,7 @@ renderPricing();
 
 <script>
 'use strict';
-/* ===== استوديو المحتوى v2.3.2 — قسم الإنتاج الإبداعي (بند ٢٨): مسارات وجودة وقسم وأنماط ومحرك صوت =====
+/* ===== استوديو المحتوى v2.3.0 — قسم الإنتاج الإبداعي (بند ٢٨): مسارات وجودة وقسم وأنماط ومحرك صوت =====
    طبقة إضافية فوق محرك المهام الحالي: لا تغيير في المراحل الست ولا canTransition ولا بوابة المالك ولا القفل ولا الأسعار ولا باب العملاء. */
 const CR_STYLE=document.createElement('style');
 CR_STYLE.textContent=`
@@ -1997,6 +2435,16 @@ CR_STYLE.textContent=`
 .cr-q-row{display:grid;grid-template-columns:1fr 170px;gap:8px;align-items:center;margin:6px 0}
 .cr-ext-row{display:grid;grid-template-columns:1fr 170px 1fr auto;gap:8px;align-items:center;margin:6px 0}
 @media(max-width:720px){.cr-q-row,.cr-ext-row{grid-template-columns:1fr}}
+/* ===== v3.0.0: هوية الاستوديو لقسم الإنتاج الإبداعي ===== */
+#creativeView .hero{background:linear-gradient(160deg,var(--navy-900),var(--navy-800) 55%,var(--navy-700));color:#fff;border:none}
+#creativeView .hero h2{color:#fff}
+#creativeView .hero p{color:#C6D6E6}
+#creativeView .hero-stat{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.18)}
+#creativeView .hero-stat b{color:var(--gold-400)}
+#creativeView .hero-stat span{color:#C6D6E6}
+#crQueue .card{border-top:4px solid var(--navy-700)}
+#crTeam .hist-item{background:linear-gradient(180deg,#fff,var(--navy-50));border:1px solid var(--line);border-inline-start:4px solid var(--gold-500);border-radius:12px;padding:10px 12px;box-shadow:var(--sh-v3)}
+#creativeView .stat b{font-variant-numeric:tabular-nums}
 `;
 document.head.appendChild(CR_STYLE);
 const EXT_STATUS_LABEL={assigned:'أُسندت إلى المحرك','in-progress':'قيد التنفيذ في المحرك',received:'تم الاستلام'};
@@ -2210,7 +2658,7 @@ function renderCreative(){
 function renderStylePatterns(){
   const host=$q('#stylePatternList');if(!host)return;
   const pats=state.stylePatterns||[];
-  host.innerHTML=pats.length?pats.map(p=>`<div class="hist-item"><b>${esc(p.name)}</b> — ${p.kind==='audio'?'نمط صوتي':'نمط بصري'}${p.styleType?' · '+esc(p.styleType):''} · العلامة: ${p.brandId?esc(brandById(p.brandId).nameAr):'عام'}<br><span class="muted small">${esc(p.desc||'')}${p.params?'<br>المعالم: '+esc(p.params):''}${p.sampleRef?'<br>عيّنة: '+esc(p.sampleRef):''}</span><br><button class="iconbtn" data-pat-del="${esc(p.id)}" type="button">حذف النمط</button></div>`).join(''):'<p class="muted small">المكتبة فارغة — أضف أول نمط من النموذج تحت.</p>';
+  host.innerHTML=pats.length?pats.map(p=>`<div class="hist-item"><img class="pat-thumb ${p.kind==='audio'?'g-voice':'g-design'}" src="images/${p.kind==='audio'?'style-audio':(/لعبة|تفاعلي/.test(p.styleType||'')?'style-game':(/تصميم|منشور/.test(p.styleType||'')?'style-design':'style-cine'))}.webp" alt="" loading="lazy"><b>${esc(p.name)}</b> — ${p.kind==='audio'?'نمط صوتي':'نمط بصري'}${p.styleType?' · '+esc(p.styleType):''} · العلامة: ${p.brandId?esc(brandById(p.brandId).nameAr):'عام'}<br><span class="muted small">${esc(p.desc||'')}${p.params?'<br>المعالم: '+esc(p.params):''}${p.sampleRef?'<br>عيّنة: '+esc(p.sampleRef):''}</span><br><button class="iconbtn" data-pat-del="${esc(p.id)}" type="button">حذف النمط</button></div>`).join(''):'<p class="muted small">المكتبة فارغة — أضف أول نمط من النموذج تحت.</p>';
   $$('#stylePatternList [data-pat-del]').forEach(b=>b.addEventListener('click',()=>{state.stylePatterns=state.stylePatterns.filter(p=>p.id!==b.dataset.patDel);save();renderV2();showToast('حُذف النمط من المكتبة.');}));
   const bs=$q('#patBrand');if(bs){const cur=bs.value;bs.innerHTML='<option value="">عام (كل العلامات)</option>'+state.brands.map(b=>`<option value="${esc(b.id)}">${esc(b.nameAr)}</option>`).join('');bs.value=[...bs.options].some(o=>o.value===cur)?cur:'';}
 }
@@ -2404,8 +2852,26 @@ if(jobFormEl)jobFormEl.addEventListener('submit',()=>{
 })();
 /* ===== ربط القسم والمكتبة بدورة الرسم العامة ===== */
 const _renderV2CR=renderV2;
-renderV2=function(){ _renderV2CR(); renderCreative(); renderStylePatterns(); };
-/* ===== بدء v2.3.2 ===== */
+renderV2=function(){ _renderV2CR(); renderCreative(); renderStylePatterns(); csAnimateNums(); };
+/* ===== v3.0.0: عدّادات أرقام متحركة عند تغيّر القيم فقط (تحترم تقليل الحركة) ===== */
+const csNumCache={};
+function csAnimateNums(){
+  const RM=!!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const targets=[];
+  $$('#statsGrid .stat b').forEach((el,i)=>targets.push(['stat'+i,el]));
+  const hr=$q('#heroReviewCount');if(hr)targets.push(['heroReview',hr]);
+  ['#crStatActive','#crStatQuality','#crStatOwner','#crStatOverdue'].forEach(id=>{const el=$q(id);if(el)targets.push([id,el]);});
+  targets.forEach(([key,el])=>{
+    const to=parseInt(String(el.textContent).replace(/[^0-9]/g,''),10);if(isNaN(to))return;
+    const from=csNumCache[key]!=null?csNumCache[key]:0;
+    csNumCache[key]=to;
+    if(RM||typeof requestAnimationFrame!=='function'||from===to)return;
+    const t0=Date.now();
+    const step=()=>{const p=Math.min(1,(Date.now()-t0)/500);const e=1-Math.pow(1-p,3);el.textContent=String(Math.round(from+(to-from)*e));if(p<1)requestAnimationFrame(step);else el.textContent=String(to);};
+    requestAnimationFrame(step);
+  });
+}
+/* ===== بدء v2.3.0 ===== */
 try{I18N_EN['الإنتاج الإبداعي']='Creative Production';}catch(e){}
 renderV2();
 </script>
@@ -2413,7 +2879,7 @@ renderV2();
 <script>
 /* ===== تحديثات PWA — استوديو المحتوى (نفس آلية البرنامج الصحي) ===== */
 (function(){
-var APP_VERSION = '2.3.2';
+var APP_VERSION = '3.0.0';
 var RELOAD_FLAG='studioUpdReloading', DONE_FLAG='studioUpdDone';
 var reg=null, updateReady=false, updating=false, reloading=false, banner=null;
 try{ var vEl=document.getElementById('csAppVersion'); if(vEl) vEl.textContent=APP_VERSION; }catch(e){}
