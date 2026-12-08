@@ -484,7 +484,7 @@ code{direction:ltr;unicode-bidi:embed;background:var(--soft);padding:1px 6px;bor
   <section id="workflowsView" class="view" aria-labelledby="workflowTitle">
     <div class="hero">
       <div><h2 id="workflowTitle">مسارات جاهزة بضغطة واحدة</h2><p>المسار لا ينفّذ التوليد بنفسه؛ بل يزرع قائمة الخطوات الصحيحة داخل المهمة حتى لا يضيع أي بند من خط الإنتاج والمراجعة.</p></div>
-      <div class="hero-stat"><b>٤</b><span>مسارات أساسية: برومو، منشور، صورة منتج، لعبة تفاعلية</span></div>
+      <div class="hero-stat"><b>٨</b><span>مسارات: ٤ أساسية (برومو، منشور، صورة منتج، لعبة) + ٤ إبداعية متخصصة (صوتي، فيديو قصة، فيديو مقدم، فيديو تعليمي)</span></div>
     </div>
     <div class="grid3" id="workflowCards"></div>
   </section>
@@ -520,13 +520,13 @@ code{direction:ltr;unicode-bidi:embed;background:var(--soft);padding:1px 6px;bor
         </div>
         <p class="small" id="cpMsg" role="status" aria-live="polite"></p>
         <button class="btn light" id="cpBtn" type="button">حفظ كلمة السر الجديدة</button></div>
-        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:16px;border-top:1px solid var(--line);padding-top:16px"><span style="flex:1;min-width:200px"><strong>🔄 تحديث التطبيق</strong><br><span class="muted small">اضغط الزر وهيوصلك أحدث نسخة فورًا — بيانات الاستوديو محفوظة على جهازك زي ما هي. (النسخة <span id="csAppVersion">2.2.0</span>)</span></span><button type="button" class="btn gold" onclick="studioDoUpdate()">🔄 تحديث الآن</button></div>
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:16px;border-top:1px solid var(--line);padding-top:16px"><span style="flex:1;min-width:200px"><strong>🔄 تحديث التطبيق</strong><br><span class="muted small">اضغط الزر وهيوصلك أحدث نسخة فورًا — بيانات الاستوديو محفوظة على جهازك زي ما هي. (النسخة <span id="csAppVersion">2.3.0</span>)</span></span><button type="button" class="btn gold" onclick="studioDoUpdate()">🔄 تحديث الآن</button></div>
         <h3>الفتح والتثبيت</h3>
         <p>افتح ملف <code>index.html</code> مباشرة في المتصفح. يعمل دون اتصال بعد تحميله لأنه لا يستدعي أي ملفات أو خطوط خارجية. على الهاتف يمكن استخدام «إضافة إلى الشاشة الرئيسية» من متصفح يدعمها، لكن هذه النسخة المحلية ليست حزمة PWA منشورة.</p>
       </div>
     </div>
   </section>
-  <p class="footer">استوديو المحتوى — إنتاج إعلامي بلا نشر مباشر وبلا ربط حسابات سوشيال؛ النهاية الوحيدة هنا: جاهز للتصدير بعد اعتماد المالك. النسخة 2.2.0</p>
+  <p class="footer">استوديو المحتوى — إنتاج إعلامي بلا نشر مباشر وبلا ربط حسابات سوشيال؛ النهاية الوحيدة هنا: جاهز للتصدير بعد اعتماد المالك. النسخة 2.3.0</p>
 </main>
 
 <div class="modal" id="jobModal" aria-hidden="true">
@@ -595,8 +595,70 @@ const WORKFLOWS={
   promo:{name:'مسار فيديو برومو',desc:'من النص المشكّل والمراجعة النحوية إلى الصوت والمشاهد والتجميع والترجمة ومراجعة المالك.',steps:['نص مشكّل','مراجعة نحوية','صوت','مشاهد','تجميع','ترجمة شاشة','مراجعة المالك','تصدير']},
   social:{name:'مسار منشور سوشيال',desc:'فكرة ونص وتصميم ثم مراجعة وتصدير — دون نشر من داخل الاستوديو.',steps:['فكرة','نص','تصميم','مراجعة المالك','تصدير']},
   product:{name:'مسار صورة منتج',desc:'يبدأ من صورة أصلية، ثم تحسين ونص غلاف ومراجعة وتصدير.',steps:['صورة أصلية','تحسين','نص الغلاف','مراجعة المالك','تصدير']},
-  game:{name:'مسار لعبة تفاعلية',desc:'من فكرة اللعبة وميكانيكيتها إلى المحتوى والأسئلة الأصلية والبناء التفاعلي واختبار اللعب ومراجعة المالك.',steps:['فكرة وميكانيكية اللعبة','محتوى وأسئلة أصلية','بناء تفاعلي','اختبار اللعب','مراجعة المالك','تصدير']}
+  game:{name:'مسار لعبة تفاعلية',desc:'من فكرة اللعبة وميكانيكيتها إلى المحتوى والأسئلة الأصلية والبناء التفاعلي واختبار اللعب ومراجعة المالك.',steps:['فكرة وميكانيكية اللعبة','محتوى وأسئلة أصلية','بناء تفاعلي','اختبار اللعب','مراجعة المالك','تصدير']},
+  audio:{name:'مسار إنتاج صوتي إبداعي',desc:'سلسلة قسم الإنتاج الإبداعي للمشاريع الصوتية: نص مشكّل ومراجعات واختيار صوت للشخصية وإنتاج صوتي (قد يُسند لمحرك الصوت الاحترافي كتوجيه تشغيلي) ومؤثرات ومكساج ومراجعة جودة ثم المالك.',steps:['نص مشكّل','مراجعة نحوية','مراجعة شرعية/تربوية عند الحاجة','اختيار الصوت للشخصية','إسناد الإنتاج الصوتي','مؤثرات وآهات ومكساج','مراجعة استمرارية وجودة','مراجعة المالك','تصدير']},
+  'video-story':{name:'مسار فيديو قصة إبداعي',desc:'سلسلة قسم الإنتاج الإبداعي لفيديو القصة: سيناريو ونمط بصري ومشاهد وأصوات شخصيات وإنتاج صوتي وتجميع وإيقاع ومراجعة جودة ثم المالك.',steps:['سيناريو وقصة','نمط بصري وستوري بورد','تصميم مشاهد ولقطات','أصوات الشخصيات','إنتاج صوتي','تجميع وإيقاع','مراجعة استمرارية وجودة','مراجعة المالك','تصدير']},
+  'video-presenter':{name:'مسار فيديو مقدم إبداعي',desc:'سلسلة قسم الإنتاج الإبداعي لفيديو المقدم: نص ومراجعته وتوليد/تصوير المقدم وصوت وتجميع وترجمة ومراجعة جودة ثم المالك.',steps:['نص المقدم','مراجعة النص','توليد/تصوير المقدم','صوت','تجميع وترجمة','مراجعة جودة','مراجعة المالك','تصدير']},
+  'video-edu':{name:'مسار فيديو تعليمي إبداعي',desc:'سلسلة قسم الإنتاج الإبداعي للفيديو التعليمي: محتوى موثّق ومراجعات شرعية/تربوية عند الحاجة ونص مشكّل وصوت ومشاهد وتجميع ومراجعة جودة وملاءمة عمرية ثم المالك.',steps:['محتوى تعليمي موثّق','مراجعة شرعية/تربوية عند الحاجة','نص مشكّل','صوت/معلم','مشاهد وشرائح','تجميع','مراجعة جودة وملاءمة عمرية','مراجعة المالك','تصدير']}
 };
+/* ===== قسم الإنتاج الإبداعي (بند ٢٨ في ميثاق الفرق) — ثوابت الأدوار والأنواع وفحص الحقول الجديدة ===== */
+const CREATIVE_ROLES=[
+  {id:'director',label:'مخرج'},
+  {id:'cinematographer',label:'مدير تصوير'},
+  {id:'screenwriter',label:'كاتب سيناريو وسيناريست'},
+  {id:'soundCreator',label:'مهندس صوت ومبدع صوتي'},
+  {id:'voiceDirector',label:'مدير اختيار وإخراج أصوات'},
+  {id:'visualStylist',label:'مصمم أنماط بصرية'},
+  {id:'qualityReviewer',label:'مراجع استمرارية وجودة'},
+  {id:'shariaReviewer',label:'مراجع شرعي (عند الحاجة)'},
+  {id:'eduReviewer',label:'مراجع تربوي (عند الحاجة)'}
+];
+const CREATIVE_ROLE_IDS=CREATIVE_ROLES.map(r=>r.id);
+const CREATIVE_CORE_ROLE_IDS=CREATIVE_ROLE_IDS.slice(0,7);
+const CREATIVE_TYPES=[
+  {id:'audio',label:'صوتي'},
+  {id:'video-story',label:'فيديو قصة'},
+  {id:'video-promo',label:'فيديو برومو / إعلاني'},
+  {id:'video-presenter',label:'فيديو مقدم'},
+  {id:'video-edu',label:'فيديو تعليمي'},
+  {id:'design',label:'إنفوجرافيك وتصميم'},
+  {id:'game',label:'لعبة تفاعلية'}
+];
+const CREATIVE_TYPE_IDS=CREATIVE_TYPES.map(t=>t.id);
+const CREATIVE_TYPE_LABEL=Object.fromEntries(CREATIVE_TYPES.map(t=>[t.id,t.label]));
+const SERVICE_CREATIVE_TYPE={'svc-voiceover':'audio','svc-ownvoice':'audio','svc-podcast':'audio','svc-promo':'video-promo','svc-ad':'video-promo','svc-presenter':'video-presenter','svc-edu':'video-edu','svc-reels':'design','svc-design':'design','svc-product':'design','svc-game':'game'};
+const CHAIN_WORKFLOW_BY_TYPE={audio:'audio','video-story':'video-story','video-presenter':'video-presenter','video-edu':'video-edu'};
+const WORKFLOW_STEP_ROLES={
+  audio:['screenwriter','screenwriter','shariaReviewer','voiceDirector','soundCreator','soundCreator','qualityReviewer','',''],
+  'video-story':['screenwriter','visualStylist','cinematographer','voiceDirector','soundCreator','director','qualityReviewer','',''],
+  'video-presenter':['screenwriter','qualityReviewer','cinematographer','voiceDirector','director','qualityReviewer','',''],
+  'video-edu':['screenwriter','eduReviewer','screenwriter','voiceDirector','visualStylist','director','qualityReviewer','','']
+};
+const STEP_ROLE_BY_LABEL={'نص مشكّل':'screenwriter','مراجعة نحوية':'screenwriter','صوت':'voiceDirector','مشاهد':'cinematographer','تجميع':'director','ترجمة شاشة':'director','فكرة ورسالة إعلانية':'screenwriter','اختيار الصوت':'voiceDirector','تسجيل/توليد الصوت':'soundCreator','معالجة ومكساج':'soundCreator','استلام نص العميل':'screenwriter','تشكيل ومراجعة النص':'screenwriter','تسجيل العميل بصوته':'voiceDirector','تنظيف ومعالجة التسجيل':'soundCreator','محاور الحلقة':'screenwriter','إعداد الأسئلة/النص':'screenwriter','تسجيل':'soundCreator','مونتاج صوتي':'soundCreator','نص المقدم':'screenwriter','مراجعة النص':'qualityReviewer','توليد/تصوير المقدم':'cinematographer','تجميع وترجمة':'director','محتوى تعليمي موثّق':'screenwriter','صوت/معلم':'voiceDirector','مشاهد وشرائح':'visualStylist','فكرة':'director','نص':'screenwriter','تصميم':'visualStylist','تصميم/مونتاج':'visualStylist','صورة أصلية':'visualStylist','تحسين':'visualStylist','نص الغلاف':'screenwriter','فكرة وميكانيكية اللعبة':'director','محتوى وأسئلة أصلية':'screenwriter','بناء تفاعلي':'visualStylist','اختبار اللعب':'qualityReviewer','مراجعة استمرارية وجودة':'qualityReviewer','مراجعة جودة':'qualityReviewer','مراجعة جودة وملاءمة عمرية':'qualityReviewer','مراجعة المالك':'','تصدير':''};
+const QUALITY_ITEMS=[
+  {id:'story',label:'القصة والمحتوى'},
+  {id:'image',label:'الصورة والمشاهد'},
+  {id:'sound',label:'الصوت'},
+  {id:'rhythm',label:'الإيقاع والمونتاج'},
+  {id:'ageFit',label:'الملاءمة العمرية'}
+];
+function validStepExt(v){
+  if(!v||typeof v!=='object'||Array.isArray(v))return null;
+  const str2=x=>typeof x==='string'?x:(x==null?'':String(x));
+  return {tool:['audio-engine','other'].includes(v.tool)?v.tool:'other',status:['assigned','in-progress','received'].includes(v.status)?v.status:'assigned',ref:str2(v.ref),at:str2(v.at)};
+}
+function validRoleAssignments(v){
+  if(!v||typeof v!=='object'||Array.isArray(v))return {};
+  const out={};
+  for(const k of Object.keys(v)){if(CREATIVE_ROLE_IDS.includes(k)&&typeof v[k]==='string'&&v[k])out[k]=v[k];}
+  return out;
+}
+function validQualityReview(v){
+  if(!v||typeof v!=='object'||Array.isArray(v))return null;
+  const str2=x=>typeof x==='string'?x:(x==null?'':String(x));
+  const cl=(v.checklist&&typeof v.checklist==='object')?v.checklist:{};
+  return {by:str2(v.by),at:str2(v.at),note:str2(v.note),checklist:{story:!!cl.story,image:!!cl.image,sound:!!cl.sound,rhythm:!!cl.rhythm,ageFit:!!cl.ageFit},na:(Array.isArray(v.na)?v.na:[]).filter(x=>['story','image','sound','rhythm','ageFit'].includes(x))};
+}
 const LS_KEY='thiqaWayToNoorContentStudioV1';
 const $=s=>document.querySelector(s);
 const $$=s=>[...document.querySelectorAll(s)];
@@ -693,7 +755,7 @@ function validateStudioData(parsed){
     if(!j||typeof j!=='object'||typeof j.id!=='string'||!j.id||typeof j.title!=='string'||!j.title)return null;
     if(!STATUSES.some(s=>s.id===j.status))return null;
     if(j.steps!=null&&!Array.isArray(j.steps))return null;
-    const steps=(j.steps||[]).map(s=>{if(!s||typeof s!=='object')return null;return {id:str(s.id)||uid(),label:str(s.label),done:!!s.done};});
+    const steps=(j.steps||[]).map(s=>{if(!s||typeof s!=='object')return null;return {id:str(s.id)||uid(),label:str(s.label),done:!!s.done,role:CREATIVE_ROLE_IDS.includes(s.role)?s.role:'',assigneeId:str(s.assigneeId),ext:validStepExt(s.ext)};});
     if(steps.some(s=>s===null))return null;
     const job={id:j.id,brandId:brands.some(b=>b.id===j.brandId)?j.brandId:brands[0].id,type:str(j.type),workflow:(typeof j.workflow==='string'&&j.workflow)?j.workflow:'none',status:j.status,title:j.title,language:str(j.language),platform:str(j.platform),size:str(j.size),brief:str(j.brief),audience:str(j.audience),objective:str(j.objective),message:str(j.message),visual:str(j.visual),voice:str(j.voice),duration:str(j.duration),cta:str(j.cta),slot:str(j.slot),assets:str(j.assets),next:str(j.next),notes:str(j.notes),reviewNote:str(j.reviewNote),approvedAt:str(j.approvedAt),createdAt:str(j.createdAt),updatedAt:str(j.updatedAt),ownerApproved:!!j.ownerApproved,seeded:!!j.seeded,realQueue:!!j.realQueue,steps,
     dueDate:str(j.dueDate),priority:['high','normal','low'].includes(j.priority)?j.priority:'normal',
@@ -701,22 +763,25 @@ function validateStudioData(parsed){
     reviewRound:(typeof j.reviewRound==='number'&&j.reviewRound>0)?Math.floor(j.reviewRound):1,
     comments:(Array.isArray(j.comments)?j.comments:[]).filter(c=>c&&typeof c==='object').map(c=>({id:str(c.id)||uid(),author:str(c.author),role:str(c.role),text:str(c.text),at:str(c.at)})),
     history:(Array.isArray(j.history)?j.history:[]).filter(h=>h&&typeof h==='object').map(h=>({id:str(h.id)||uid(),action:str(h.action),detail:str(h.detail),by:str(h.by),at:str(h.at)})),
-    assetsList:(Array.isArray(j.assetsList)?j.assetsList:[]).filter(a=>a&&typeof a==='object').map(a=>({name:str(a.name),kind:str(a.kind),url:str(a.url),note:str(a.note)}))};
+    assetsList:(Array.isArray(j.assetsList)?j.assetsList:[]).filter(a=>a&&typeof a==='object').map(a=>({name:str(a.name),kind:str(a.kind),url:str(a.url),note:str(a.note)})),
+    creative:(typeof j.creative==='boolean')?j.creative:null,creativeType:CREATIVE_TYPE_IDS.includes(j.creativeType)?j.creativeType:null,
+    roleAssignments:validRoleAssignments(j.roleAssignments),stylePatternId:str(j.stylePatternId),qualityReview:validQualityReview(j.qualityReview)};
     if((job.status==='export'||job.status==='archive')&&!job.ownerApproved)job.status='review';
     jobs.push(job);
   }
   const strList=v=>Array.isArray(v)?v.map(str).filter(Boolean):[];
-  const people=(Array.isArray(parsed.people)?parsed.people:[]).filter(x=>x&&typeof x==='object'&&x.name).map(x=>({id:str(x.id)||uid(),name:str(x.name),role:['owner','producer','reviewer'].includes(x.role)?x.role:'producer'}));
+  const people=(Array.isArray(parsed.people)?parsed.people:[]).filter(x=>x&&typeof x==='object'&&x.name).map(x=>({id:str(x.id)||uid(),name:str(x.name),role:['owner','producer','reviewer'].includes(x.role)?x.role:'producer',creativeRoles:[...new Set((Array.isArray(x.creativeRoles)?x.creativeRoles:[]).filter(r=>CREATIVE_ROLE_IDS.includes(r)))]}));
   const numP=v=>(typeof v==='number'&&isFinite(v)&&v>0)?v:null;
   const services=(Array.isArray(parsed.services)?parsed.services:[]).filter(x=>x&&typeof x==='object'&&x.name).map(x=>({id:str(x.id)||uid(),name:str(x.name),type:str(x.type),workflow:str(x.workflow)||'none',steps:strList(x.steps),briefTemplate:str(x.briefTemplate),archived:!!x.archived,priceEGP:numP(x.priceEGP),priceSAR:numP(x.priceSAR),priceUSD:numP(x.priceUSD),priceUnit:str(x.priceUnit)}));
   const customWorkflows=(Array.isArray(parsed.customWorkflows)?parsed.customWorkflows:[]).filter(x=>x&&typeof x==='object'&&x.name).map(x=>({id:str(x.id)||uid(),name:str(x.name),desc:str(x.desc),steps:strList(x.steps)}));
   const templates=(Array.isArray(parsed.templates)?parsed.templates:[]).filter(x=>x&&typeof x==='object'&&x.name).map(x=>({id:str(x.id)||uid(),name:str(x.name),data:(x.data&&typeof x.data==='object')?x.data:{}}));
   const customTypes=strList(parsed.customTypes);
   const savedFilters=(Array.isArray(parsed.savedFilters)?parsed.savedFilters:[]).filter(x=>x&&typeof x==='object'&&x.name).map(x=>({id:str(x.id)||uid(),name:str(x.name),q:str(x.q),status:str(x.status),priority:str(x.priority),tag:str(x.tag),assignee:str(x.assignee),overdueOnly:!!x.overdueOnly,sort:str(x.sort)||'updated'}));
-  return {version:2,brands,jobs,people,services,customWorkflows,templates,customTypes,savedFilters};
+  const stylePatterns=(Array.isArray(parsed.stylePatterns)?parsed.stylePatterns:[]).filter(x=>x&&typeof x==='object'&&x.name).map(x=>({id:str(x.id)||uid(),name:str(x.name),kind:x.kind==='audio'?'audio':'visual',styleType:str(x.styleType),brandId:str(x.brandId),desc:str(x.desc),params:str(x.params),sampleRef:str(x.sampleRef)}));
+  return {version:2,brands,jobs,people,services,customWorkflows,templates,customTypes,savedFilters,stylePatterns};
 }
 function checksumStr(str){let h1=5381,h2=52711;for(let i=0;i<str.length;i++){const c=str.charCodeAt(i);h1=((h1*33)^c)>>>0;h2=((h2*31)^c)>>>0;}return ('0000000'+h1.toString(16)).slice(-8)+('0000000'+h2.toString(16)).slice(-8);}
-function makeBackupPayload(){const raw=JSON.stringify(state);return JSON.stringify({app:'content-studio',appVersion:'2.2.0',dataVersion:2,exportedAt:nowISO(),checksum:checksumStr(raw),data:state},null,2);}
+function makeBackupPayload(){const raw=JSON.stringify(state);return JSON.stringify({app:'content-studio',appVersion:'2.3.0',dataVersion:2,exportedAt:nowISO(),checksum:checksumStr(raw),data:state},null,2);}
 function markBackup(){try{localStorage.setItem(BACKUP_KEY,new Date().toISOString());}catch(e){}renderBackupNotice();}
 function renderBackupNotice(){
   const notice=document.getElementById('backupNotice'),txt=document.getElementById('backupNoticeText'),st=document.getElementById('backupStatus');
@@ -814,10 +879,21 @@ function migrateState(s){
     if(!j.reviewRound)j.reviewRound=1;
     if(!Array.isArray(j.assetsList)||(!j.assetsList.length&&j.assets))j.assetsList=j.assets?[{name:'أصل مرجعي (من النص القديم)',kind:'',url:'',note:String(j.assets)}]:(Array.isArray(j.assetsList)?j.assetsList:[]);
   });
+  /* ===== ترحيل قسم الإنتاج الإبداعي (إضافي بالكامل — لا يمس حالة/اعتماد/خطوات أي مهمة قائمة) ===== */
+  if(!Array.isArray(s.stylePatterns))s.stylePatterns=[];
+  (s.people||[]).forEach(p=>{p.creativeRoles=[...new Set((Array.isArray(p.creativeRoles)?p.creativeRoles:[]).filter(r=>CREATIVE_ROLE_IDS.includes(r)))];});
+  (s.jobs||[]).forEach(j=>{
+    const derivedType=SERVICE_CREATIVE_TYPE[j.serviceId]||'';
+    if(j.creative==null)j.creative=!!derivedType;
+    if(j.creativeType==null)j.creativeType=derivedType;
+    if(!j.roleAssignments||typeof j.roleAssignments!=='object'||Array.isArray(j.roleAssignments))j.roleAssignments={};
+    if(j.stylePatternId==null)j.stylePatternId='';
+    if(!('qualityReview' in j))j.qualityReview=null;
+  });
   return s;
 }
 function checksumStr(str){let h1=5381,h2=52711;for(let i=0;i<str.length;i++){const c=str.charCodeAt(i);h1=((h1*33)^c)>>>0;h2=((h2*31)^c)>>>0;}return ('0000000'+h1.toString(16)).slice(-8)+('0000000'+h2.toString(16)).slice(-8);}
-function makeBackupPayload(){const data=state;const raw=JSON.stringify(data);return JSON.stringify({app:'content-studio',appVersion:'2.2.0',dataVersion:2,exportedAt:nowISO(),checksum:checksumStr(raw),data},null,2);}
+function makeBackupPayload(){const data=state;const raw=JSON.stringify(data);return JSON.stringify({app:'content-studio',appVersion:'2.3.0',dataVersion:2,exportedAt:nowISO(),checksum:checksumStr(raw),data},null,2);}
 
 let state=loadState();
 let activeJobId=null;
@@ -1905,9 +1981,436 @@ renderPricing();
 </script>
 
 <script>
+'use strict';
+/* ===== استوديو المحتوى v2.3.0 — قسم الإنتاج الإبداعي (بند ٢٨): مسارات وجودة وقسم وأنماط ومحرك صوت =====
+   طبقة إضافية فوق محرك المهام الحالي: لا تغيير في المراحل الست ولا canTransition ولا بوابة المالك ولا القفل ولا الأسعار ولا باب العملاء. */
+const CR_STYLE=document.createElement('style');
+CR_STYLE.textContent=`
+.cr-role-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:7px 0}
+.cr-role-row label{min-width:175px}
+.cr-role-row select{flex:1;min-width:180px}
+.cr-role-chk{display:inline-flex;gap:6px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:999px;padding:3px 10px;margin:3px 2px;font-size:13.5px;font-weight:700;color:var(--navy);cursor:pointer}
+.cr-role-chk input{width:17px;height:17px;accent-color:var(--green)}
+.cr-q-row{display:grid;grid-template-columns:1fr 170px;gap:8px;align-items:center;margin:6px 0}
+.cr-ext-row{display:grid;grid-template-columns:1fr 170px 1fr auto;gap:8px;align-items:center;margin:6px 0}
+@media(max-width:720px){.cr-q-row,.cr-ext-row{grid-template-columns:1fr}}
+`;
+document.head.appendChild(CR_STYLE);
+const EXT_STATUS_LABEL={assigned:'أُسندت إلى المحرك','in-progress':'قيد التنفيذ في المحرك',received:'تم الاستلام'};
+const VISUAL_STYLE_SUGGESTIONS=['كرتون','واقعي','ثلاثي الأبعاد','ألوان مائية','دمى / ستوب موشن','رمزي'];
+const AUDIO_STYLE_SUGGESTIONS=['راوٍ هادئ','قصصي حماسي','تعليمي واضح','طفولي','وثائقي'];
+function personName(id){const p=(state.people||[]).find(x=>x.id===id);return p?p.name:(id||'—');}
+function roleLabel(roleId){const r=CREATIVE_ROLES.find(x=>x.id===roleId);return r?r.label:(roleId||'');}
+function qualityComplete(job){return !!(job&&job.qualityReview&&QUALITY_ITEMS.every(q=>job.qualityReview.checklist&&job.qualityReview.checklist[q.id]));}
+function insertQualityStep(job){
+  const steps=job.steps||[];
+  if(steps.some(s=>s.role==='qualityReviewer'||/جودة/.test(s.label)))return;
+  const q={id:uid(),label:'مراجعة استمرارية وجودة',done:false,role:'qualityReviewer',assigneeId:'',ext:null};
+  const idx=steps.findIndex(s=>s.label==='مراجعة المالك');
+  if(idx>=0)steps.splice(idx,0,q);else steps.push(q);
+}
+function applyAssigneesFromRoles(job){
+  const ra=job.roleAssignments||{};
+  (job.steps||[]).forEach(s=>{if(s.role&&ra[s.role])s.assigneeId=ra[s.role];});
+}
+function seedCreativeSteps(job){
+  if(!job||!job.creative)return job;
+  const chain=CHAIN_WORKFLOW_BY_TYPE[job.creativeType];
+  if(chain&&WORKFLOWS[chain]){
+    const roles=WORKFLOW_STEP_ROLES[chain]||[];
+    job.steps=WORKFLOWS[chain].steps.map((label,i)=>({id:uid(),label,done:false,role:roles[i]||'',assigneeId:'',ext:null}));
+  }else{
+    job.steps=(job.steps||[]).map(s=>({id:s.id||uid(),label:s.label,done:!!s.done,role:(s.role||STEP_ROLE_BY_LABEL[s.label]||''),assigneeId:s.assigneeId||'',ext:s.ext||null}));
+    if(job.creativeType==='video-promo'||job.creativeType==='design')insertQualityStep(job);
+  }
+  applyAssigneesFromRoles(job);
+  return job;
+}
+function saveQualityReview(job,data){
+  if(!job)return job;
+  const cl={};QUALITY_ITEMS.forEach(q=>{cl[q.id]=!!(data.checklist&&data.checklist[q.id]);});
+  job.qualityReview={by:(data&&data.by)||'',at:nowISO(),note:(data&&data.note)||'',checklist:cl,na:(data&&Array.isArray(data.na))?data.na.filter(x=>QUALITY_ITEMS.some(q=>q.id===x)):[]};
+  (job.history=job.history||[]).push({id:uid(),action:'quality-pass',detail:'سُجلت مراجعة الجودة الداخلية واكتملت قائمة فحص بند ٢٨ (قصة، صورة، صوت، إيقاع، ملاءمة عمرية)',by:currentActorName(),at:nowISO()});
+  job.updatedAt=nowISO();
+  return job;
+}
+function setStepExt(job,stepId,status,ref,addAsset){
+  const step=(job.steps||[]).find(s=>s.id===stepId);
+  if(!step)return {ok:false,msg:'الخطوة غير موجودة.'};
+  if(!status){
+    if(step.ext){step.ext=null;(job.history=job.history||[]).push({id:uid(),action:'ext-assign',detail:'أُلغي الإسناد الخارجي لخطوة «'+step.label+'»',by:currentActorName(),at:nowISO()});}
+    job.updatedAt=nowISO();return {ok:true};
+  }
+  const wasReceived=!!(step.ext&&step.ext.status==='received');
+  const isNew=!step.ext;
+  step.ext={tool:'audio-engine',status:status,ref:String(ref||''),at:nowISO()};
+  if(isNew)(job.history=job.history||[]).push({id:uid(),action:'ext-assign',detail:'أُسندت خطوة «'+step.label+'» إلى محرك الصوت الاحترافي (إسناد ومتابعة يدوية الحالة — لا إرسال تلقائي)',by:currentActorName(),at:nowISO()});
+  if(status==='received'&&!wasReceived){
+    step.done=true;
+    (job.history=job.history||[]).push({id:uid(),action:'ext-received',detail:'استُلم مخرج خطوة «'+step.label+'» من محرك الصوت الاحترافي',by:currentActorName(),at:nowISO()});
+    if(addAsset)(job.assetsList=job.assetsList||[]).push({name:String(ref||'').trim()||('مخرج صوتي — '+step.label),kind:'صوت — محرك الصوت الاحترافي',url:String(ref||''),note:'مخرج مستلم من محرك الصوت الاحترافي عبر الإسناد الخارجي الموثّق في بطاقة المشروع'});
+  }
+  job.updatedAt=nowISO();
+  return {ok:true};
+}
+/* ===== بوابة الجودة الناعمة الموثّقة عند الانتقال لمراجعة المالك (لا تمنع المالك أبدًا) ===== */
+const _transitionJobCR=transitionJob;
+transitionJob=function(job,targetId,source){
+  if(job&&job.creative&&targetId==='review'&&job.status==='production'&&!qualityComplete(job)){
+    const proceed=(typeof confirm==='function')?confirm('لم تُسجَّل مراجعة جودة داخلية مكتملة لهذا المشروع الإبداعي بعد.\nالمتابعة إلى «بانتظار مراجعة المالك» ممكنة دائمًا، لكنها ستُوثَّق في سجل المشروع كتجاوز موثّق (quality-skip).\nمتابعة؟'):true;
+    if(!proceed){showToast('أُلغي النقل — سجّل مراجعة الجودة من «بطاقة الإنتاج الإبداعي» داخل تفاصيل المشروع، أو تابع بوعي.');return false;}
+    const r=_transitionJobCR(job,targetId,source);
+    if(r){(job.history=job.history||[]).push({id:uid(),action:'quality-skip',detail:'نُقل إلى مراجعة المالك دون مراجعة جودة داخلية مكتملة — تجاوز موثّق بموافقة صريحة',by:currentActorName(),at:nowISO()});job.updatedAt=nowISO();save();render();}
+    return r;
+  }
+  const r2=_transitionJobCR(job,targetId,source);
+  if(r2&&job&&job.creative&&targetId==='review'&&qualityComplete(job)&&!(job.history||[]).some(h=>h.action==='quality-pass')){
+    (job.history=job.history||[]).push({id:uid(),action:'quality-pass',detail:'مراجعة الجودة الداخلية مكتملة قبل العرض على المالك',by:currentActorName(),at:nowISO()});save();
+  }
+  return r2;
+};
+/* ===== طلب التعديلات يعيد فتح مراجعة الجودة (المادة تغيّرت) ===== */
+const _requestChangesCR=requestChanges;
+requestChanges=function(job,note){
+  const r=_requestChangesCR(job,note);
+  if(r&&r.ok&&job&&job.qualityReview){
+    job.qualityReview=null;
+    (job.history=job.history||[]).push({id:uid(),action:'quality-reset',detail:'أُعيد فتح مراجعة الجودة بعد طلب التعديلات (المادة تغيّرت)',by:currentActorName(),at:nowISO()});
+  }
+  return r;
+};
+/* ===== تحويل طلبات العملاء: وسم إبداعي تلقائي من الخدمة ===== */
+const _intakeToJobCR=intakeToJob;
+intakeToJob=function(req,services,brands){
+  const job=_intakeToJobCR(req,services,brands);
+  const type=SERVICE_CREATIVE_TYPE[job.serviceId]||'';
+  if(type){
+    job.creative=true;job.creativeType=type;seedCreativeSteps(job);
+    (job.history=job.history||[]).push({id:uid(),action:'roles-assign',detail:'وُسم طلب العميل مشروعًا إبداعيًا ('+(CREATIVE_TYPE_LABEL[type]||type)+') تلقائيًا من خدمته',by:'',at:nowISO()});
+  }
+  return job;
+};
+/* ===== البريف: أقسام النمط المعتمد وفريق الإنتاج والجودة وإسناد محرك الصوت ===== */
+const _buildBriefCR=buildBrief;
+buildBrief=function(job){
+  let out=_buildBriefCR(job);
+  if(!job||!job.creative)return out;
+  out+='\n\nقسم الإنتاج الإبداعي (بند ٢٨):';
+  out+='\n- نوع المشروع الإبداعي: '+(CREATIVE_TYPE_LABEL[job.creativeType]||job.creativeType||'—');
+  const pat=(state.stylePatterns||[]).find(p=>p.id===job.stylePatternId);
+  if(pat){
+    out+='\n\nالنمط المعتمد: '+pat.name+' ('+(pat.kind==='audio'?'صوتي':'بصري')+(pat.styleType?' — '+pat.styleType:'')+')';
+    if(pat.params)out+='\nمعالم النمط: '+pat.params;
+    if(pat.desc)out+='\nوصف النمط: '+pat.desc;
+    if(pat.sampleRef)out+='\nعيّنة مرجعية: '+pat.sampleRef;
+  }
+  const ra=job.roleAssignments||{};
+  const teamLines=CREATIVE_ROLES.filter(r=>ra[r.id]).map(r=>'- '+r.label+': '+personName(ra[r.id]));
+  out+='\n\nفريق الإنتاج الإبداعي:\n'+(teamLines.length?teamLines.join('\n'):'- لم تُسند الأدوار بعد (تُسند من بطاقة الإنتاج الإبداعي داخل تفاصيل المشروع)');
+  const stepRoles=(job.steps||[]).filter(s=>s.role);
+  if(stepRoles.length)out+='\n\nأدوار الخطوات:\n'+stepRoles.map(s=>'- '+s.label+': '+roleLabel(s.role)+(s.assigneeId?' ('+personName(s.assigneeId)+')':'')).join('\n');
+  out+='\n\nمراجعة الجودة الداخلية: '+(job.qualityReview?('مسجلة بواسطة '+personName(job.qualityReview.by)+' في '+fmtDate(job.qualityReview.at)+' — '+QUALITY_ITEMS.map(q=>q.label+': '+(job.qualityReview.checklist[q.id]?(((job.qualityReview.na||[]).includes(q.id))?'لا ينطبق':'اجتاز'):'غير مكتمل')).join(' · ')):'لم تُسجَّل بعد — العرض على المالك دونها يُوثَّق كتجاوز');
+  const extSteps=(job.steps||[]).filter(s=>s.ext);
+  if(job.slot==='محرك الصوت الاحترافي'||extSteps.length){
+    out+='\n\nإسناد محرك الصوت الاحترافي (إسناد ومتابعة يدوية الحالة — لا إرسال ولا مزامنة تلقائية):';
+    if(job.slot==='محرك الصوت الاحترافي')out+='\n- فتحة التوليد المقترحة لهذه المهمة: محرك الصوت الاحترافي';
+    extSteps.forEach(s=>{out+='\n- خطوة «'+s.label+'»: '+(EXT_STATUS_LABEL[s.ext.status]||s.ext.status)+(s.ext.ref?' — المرجع: '+s.ext.ref:'');});
+    out+='\nانسخ هذا البريف (النص المشكّل + الصوت المختار للشخصية + النمط الصوتي) إلى المحرك يدويًا، وحدّث حالة الإسناد هنا عند الاستلام.';
+  }
+  return out;
+};
+/* ===== تبويب وقسم «الإنتاج الإبداعي» — عدسة فوق بيانات المهام نفسها ===== */
+function addCreativeTab(){
+  const nav=$q('.tabs');if(!nav||$q('.tab[data-view="creativeView"]'))return;
+  const b=document.createElement('button');b.className='tab';b.dataset.view='creativeView';b.type='button';b.textContent='الإنتاج الإبداعي';
+  b.addEventListener('click',()=>{$$('.tab').forEach(t=>t.classList.toggle('active',t===b));goView('creativeView');renderV2();});
+  const boardTab=$q('.tab[data-view="boardView"]');
+  if(boardTab&&boardTab.nextSibling)nav.insertBefore(b,boardTab.nextSibling);else nav.appendChild(b);
+}
+addCreativeTab();
+addSection('creativeView',`
+  <div class="hero"><div><h2>قسم الإنتاج الإبداعي</h2><p>فريق الإنتاج الإبداعي الدائم (بند ٢٨): مخرج، مدير تصوير، سيناريست، مبدع صوتي، مدير أصوات، مصمم أنماط بصرية، مراجع جودة — ومراجعان شرعي وتربوي عند الحاجة. القسم عدسة متخصصة فوق مهام الاستوديو نفسها: نفس المراحل الست، ونفس بوابة مراجعة المالك الصلبة قبل أي تسليم.</p></div>
+  <div class="hero-stat"><b>٢٨</b><span>بند الميثاق المؤسس للقسم — كل إنتاج يمر بمراجعة الجودة الداخلية قبل العرض على المالك</span></div></div>
+  <div class="stats">
+    <div class="stat"><b id="crStatActive">٠</b><span>مشاريع إبداعية نشطة</span></div>
+    <div class="stat"><b id="crStatQuality">٠</b><span>قيد الإنتاج بانتظار مراجعة الجودة</span></div>
+    <div class="stat review"><b id="crStatOwner">٠</b><span>بانتظار مراجعة المالك</span></div>
+    <div class="stat"><b id="crStatOverdue">٠</b><span>مشاريع متأخرة</span></div>
+  </div>
+  <div class="toolbar"><div class="field"><label for="crTypeFilter">نوع المشروع</label><select id="crTypeFilter"><option value="all">كل الأنواع الإبداعية</option>${CREATIVE_TYPES.map(t=>`<option value="${t.id}">${esc(t.label)}</option>`).join('')}</select></div></div>
+  <div id="crQueue"></div>
+  <div class="card" style="margin-top:16px"><h3>شريط الفريق — الأدوار الإبداعية وأحمالها</h3><div id="crTeam"></div></div>`);
+let crTypeFilter='all';
+const crFilterEl=$q('#crTypeFilter');
+if(crFilterEl)crFilterEl.addEventListener('change',()=>{crTypeFilter=crFilterEl.value;renderCreative();});
+function renderCreative(){
+  const q=$q('#crQueue');if(!q)return;
+  const creative=(state.jobs||[]).filter(j=>j.creative);
+  const active=creative.filter(j=>j.status!=='archive');
+  const setT=(id,v)=>{const e=$q(id);if(e)e.textContent=v;};
+  setT('#crStatActive',active.length);
+  setT('#crStatQuality',creative.filter(j=>j.status==='production'&&!qualityComplete(j)).length);
+  setT('#crStatOwner',creative.filter(j=>j.status==='review').length);
+  setT('#crStatOverdue',creative.filter(j=>jobDueState(j)==='overdue').length);
+  const list=creative.filter(j=>crTypeFilter==='all'||j.creativeType===crTypeFilter);
+  q.innerHTML=list.length?list.map(j=>{
+    const assigned=CREATIVE_CORE_ROLE_IDS.filter(r=>j.roleAssignments&&j.roleAssignments[r.id]).length;
+    const qBadge=qualityComplete(j)?'<span class="pill" style="background:var(--green-bg);border-color:#9BD3AE">اجتازت مراجعة الجودة</span>':((j.history||[]).some(h=>h.action==='quality-skip')?'<span class="pill real">تجاوز جودة موثّق</span>':'<span class="pill">بانتظار مراجعة الجودة</span>');
+    const extStep=(j.steps||[]).find(s=>s.ext&&s.ext.status!=='received');
+    const extBadge=extStep?('<span class="pill">محرك الصوت: '+esc(EXT_STATUS_LABEL[extStep.ext.status]||extStep.ext.status)+'</span>'):'';
+    const ds=jobDueState(j);
+    const dueBadge=ds?('<span class="badge-due '+ds+'">'+(ds==='overdue'?'متأخرة':'تستحق اليوم')+'</span>'):'';
+    return `<article class="card" style="margin-bottom:12px">
+      <div class="meta"><span class="pill real">${esc(CREATIVE_TYPE_LABEL[j.creativeType]||'مشروع إبداعي')}</span><span class="pill">${esc(brandById(j.brandId).nameAr)}</span><span class="pill">${esc(statusLabel(j.status))}</span>${qBadge}${extBadge}${dueBadge}</div>
+      <h3 style="margin:4px 0">${esc(j.title)}</h3>
+      <p class="muted small" style="margin:4px 0">اكتمال إسناد الأدوار الأساسية: ${assigned}/٧ · تقدّم الخطوات: ${jobProgress(j)}٪${j.clientName?' · العميل: '+esc(j.clientName):''}</p>
+      <button class="btn small" data-cr-open="${esc(j.id)}" type="button">فتح بطاقة المشروع</button>
+    </article>`;
+  }).join(''):'<div class="empty">لا مشاريع إبداعية مطابقة — أنشئ مهمة من خدمة إبداعية (صوت/فيديو/تصميم/لعبة) أو علّم أي مهمة كمشروع إبداعي من نموذج المهمة.</div>';
+  $$('#crQueue [data-cr-open]').forEach(b=>b.addEventListener('click',()=>openDetails(b.dataset.crOpen)));
+  const team=$q('#crTeam');
+  if(team){
+    team.innerHTML=CREATIVE_ROLES.map(r=>{
+      const holders=actorList().filter(p=>(p.creativeRoles||[]).includes(r.id));
+      if(!holders.length)return `<div class="hist-item"><b>${esc(r.label)}</b> — <span class="muted small">لا أحد يحمل هذا الدور بعد — عيّنه من بطاقة الشخص في تبويب «الخدمات والقوالب والأشخاص»</span></div>`;
+      return holders.map(p=>{const cnt=active.filter(j=>j.roleAssignments&&j.roleAssignments[r.id]===p.id).length;return `<div class="hist-item"><b>${esc(r.label)}</b> — ${esc(p.name)} · مشاريع نشطة مُسندة إليه بهذا الدور: ${cnt}</div>`;}).join('');
+    }).join('');
+  }
+}
+/* ===== مكتبة الأنماط البصرية والصوتية (داخل تبويب الخدمات والقوالب والأشخاص) ===== */
+(function addStyleLibraryCard(){
+  const sv=document.getElementById('servicesView');if(!sv||document.getElementById('styleLibraryCard'))return;
+  const card=document.createElement('div');card.className='card';card.id='styleLibraryCard';card.style.marginTop='16px';
+  card.innerHTML=`
+    <h2>مكتبة الأنماط البصرية والصوتية</h2>
+    <p class="muted small">أنماط قابلة لإعادة الاستخدام لقسم الإنتاج الإبداعي، مرتبطة بعلامة أو عامة لكل العلامات. النمط يصف «كيف يبدو/يُسمع» العمل (لوحة ألوان وإضاءة، أو نبرة وإيقاع ومؤثرات) ويُنسخ ملخصه إلى بريف المشروع عند اختياره. المكتبة تبدأ فارغة ويملؤها الاستخدام الحقيقي — لا أنماط مزروعة بمحتوى مخترع. العيّنة مرجع نصي (اسم ملف/رابط) فقط: لا رفع ملفات ولا تخزين وسائط هنا.</p>
+    <div id="stylePatternList"></div>
+    <div class="form-grid" style="margin-top:12px">
+      <div class="field"><label for="patName">اسم النمط</label><input id="patName" type="text" placeholder="مثال: قصص أطفال دافئ"></div>
+      <div class="field"><label for="patKind">نوع النمط</label><select id="patKind"><option value="visual">بصري</option><option value="audio">صوتي</option></select></div>
+      <div class="field"><label for="patType">فئة النمط</label><input id="patType" type="text" list="patTypeList" placeholder="كرتون، واقعي، راوٍ هادئ…"><datalist id="patTypeList">${VISUAL_STYLE_SUGGESTIONS.concat(AUDIO_STYLE_SUGGESTIONS).map(x=>`<option value="${esc(x)}"></option>`).join('')}</datalist></div>
+      <div class="field"><label for="patBrand">العلامة المرتبطة</label><select id="patBrand"></select></div>
+      <div class="field full"><label for="patDesc">وصف النمط</label><textarea id="patDesc" style="min-height:64px"></textarea></div>
+      <div class="field full"><label for="patParams">معالم التنفيذ (ألوان/إضاءة/عدسات — أو نبرة/إيقاع/مؤثرات)</label><textarea id="patParams" style="min-height:64px"></textarea></div>
+      <div class="field full"><label for="patRef">مرجع عيّنة (اسم ملف أو رابط — نص فقط)</label><input id="patRef" type="text"></div>
+    </div>
+    <div style="margin-top:10px"><button class="btn gold" id="patAdd" type="button">＋ إضافة النمط إلى المكتبة</button></div>`;
+  sv.appendChild(card);
+  $q('#patAdd').addEventListener('click',()=>{
+    const name=$q('#patName').value.trim();
+    if(!name){showToast('اكتب اسم النمط أولًا.');return;}
+    state.stylePatterns=state.stylePatterns||[];
+    state.stylePatterns.push({id:uid(),name,kind:$q('#patKind').value,styleType:$q('#patType').value.trim(),brandId:$q('#patBrand').value,desc:$q('#patDesc').value.trim(),params:$q('#patParams').value.trim(),sampleRef:$q('#patRef').value.trim()});
+    save();renderV2();showToast('أُضيف النمط «'+name+'» إلى مكتبة الأنماط.');
+  });
+})();
+function renderStylePatterns(){
+  const host=$q('#stylePatternList');if(!host)return;
+  const pats=state.stylePatterns||[];
+  host.innerHTML=pats.length?pats.map(p=>`<div class="hist-item"><b>${esc(p.name)}</b> — ${p.kind==='audio'?'نمط صوتي':'نمط بصري'}${p.styleType?' · '+esc(p.styleType):''} · العلامة: ${p.brandId?esc(brandById(p.brandId).nameAr):'عام'}<br><span class="muted small">${esc(p.desc||'')}${p.params?'<br>المعالم: '+esc(p.params):''}${p.sampleRef?'<br>عيّنة: '+esc(p.sampleRef):''}</span><br><button class="iconbtn" data-pat-del="${esc(p.id)}" type="button">حذف النمط</button></div>`).join(''):'<p class="muted small">المكتبة فارغة — أضف أول نمط من النموذج تحت.</p>';
+  $$('#stylePatternList [data-pat-del]').forEach(b=>b.addEventListener('click',()=>{state.stylePatterns=state.stylePatterns.filter(p=>p.id!==b.dataset.patDel);save();renderV2();showToast('حُذف النمط من المكتبة.');}));
+  const bs=$q('#patBrand');if(bs){const cur=bs.value;bs.innerHTML='<option value="">عام (كل العلامات)</option>'+state.brands.map(b=>`<option value="${esc(b.id)}">${esc(b.nameAr)}</option>`).join('');bs.value=[...bs.options].some(o=>o.value===cur)?cur:'';}
+}
+/* ===== الأشخاص: الأدوار الإبداعية بجانب دور الصلاحية (في قائمة الأشخاص نفسها) ===== */
+const _renderServicesCR=renderServices;
+renderServices=function(){
+  _renderServicesCR();
+  const pl=$q('#peopleList');if(!pl)return;
+  pl.innerHTML=actorList().map(p=>`<div class="hist-item"><b>${esc(p.name)}</b> — دور الصلاحية: ${esc(ROLE_LABELS[p.role]||p.role)} ${p.id!=='owner'?`<button class="iconbtn" data-person-del="${esc(p.id)}" type="button">حذف</button>`:''}
+    <div style="margin-top:6px"><span class="muted small">الأدوار الإبداعية (بند ٢٨):</span><br>${CREATIVE_ROLES.map(r=>`<label class="cr-role-chk"><input type="checkbox" data-cr-person="${esc(p.id)}" data-cr-role="${r.id}" ${(p.creativeRoles||[]).includes(r.id)?'checked':''}> ${esc(r.label)}</label>`).join('')}</div></div>`).join('');
+  $$('#peopleList [data-person-del]').forEach(b=>b.addEventListener('click',()=>{state.people=state.people.filter(p=>p.id!==b.dataset.personDel);save();render();}));
+  $$('#peopleList [data-cr-person]').forEach(cb=>cb.addEventListener('change',()=>{
+    const p=(state.people||[]).find(x=>x.id===cb.dataset.crPerson);if(!p)return;
+    p.creativeRoles=Array.isArray(p.creativeRoles)?p.creativeRoles:[];
+    if(cb.checked){if(!p.creativeRoles.includes(cb.dataset.crRole))p.creativeRoles.push(cb.dataset.crRole);}
+    else p.creativeRoles=p.creativeRoles.filter(r=>r!==cb.dataset.crRole);
+    save();renderCreative();
+    showToast('حُفظت الأدوار الإبداعية لـ«'+p.name+'».');
+  }));
+};
+/* ===== بطاقات العلامات: الأنماط المرتبطة بكل علامة (للقراءة) ===== */
+const _renderBrandsCR=renderBrands;
+renderBrands=function(){
+  _renderBrandsCR();
+  const cards=$$('#brandCards .brand-card');
+  state.brands.forEach((b,i)=>{
+    const card=cards[i];if(!card)return;
+    const pats=(state.stylePatterns||[]).filter(p=>p.brandId===b.id);
+    const body=card.querySelector('.brand-body');if(!body)return;
+    const div=document.createElement('div');div.className='small';div.style.margin='8px 0';
+    div.innerHTML='<b>أنماط الإنتاج الإبداعي المرتبطة:</b> '+(pats.length?pats.map(p=>esc(p.name)).join('، '):'<span class="muted">لا أنماط بعد — أضفها من مكتبة الأنماط في تبويب الخدمات والقوالب والأشخاص</span>');
+    body.appendChild(div);
+  });
+};
+/* ===== بطاقة الإنتاج الإبداعي داخل تفاصيل المهمة ===== */
+function creativeCardHTML(job){
+  const ra=job.roleAssignments||{};
+  const people=actorList();
+  const rolesRows=CREATIVE_ROLES.map(r=>`<div class="cr-role-row"><label>${esc(r.label)}</label><select data-cr-roleassign="${r.id}"><option value="">— غير مُسند —</option>${people.map(p=>`<option value="${esc(p.id)}" ${ra[r.id]===p.id?'selected':''}>${esc(p.name)}${(p.creativeRoles||[]).includes(r.id)?'':' (لا يحمل الدور)'}</option>`).join('')}</select></div>`).join('');
+  const pats=(state.stylePatterns||[]).filter(p=>!p.brandId||p.brandId===job.brandId);
+  const patOptions='<option value="">— بلا نمط مختار —</option>'+pats.map(p=>`<option value="${esc(p.id)}" ${job.stylePatternId===p.id?'selected':''}>${esc(p.name)} (${p.kind==='audio'?'صوتي':'بصري'}${p.styleType?' — '+esc(p.styleType):''})</option>`).join('');
+  const qr=job.qualityReview;
+  const qRows=QUALITY_ITEMS.map(q=>{
+    const cur=qr?(qr.checklist[q.id]?(((qr.na||[]).includes(q.id))?'na':'ok'):''):'';
+    return `<div class="cr-q-row"><label>${esc(q.label)}</label><select data-q-item="${q.id}"><option value="" ${cur===''?'selected':''}>لم يُفحص بعد</option><option value="ok" ${cur==='ok'?'selected':''}>اجتاز</option><option value="na" ${cur==='na'?'selected':''}>لا ينطبق</option></select></div>`;
+  }).join('');
+  const extSteps=(job.steps||[]).filter(s=>s.ext||s.role==='soundCreator'||/صوت|تسجيل|مكساج/.test(s.label));
+  const extRows=extSteps.length?extSteps.map(s=>`<div class="cr-ext-row"><span>${esc(s.label)}</span><select data-ext-status="${esc(s.id)}"><option value="" ${!s.ext?'selected':''}>بلا إسناد خارجي</option><option value="assigned" ${s.ext&&s.ext.status==='assigned'?'selected':''}>أُسندت إلى المحرك</option><option value="in-progress" ${s.ext&&s.ext.status==='in-progress'?'selected':''}>قيد التنفيذ في المحرك</option><option value="received" ${s.ext&&s.ext.status==='received'?'selected':''}>تم الاستلام</option></select><input type="text" data-ext-ref="${esc(s.id)}" value="${esc(s.ext?s.ext.ref:'')}" placeholder="مرجع مهمة المحرك / اسم الملف المستلم"><button class="iconbtn" data-ext-apply="${esc(s.id)}" type="button">حفظ</button></div>`).join(''):'<p class="muted small">لا خطوات صوتية في هذا المشروع بعد.</p>';
+  const stepsList=(job.steps||[]).length?job.steps.map(s=>`<div class="hist-item">${s.done?'✓':'•'} ${esc(s.label)}${s.role?' — <b>'+esc(roleLabel(s.role))+'</b>':''}${s.assigneeId?' · المسند إليه: '+esc(personName(s.assigneeId)):''}${s.ext?' · <b>محرك الصوت:</b> '+esc(EXT_STATUS_LABEL[s.ext.status]||s.ext.status):''}</div>`).join(''):'<p class="muted small">لا خطوات مزروعة.</p>';
+  return `<div class="card" style="box-shadow:none;padding:17px;margin-bottom:14px;border-top:6px solid var(--gold)">
+    <h3>🎬 بطاقة الإنتاج الإبداعي — ${esc(CREATIVE_TYPE_LABEL[job.creativeType]||'مشروع إبداعي')}</h3>
+    <p class="muted small">إسناد أدوار فريق بند ٢٨ ومراجعة الجودة الداخلية يسبقان بوابة مراجعة المالك — والبوابة الصلبة كما هي: لا تصدير بلا اعتماد المالك.</p>
+    <h4 style="margin:10px 0 4px;color:var(--navy)">إسناد الأدوار</h4>${rolesRows}
+    <div class="cr-role-row"><label>النمط البصري/الصوتي المعتمد</label><select data-cr-pattern>${patOptions}</select></div>
+    <h4 style="margin:14px 0 4px;color:var(--navy)">خطوات الإنتاج وأدوارها</h4>${stepsList}
+    <h4 style="margin:14px 0 4px;color:var(--navy)">مراجعة الجودة الداخلية (قائمة فحص بند ٢٨)</h4>
+    ${qr?`<p class="small">آخر مراجعة مسجلة: <b>${esc(personName(qr.by))}</b> · ${fmtDate(qr.at)}${qualityComplete(job)?' · <b style="color:var(--green)">مكتملة</b>':' · <b style="color:var(--amber)">غير مكتملة</b>'}</p>`:'<p class="muted small">لم تُسجَّل مراجعة جودة بعد. النقل لمراجعة المالك دونها ممكن لكنه يُوثَّق كتجاوز.</p>'}
+    ${qRows}
+    <div class="field"><label for="crQNote">ملاحظة مراجع الجودة</label><textarea id="crQNote" style="min-height:56px">${esc(qr?qr.note||'':'')}</textarea></div>
+    <button class="btn gold small" id="crQSave" type="button">حفظ مراجعة الجودة</button>
+    <h4 style="margin:14px 0 4px;color:var(--navy)">الإسناد الخارجي — محرك الصوت الاحترافي</h4>
+    <p class="muted small">إسناد ومتابعة <b>يدوية الحالة</b>: انسخ بريف المهمة إلى المحرك بنفسك وحدّث الحالة هنا — لا يوجد إرسال أو مزامنة تلقائية، والاستوديو لا يدّعي اتصالًا آليًا بأي أداة.</p>
+    ${extRows}
+  </div>`;
+}
+function wireCreativeCard(job){
+  $$('#detailContent [data-cr-roleassign]').forEach(sel=>sel.addEventListener('change',()=>{
+    const role=sel.dataset.crRoleassign,pid=sel.value;
+    job.roleAssignments=job.roleAssignments||{};
+    if(pid)job.roleAssignments[role]=pid;else delete job.roleAssignments[role];
+    (job.steps||[]).forEach(s=>{if(s.role===role)s.assigneeId=pid||'';});
+    (job.history=job.history||[]).push({id:uid(),action:'roles-assign',detail:'أُسند دور «'+roleLabel(role)+'» إلى '+(pid?personName(pid):'— (أُلغي الإسناد)'),by:currentActorName(),at:nowISO()});
+    job.updatedAt=nowISO();save();render();openDetails(job.id);
+    showToast('حُفظ إسناد الدور وطُبّق على خطواته في المشروع.');
+  }));
+  const patSel=$q('#detailContent [data-cr-pattern]');
+  if(patSel)patSel.addEventListener('change',()=>{
+    job.stylePatternId=patSel.value;
+    const pat=(state.stylePatterns||[]).find(p=>p.id===patSel.value);
+    (job.history=job.history||[]).push({id:uid(),action:'style-pattern',detail:'اختير النمط المعتمد: '+(pat?pat.name:'— (أُلغي الاختيار)'),by:currentActorName(),at:nowISO()});
+    job.updatedAt=nowISO();save();render();showToast('حُفظ النمط المعتمد وسيظهر ملخصه في البريف.');
+  });
+  const qSave=$q('#crQSave');
+  if(qSave)qSave.addEventListener('click',()=>{
+    const checklist={},na=[];let missing=0;
+    $$('#detailContent [data-q-item]').forEach(sel=>{
+      const item=sel.dataset.qItem;
+      if(sel.value==='ok')checklist[item]=true;
+      else if(sel.value==='na'){checklist[item]=true;na.push(item);}
+      else{checklist[item]=false;missing++;}
+    });
+    if(missing){showToast('أكمل كل بنود قائمة الفحص أولًا (اجتاز / لا ينطبق لكل بند).');return;}
+    saveQualityReview(job,{by:currentActor().id,note:($q('#crQNote')||{}).value||'',checklist,na});
+    save();render();openDetails(job.id);
+    showToast('سُجلت مراجعة الجودة الداخلية واكتملت قائمة الفحص.');
+  });
+  $$('#detailContent [data-ext-apply]').forEach(btn=>btn.addEventListener('click',()=>{
+    const stepId=btn.dataset.extApply;
+    const statusSel=$q('#detailContent [data-ext-status="'+CSS.escape(stepId)+'"]');
+    const refInp=$q('#detailContent [data-ext-ref="'+CSS.escape(stepId)+'"]');
+    const step=(job.steps||[]).find(s=>s.id===stepId);if(!step||!statusSel)return;
+    const status=statusSel.value,ref=refInp?refInp.value.trim():'';
+    let addAsset=false;
+    if(status==='received'&&!(step.ext&&step.ext.status==='received'))addAsset=confirm('تم استلام المخرج الصوتي. إضافته إلى «الأصول المنظمة» للمشروع باسم/مرجع «'+(ref||step.label)+'»؟');
+    const r=setStepExt(job,stepId,status,ref,addAsset);
+    if(!r.ok){showToast(r.msg);return;}
+    save();render();openDetails(job.id);
+    showToast('حُفظت حالة الإسناد الخارجي للخطوة.');
+  }));
+}
+const _openDetailsCR=openDetails;
+openDetails=function(id){
+  _openDetailsCR(id);
+  const job=state.jobs.find(j=>j.id===id);if(!job||!job.creative)return;
+  const host=$q('#detailContent');if(!host||$q('#creativeCard'))return;
+  const card=document.createElement('div');card.id='creativeCard';card.innerHTML=creativeCardHTML(job);
+  host.insertBefore(card,host.firstChild);
+  wireCreativeCard(job);
+};
+/* ===== نموذج المهمة: وسم إبداعي + نوع + نمط + فتحة محرك الصوت ===== */
+(function addAudioEngineSlotOption(){
+  const sel=$q('#jobSlot');if(!sel)return;
+  if(![...sel.options].some(o=>o.value==='محرك الصوت الاحترافي')){const op=document.createElement('option');op.value='محرك الصوت الاحترافي';op.textContent='محرك الصوت الاحترافي';sel.appendChild(op);}
+})();
+(function injectJobCreativeFields(){
+  const grid=$q('#jobForm .form-grid');if(!grid||$q('#jobCreative'))return;
+  const w1=document.createElement('div');w1.className='field full';
+  w1.innerHTML='<label class="checkline" style="margin:0"><input type="checkbox" id="jobCreative"><span>مشروع إنتاج إبداعي (يُدار من قسم الإنتاج الإبداعي — بند ٢٨)</span></label>';
+  grid.appendChild(w1);
+  const w2=document.createElement('div');w2.className='field';
+  w2.innerHTML='<label for="jobCreativeType">نوع المشروع الإبداعي</label><select id="jobCreativeType"><option value="">— يُشتق من الخدمة —</option>'+CREATIVE_TYPES.map(t=>`<option value="${t.id}">${esc(t.label)}</option>`).join('')+'</select>';
+  grid.appendChild(w2);
+  const w3=document.createElement('div');w3.className='field';
+  w3.innerHTML='<label for="jobStylePattern">النمط المعتمد (من المكتبة)</label><select id="jobStylePattern"><option value="">— بلا نمط مختار —</option></select>';
+  grid.appendChild(w3);
+})();
+let jobFormCtx={jobId:null,workflow:null};
+const _openJobFormCR=openJobForm;
+openJobForm=function(jobId){
+  const r=_openJobFormCR.apply(null,arguments);
+  const job=jobId?state.jobs.find(x=>x.id===jobId):null;
+  jobFormCtx={jobId:jobId||null,workflow:job?(job.workflow||'none'):null};
+  const cb=$q('#jobCreative'),ts=$q('#jobCreativeType'),ps=$q('#jobStylePattern');
+  if(cb)cb.checked=!!(job&&job.creative);
+  if(ts)ts.value=job?(job.creativeType||''):'';
+  if(ps){
+    const brandVal=$q('#jobBrand')?$q('#jobBrand').value:'';
+    const pats=(state.stylePatterns||[]).filter(p=>!p.brandId||p.brandId===brandVal||(job&&p.id===job.stylePatternId));
+    ps.innerHTML='<option value="">— بلا نمط مختار —</option>'+pats.map(p=>`<option value="${esc(p.id)}">${esc(p.name)} (${p.kind==='audio'?'صوتي':'بصري'})</option>`).join('');
+    ps.value=job?(job.stylePatternId||''):'';
+  }
+  return r;
+};
+const jobFormEl=$q('#jobForm');
+if(jobFormEl)jobFormEl.addEventListener('submit',()=>{
+  const formJobId=$q('#jobId')?$q('#jobId').value:'';
+  let job=null;
+  if(formJobId)job=state.jobs.find(j=>j.id===formJobId);
+  else{const cand=state.jobs[0];if(cand&&(cand.history||[]).some(h=>h.action==='create'))job=cand;}
+  if(!job)return;
+  const cb=$q('#jobCreative'),ts=$q('#jobCreativeType'),ps=$q('#jobStylePattern');
+  const derived=SERVICE_CREATIVE_TYPE[job.serviceId]||'';
+  const wfType=CHAIN_WORKFLOW_BY_TYPE[job.workflow]?job.workflow:'';
+  const wfCreativeType=wfType?({'audio':'audio','video-story':'video-story','video-presenter':'video-presenter','video-edu':'video-edu'}[wfType]):'';
+  job.creative=!!((cb&&cb.checked)||derived||wfCreativeType);
+  if(job.creative)job.creativeType=(ts&&ts.value)||derived||wfCreativeType||job.creativeType||'';
+  else if(ts&&ts.value)job.creativeType=ts.value;
+  job.stylePatternId=ps?ps.value:'';
+  if(!formJobId&&job.creative)seedCreativeSteps(job);
+  else if(formJobId&&job.creative&&jobFormCtx.workflow&&jobFormCtx.workflow!==(job.workflow||'none')){
+    job.steps=(job.steps||[]).map(s=>({id:s.id||uid(),label:s.label,done:!!s.done,role:STEP_ROLE_BY_LABEL[s.label]||'',assigneeId:'',ext:null}));
+    if(job.creativeType==='video-promo'||job.creativeType==='design')insertQualityStep(job);
+    applyAssigneesFromRoles(job);
+  }
+  job.updatedAt=nowISO();save();render();
+});
+/* ===== الدليل: بطاقة تعريف بقسم الإنتاج الإبداعي ===== */
+(function addCreativeGuideCard(){
+  const guide=$q('#guideView');if(!guide||$q('#creativeGuideCard'))return;
+  const card=document.createElement('div');card.className='card';card.id='creativeGuideCard';card.style.marginTop='16px';
+  card.innerHTML=`
+    <h2>قسم الإنتاج الإبداعي (بند ٢٨) — كيف يعمل هنا؟</h2>
+    <ul class="small" style="line-height:1.9">
+      <li>أي مهمة من خدمة إبداعية (صوت/فيديو/تصميم/لعبة) تُوسم مشروعًا إبداعيًا تلقائيًا — من نموذج المهمة أو من تحويل طلب عميل — وتظهر في تبويب «الإنتاج الإبداعي».</li>
+      <li>الأدوار الإبداعية التسعة تُعيَّن لكل شخص من بطاقته في «الخدمات والقوالب والأشخاص»، وتُسند داخل «بطاقة الإنتاج الإبداعي» في تفاصيل كل مشروع، وتنعكس تلقائيًا على خطوات دورها.</li>
+      <li>مراجعة الجودة الداخلية بقائمة فحص (قصة، صورة، صوت، إيقاع، ملاءمة عمرية) تسبق عرض العمل على المالك؛ تجاوزها ممكن دائمًا لكنه <b>موثّق</b> في سجل المشروع — وبوابة اعتماد المالك الصلبة لا تتغير أبدًا.</li>
+      <li>محرك الصوت الاحترافي خط إنتاج خارجي: الإسناد إليه <b>توجيه تشغيلي ومتابعة يدوية الحالة</b> (أُسندت/قيد التنفيذ/تم الاستلام) — لا إرسال ولا مزامنة تلقائية، ولا يدّعي الاستوديو أي اتصال آلي به.</li>
+      <li>مكتبة الأنماط البصرية والصوتية في تبويب الخدمات والقوالب والأشخاص؛ النمط المختار يظهر ملخصه في بريف المشروع تلقائيًا.</li>
+    </ul>`;
+  guide.appendChild(card);
+})();
+/* ===== ربط القسم والمكتبة بدورة الرسم العامة ===== */
+const _renderV2CR=renderV2;
+renderV2=function(){ _renderV2CR(); renderCreative(); renderStylePatterns(); };
+/* ===== بدء v2.3.0 ===== */
+try{I18N_EN['الإنتاج الإبداعي']='Creative Production';}catch(e){}
+renderV2();
+</script>
+
+<script>
 /* ===== تحديثات PWA — استوديو المحتوى (نفس آلية البرنامج الصحي) ===== */
 (function(){
-var APP_VERSION = '2.2.0';
+var APP_VERSION = '2.3.0';
 var RELOAD_FLAG='studioUpdReloading', DONE_FLAG='studioUpdDone';
 var reg=null, updateReady=false, updating=false, reloading=false, banner=null;
 try{ var vEl=document.getElementById('csAppVersion'); if(vEl) vEl.textContent=APP_VERSION; }catch(e){}
