@@ -1,6 +1,6 @@
 // Service Worker — استوديو المحتوى (نسخة المالك)
 // PWA: تخزين هيكل التطبيق للعمل دون اتصال. بيانات الاستوديو كلها في localStorage على جهاز المالك فقط — لا تُرسل لأي مكان.
-var CACHE = 'content-studio-v4';
+var CACHE = 'content-studio-v5';
 var CORE = [
   './',
   './index.html',

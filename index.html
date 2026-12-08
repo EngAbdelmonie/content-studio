@@ -460,13 +460,13 @@ code{direction:ltr;unicode-bidi:embed;background:var(--soft);padding:1px 6px;bor
         </div>
         <p class="small" id="cpMsg" role="status" aria-live="polite"></p>
         <button class="btn light" id="cpBtn" type="button">حفظ كلمة السر الجديدة</button></div>
-        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:16px;border-top:1px solid var(--line);padding-top:16px"><span style="flex:1;min-width:200px"><strong>🔄 تحديث التطبيق</strong><br><span class="muted small">اضغط الزر وهيوصلك أحدث نسخة فورًا — بيانات الاستوديو محفوظة على جهازك زي ما هي. (النسخة <span id="csAppVersion">2.0.1</span>)</span></span><button type="button" class="btn gold" onclick="studioDoUpdate()">🔄 تحديث الآن</button></div>
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:16px;border-top:1px solid var(--line);padding-top:16px"><span style="flex:1;min-width:200px"><strong>🔄 تحديث التطبيق</strong><br><span class="muted small">اضغط الزر وهيوصلك أحدث نسخة فورًا — بيانات الاستوديو محفوظة على جهازك زي ما هي. (النسخة <span id="csAppVersion">2.1.0</span>)</span></span><button type="button" class="btn gold" onclick="studioDoUpdate()">🔄 تحديث الآن</button></div>
         <h3>الفتح والتثبيت</h3>
         <p>افتح ملف <code>index.html</code> مباشرة في المتصفح. يعمل دون اتصال بعد تحميله لأنه لا يستدعي أي ملفات أو خطوط خارجية. على الهاتف يمكن استخدام «إضافة إلى الشاشة الرئيسية» من متصفح يدعمها، لكن هذه النسخة المحلية ليست حزمة PWA منشورة.</p>
       </div>
     </div>
   </section>
-  <p class="footer">استوديو داخلي خاص — لا نشر، لا بيع، لا ربط حسابات. النسخة 2.0.1: تحكم وبريف ومتابعة ومراجعة.</p>
+  <p class="footer">استوديو داخلي خاص — لا نشر، لا بيع، لا ربط حسابات. النسخة 2.1.0: تحكم وبريف ومتابعة ومراجعة.</p>
 </main>
 
 <div class="modal" id="jobModal" aria-hidden="true">
@@ -493,6 +493,8 @@ code{direction:ltr;unicode-bidi:embed;background:var(--soft);padding:1px 6px;bor
         <div class="field"><label for="jobSlot">فتحة التوليد المقترحة</label><select id="jobSlot"><option>أدوات Muse الإعلامية</option><option>Lahajati — بنك الأصوات المعتمد</option><option>مصمم / محرر ضمن خط الإنتاج الحالي</option><option>أداة توليد خارجية يوافق عليها المالك</option><option>غير محدد بعد</option></select></div>
         <div class="field"><label for="jobService">الخدمة (من الكتالوج)</label><select id="jobService"></select></div>
         <div class="field"><label for="jobClient">اسم العميل (إن وُجد)</label><input id="jobClient" type="text"></div>
+        <div class="field"><label for="jobMarket">سوق التسعير</label><select id="jobMarket"><option value="eg">مصر 🇪🇬 — جنيه</option><option value="gulf">السعودية والخليج 🇸🇦 — ريال</option><option value="intl">دولي 🌍 — دولار</option></select></div>
+        <div class="field full"><label>التقدير المبدئي (من سعر الخدمة المعتمد وسوق المهمة)</label><div id="jobEstimate" class="notice info" style="margin:0">اختر خدمة من الكتالوج ليظهر تقديرها هنا.</div></div>
         <div class="field"><label for="jobDue">تاريخ الاستحقاق</label><input id="jobDue" type="date"></div>
         <div class="field"><label for="jobPriority">الأولوية</label><select id="jobPriority"><option value="high">عالية</option><option value="normal" selected>عادية</option><option value="low">منخفضة</option></select></div>
         <div class="field"><label for="jobAssignee">المسؤول</label><select id="jobAssignee"></select></div>
@@ -546,6 +548,75 @@ const lines=s=>String(s||'').split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
 const nl=v=>lines(v).join('\n');
 const BACKUP_KEY='cs_last_backup_at_v1';
 function safeColor(v,fallback){return /^#[0-9a-fA-F]{6}$/.test(String(v||''))?String(v):fallback;}
+/* ===== الأسعار المعتمدة — قائمة «المتوازن» المعتمدة من المالك بتاريخ 2026-12-08 (مصدرها الوحيد: دراسة التسعير study-pricing.md) ===== */
+const MARKETS={
+  eg:{id:'eg',label:'مصر',flag:'🇪🇬',currency:'جنيه',key:'priceEGP'},
+  gulf:{id:'gulf',label:'السعودية والخليج',flag:'🇸🇦',currency:'ريال',key:'priceSAR'},
+  intl:{id:'intl',label:'دولي',flag:'🌍',currency:'دولار',key:'priceUSD'}
+};
+function marketOf(id){return MARKETS[id]||MARKETS.eg;}
+const APPROVED_PRICES={
+  'svc-voiceover':{egp:600,sar:300,usd:40,unit:'للدقيقة النهائية'},
+  'svc-ownvoice':{egp:990,sar:390,usd:65,unit:'للجلسة'},
+  'svc-promo':{egp:2900,sar:2499,usd:249,unit:'للفيديو (٣٠–٦٠ ثانية)'},
+  'svc-ad':{egp:3900,sar:2999,usd:349,unit:'للفيديو (٣٠ ثانية)'},
+  'svc-presenter':{egp:1900,sar:1499,usd:149,unit:'للفيديو (٦٠–٩٠ ثانية)'},
+  'svc-edu':{egp:2750,sar:1999,usd:199,unit:'للحلقة (≤١٠ دقائق)'},
+  'svc-reels':{egp:490,sar:349,usd:39,unit:'للريل (≤٦٠ ثانية)'},
+  'svc-design':{egp:220,sar:99,usd:18,unit:'للتصميم'},
+  'svc-podcast':{egp:1750,sar:749,usd:99,unit:'للحلقة (٣٠–٤٥ دقيقة)'},
+  'svc-game':{egp:9900,sar:4999,usd:499,unit:'للعبة البسيطة'},
+  'svc-product':{egp:249,sar:129,usd:20,unit:'للصورة'}
+};
+const APPROVED_PACKAGES=[
+  {id:'pkg-launch',name:'باقة الإطلاق',period:'مرة واحدة',egp:5450,sar:3750,usd:449,contents:'فيديو برومو ٣٠–٦٠ ثانية + دقيقتا تعليق صوتي + ٢ ريلز + ٦ تصاميم إطلاق بهوية العميل + تقويم محتوى لأول شهر.'},
+  {id:'pkg-growth',name:'باقة النمو',period:'شهريًا',egp:10500,sar:6650,usd:849,contents:'١٢ تصميمًا + ٤ ريلز + ٤ دقائق تعليق صوتي + حلقة بودكاست + فيديو برومو/تعليمي واحد + خطة محتوى شهرية وتقرير أداء. (تعديلات باقة النمو: جولة واحدة مجانية)'},
+  {id:'pkg-full',name:'باقة الإدارة الكاملة',period:'شهريًا',egp:18600,sar:9999,usd:1449,contents:'١٦ تصميمًا + ٦ ريلز + فيديان (برومو + تعليمي) + ٨ دقائق تعليق صوتي + حلقتا بودكاست + خطة شهرية + تقرير أداء مفصّل + أولوية إنتاج + إدارة كاملة عبر بوابة اعتماد العميل في الاستوديو.'}
+];
+const PRICING_RULES={
+  approvedDate:'2026-12-08',
+  listName:'قائمة المتوازن المعتمدة من المالك',
+  estimateNote:'تقدير مبدئي — السعر النهائي باتفاق مكتوب قبل بدء التنفيذ',
+  noPriceText:'يُحدد بعد دراسة الطلب',
+  discounts:'الخصومات محصورة: خصم تجميع الباقات المحسوب فقط (≤١٥٪)، و١٠٪ إضافية كحد أقصى عند تجديد باقة شهرية ربعًا كاملًا مقدمًا، وحتى ٢٠٪ لأول ٣ عملاء مؤسسين مقابل حق إعلان العمل بموافقتهم.',
+  rush:'الاستعجال: +٥٠٪ للتسليم خلال ٤٨ ساعة، و+١٠٠٪ خلال ٢٤ ساعة — ورسوم الاستعجال لا تُخصم أبدًا، ولا يلغي الاستعجال بوابة الاعتماد أبدًا.',
+  revisions:'جولتا تعديل مجانيتان داخل نطاق البريف المعتمد لكل بند (جولة واحدة في باقة النمو بمصر)؛ الجولة الإضافية ١٥٪ من سعر البند؛ تغيير النص بعد تسجيل الصوت = ٥٠٪ من بند الصوت (و١٠٠٪ إن تغيّر النص كاملًا)؛ أي تعديل بعد الاعتماد النهائي يُفتح كمهمة جديدة.',
+  payment:'الدفع: ٥٠٪ مقدمًا لبدء الإنتاج و٥٠٪ قبل تسليم الملفات النهائية؛ الباقات الشهرية مقدمًا بالكامل. لا يوجد دفع إلكتروني داخل الاستوديو — الأسعار تقديرية تعاقديًا.',
+  floor:'لا نزول بأي بند تحت أرضية تكلفته إلا بقرار مكتوب من المالك.'
+};
+function numPrice(v){return (typeof v==='number'&&isFinite(v)&&v>0)?v:null;}
+function fmtPrice(n){return n==null?'':Number(n).toLocaleString('en-US');}
+function svcPrice(svc,marketId){
+  if(!svc)return null;
+  const m=marketOf(marketId);const v=numPrice(svc[m.key]);
+  if(v==null)return null;
+  return {value:v,currency:m.currency,unit:svc.priceUnit||'',market:m.id};
+}
+function priceText(svc,marketId){
+  const p=svcPrice(svc,marketId);
+  if(!p)return PRICING_RULES.noPriceText;
+  return fmtPrice(p.value)+' '+p.currency+(p.unit?' '+p.unit:'');
+}
+function pkgPrice(pkg,marketId){
+  if(!pkg)return null;
+  const m=marketOf(marketId);const PKG_KEY={eg:'egp',gulf:'sar',intl:'usd'};const v=numPrice(pkg[PKG_KEY[m.id]]);
+  if(v==null)return null;
+  return {value:v,currency:m.currency,market:m.id};
+}
+function pkgPriceText(pkg,marketId){
+  const p=pkgPrice(pkg,marketId);
+  if(!p)return PRICING_RULES.noPriceText;
+  return fmtPrice(p.value)+' '+p.currency+' ('+pkg.period+')';
+}
+function jobEstimate(job){
+  if(!job)return '';
+  const svc=(typeof state!=='undefined'&&state&&Array.isArray(state.services))?state.services.find(s=>s.id===job.serviceId):null;
+  const m=marketOf(job.market||'eg');
+  if(!svc)return 'تقدير مبدئي: '+PRICING_RULES.noPriceText+' — '+PRICING_RULES.estimateNote;
+  const p=svcPrice(svc,m.id);
+  if(!p)return 'تقدير مبدئي: '+PRICING_RULES.noPriceText+' ('+m.label+') — '+PRICING_RULES.estimateNote;
+  return 'تقدير مبدئي: '+fmtPrice(p.value)+' '+p.currency+(p.unit?' '+p.unit:'')+' — سوق '+m.label+' — '+PRICING_RULES.estimateNote;
+}
 function validateStudioData(parsed){
   if(!parsed||typeof parsed!=='object'||!Array.isArray(parsed.brands)||!Array.isArray(parsed.jobs)||!parsed.brands.length)return null;
   const str=v=>typeof v==='string'?v:(v==null?'':String(v));
@@ -566,7 +637,7 @@ function validateStudioData(parsed){
     if(steps.some(s=>s===null))return null;
     const job={id:j.id,brandId:brands.some(b=>b.id===j.brandId)?j.brandId:brands[0].id,type:str(j.type),workflow:(typeof j.workflow==='string'&&j.workflow)?j.workflow:'none',status:j.status,title:j.title,language:str(j.language),platform:str(j.platform),size:str(j.size),brief:str(j.brief),audience:str(j.audience),objective:str(j.objective),message:str(j.message),visual:str(j.visual),voice:str(j.voice),duration:str(j.duration),cta:str(j.cta),slot:str(j.slot),assets:str(j.assets),next:str(j.next),notes:str(j.notes),reviewNote:str(j.reviewNote),approvedAt:str(j.approvedAt),createdAt:str(j.createdAt),updatedAt:str(j.updatedAt),ownerApproved:!!j.ownerApproved,seeded:!!j.seeded,realQueue:!!j.realQueue,steps,
     dueDate:str(j.dueDate),priority:['high','normal','low'].includes(j.priority)?j.priority:'normal',
-    tags:Array.isArray(j.tags)?j.tags.map(str):[],campaign:str(j.campaign),assignee:str(j.assignee),serviceId:str(j.serviceId),clientName:str(j.clientName),
+    tags:Array.isArray(j.tags)?j.tags.map(str):[],campaign:str(j.campaign),assignee:str(j.assignee),serviceId:str(j.serviceId),clientName:str(j.clientName),market:['eg','gulf','intl'].includes(j.market)?j.market:'eg',
     reviewRound:(typeof j.reviewRound==='number'&&j.reviewRound>0)?Math.floor(j.reviewRound):1,
     comments:(Array.isArray(j.comments)?j.comments:[]).filter(c=>c&&typeof c==='object').map(c=>({id:str(c.id)||uid(),author:str(c.author),role:str(c.role),text:str(c.text),at:str(c.at)})),
     history:(Array.isArray(j.history)?j.history:[]).filter(h=>h&&typeof h==='object').map(h=>({id:str(h.id)||uid(),action:str(h.action),detail:str(h.detail),by:str(h.by),at:str(h.at)})),
@@ -576,7 +647,8 @@ function validateStudioData(parsed){
   }
   const strList=v=>Array.isArray(v)?v.map(str).filter(Boolean):[];
   const people=(Array.isArray(parsed.people)?parsed.people:[]).filter(x=>x&&typeof x==='object'&&x.name).map(x=>({id:str(x.id)||uid(),name:str(x.name),role:['owner','producer','reviewer'].includes(x.role)?x.role:'producer'}));
-  const services=(Array.isArray(parsed.services)?parsed.services:[]).filter(x=>x&&typeof x==='object'&&x.name).map(x=>({id:str(x.id)||uid(),name:str(x.name),type:str(x.type),workflow:str(x.workflow)||'none',steps:strList(x.steps),briefTemplate:str(x.briefTemplate),archived:!!x.archived}));
+  const numP=v=>(typeof v==='number'&&isFinite(v)&&v>0)?v:null;
+  const services=(Array.isArray(parsed.services)?parsed.services:[]).filter(x=>x&&typeof x==='object'&&x.name).map(x=>({id:str(x.id)||uid(),name:str(x.name),type:str(x.type),workflow:str(x.workflow)||'none',steps:strList(x.steps),briefTemplate:str(x.briefTemplate),archived:!!x.archived,priceEGP:numP(x.priceEGP),priceSAR:numP(x.priceSAR),priceUSD:numP(x.priceUSD),priceUnit:str(x.priceUnit)}));
   const customWorkflows=(Array.isArray(parsed.customWorkflows)?parsed.customWorkflows:[]).filter(x=>x&&typeof x==='object'&&x.name).map(x=>({id:str(x.id)||uid(),name:str(x.name),desc:str(x.desc),steps:strList(x.steps)}));
   const templates=(Array.isArray(parsed.templates)?parsed.templates:[]).filter(x=>x&&typeof x==='object'&&x.name).map(x=>({id:str(x.id)||uid(),name:str(x.name),data:(x.data&&typeof x.data==='object')?x.data:{}}));
   const customTypes=strList(parsed.customTypes);
@@ -584,7 +656,7 @@ function validateStudioData(parsed){
   return {version:2,brands,jobs,people,services,customWorkflows,templates,customTypes,savedFilters};
 }
 function checksumStr(str){let h1=5381,h2=52711;for(let i=0;i<str.length;i++){const c=str.charCodeAt(i);h1=((h1*33)^c)>>>0;h2=((h2*31)^c)>>>0;}return ('0000000'+h1.toString(16)).slice(-8)+('0000000'+h2.toString(16)).slice(-8);}
-function makeBackupPayload(){const raw=JSON.stringify(state);return JSON.stringify({app:'content-studio',appVersion:'2.0.1',dataVersion:2,exportedAt:nowISO(),checksum:checksumStr(raw),data:state},null,2);}
+function makeBackupPayload(){const raw=JSON.stringify(state);return JSON.stringify({app:'content-studio',appVersion:'2.1.0',dataVersion:2,exportedAt:nowISO(),checksum:checksumStr(raw),data:state},null,2);}
 function markBackup(){try{localStorage.setItem(BACKUP_KEY,new Date().toISOString());}catch(e){}renderBackupNotice();}
 function renderBackupNotice(){
   const notice=document.getElementById('backupNotice'),txt=document.getElementById('backupNoticeText'),st=document.getElementById('backupStatus');
@@ -645,24 +717,25 @@ function defaultState(){
   };
 }
 const DEFAULT_SERVICES=[
-  {id:'svc-voiceover',name:'تعليق صوتي',type:'تعليق صوتي',workflow:'promo',steps:['نص مشكّل','مراجعة نحوية','اختيار الصوت','تسجيل/توليد الصوت','معالجة ومكساج','مراجعة المالك','تصدير'],briefTemplate:'تعليق صوتي احترافي: النص مشكّل بالكامل، الصوت المعتمد من بنك العلامة، بلا موسيقى خلفية إلا بطلب صريح.'},
-  {id:'svc-ownvoice',name:'تسجيل بصوت العميل',type:'تعليق صوتي',workflow:'promo',steps:['استلام نص العميل','تشكيل ومراجعة النص','تسجيل العميل بصوته','تنظيف ومعالجة التسجيل','مراجعة المالك','تصدير'],briefTemplate:'تسجيل بصوت العميل نفسه: يُرسل النص مشكّلًا، يسجل العميل بصوته (يمكنه التسجيل من باب العملاء)، ثم تُنظّف المادة وتُعالج.'},
-  {id:'svc-promo',name:'فيديو برومو',type:'فيديو برومو',workflow:'promo',steps:['نص مشكّل','مراجعة نحوية','صوت','مشاهد','تجميع','ترجمة شاشة','مراجعة المالك','تصدير'],briefTemplate:'فيديو برومو قصير بهوية العلامة: نص مشكّل، صوت معتمد، مشاهد نظيفة بلا نص عربي مولّد داخل الصورة.'},
-  {id:'svc-ad',name:'فيديو إعلاني',type:'فيديو برومو',workflow:'promo',steps:['فكرة ورسالة إعلانية','نص مشكّل','صوت','مشاهد','تجميع','ترجمة شاشة','مراجعة المالك','تصدير'],briefTemplate:'فيديو إعلاني: رسالة واحدة واضحة ودعوة إجراء واحدة، بلا ادعاءات غير موثقة.'},
-  {id:'svc-presenter',name:'فيديو مقدم',type:'فيديو مقدم',workflow:'promo',steps:['نص المقدم','مراجعة النص','توليد/تصوير المقدم','صوت','تجميع وترجمة','مراجعة المالك','تصدير'],briefTemplate:'فيديو مقدم بنفس الشخصية عبر النسخ، نصوص الشاشة طبقات تحرير نظيفة فقط.'},
-  {id:'svc-edu',name:'فيديو تعليمي',type:'فيديو برومو',workflow:'promo',steps:['محتوى تعليمي موثّق','نص مشكّل','صوت/معلم','مشاهد وشرائح','تجميع','مراجعة المالك','تصدير'],briefTemplate:'فيديو تعليمي: المادة العلمية موثّقة المصدر وتمر بمراجعة متخصصة قبل الإنتاج.'},
-  {id:'svc-reels',name:'ريلز سوشيال',type:'ملصق / منشور',workflow:'social',steps:['فكرة','نص','تصميم/مونتاج','مراجعة المالك','تصدير'],briefTemplate:'ريلز عمودي 9:16 قصير: خطاف في أول ثانيتين ورسالة واحدة.'},
-  {id:'svc-design',name:'تصميم / منشورات',type:'ملصق / منشور',workflow:'social',steps:['فكرة','نص','تصميم','مراجعة المالك','تصدير'],briefTemplate:'تصميم بهوية العلامة: نص عربي سليم تمامًا داخل التصميم، بلا تشوهات توليد.'},
-  {id:'svc-podcast',name:'بودكاست',type:'تعليق صوتي',workflow:'promo',steps:['محاور الحلقة','إعداد الأسئلة/النص','تسجيل','مونتاج صوتي','مراجعة المالك','تصدير'],briefTemplate:'حلقة بودكاست: محاور مكتوبة مسبقًا، تسجيل نظيف، مونتاج يزيل التوقفات دون إخلال بالمعنى.'},
-  {id:'svc-game',name:'لعبة تفاعلية',type:'لعبة تفاعلية',workflow:'game',steps:['فكرة وميكانيكية اللعبة','محتوى وأسئلة أصلية','بناء تفاعلي','اختبار اللعب','مراجعة المالك','تصدير'],briefTemplate:'لعبة تفاعلية تعليمية بمحتوى أصلي بالكامل واختبار لعب قبل التسليم.'},
-  {id:'svc-product',name:'صورة منتج',type:'صورة منتج',workflow:'product',steps:['صورة أصلية','تحسين','نص الغلاف','مراجعة المالك','تصدير'],briefTemplate:'صورة منتج محسّنة من صورة أصلية حقيقية — لا صور مخزون تُقدَّم كعمل حقيقي.'},
+  {id:'svc-voiceover',name:'تعليق صوتي',type:'تعليق صوتي',workflow:'promo',steps:['نص مشكّل','مراجعة نحوية','اختيار الصوت','تسجيل/توليد الصوت','معالجة ومكساج','مراجعة المالك','تصدير'],briefTemplate:'تعليق صوتي احترافي: النص مشكّل بالكامل، الصوت المعتمد من بنك العلامة، بلا موسيقى خلفية إلا بطلب صريح.',priceEGP:600,priceSAR:300,priceUSD:40,priceUnit:'للدقيقة النهائية'},
+  {id:'svc-ownvoice',name:'تسجيل بصوت العميل',type:'تعليق صوتي',workflow:'promo',steps:['استلام نص العميل','تشكيل ومراجعة النص','تسجيل العميل بصوته','تنظيف ومعالجة التسجيل','مراجعة المالك','تصدير'],briefTemplate:'تسجيل بصوت العميل نفسه: يُرسل النص مشكّلًا، يسجل العميل بصوته (يمكنه التسجيل من باب العملاء)، ثم تُنظّف المادة وتُعالج.',priceEGP:990,priceSAR:390,priceUSD:65,priceUnit:'للجلسة'},
+  {id:'svc-promo',name:'فيديو برومو',type:'فيديو برومو',workflow:'promo',steps:['نص مشكّل','مراجعة نحوية','صوت','مشاهد','تجميع','ترجمة شاشة','مراجعة المالك','تصدير'],briefTemplate:'فيديو برومو قصير بهوية العلامة: نص مشكّل، صوت معتمد، مشاهد نظيفة بلا نص عربي مولّد داخل الصورة.',priceEGP:2900,priceSAR:2499,priceUSD:249,priceUnit:'للفيديو (٣٠–٦٠ ثانية)'},
+  {id:'svc-ad',name:'فيديو إعلاني',type:'فيديو برومو',workflow:'promo',steps:['فكرة ورسالة إعلانية','نص مشكّل','صوت','مشاهد','تجميع','ترجمة شاشة','مراجعة المالك','تصدير'],briefTemplate:'فيديو إعلاني: رسالة واحدة واضحة ودعوة إجراء واحدة، بلا ادعاءات غير موثقة.',priceEGP:3900,priceSAR:2999,priceUSD:349,priceUnit:'للفيديو (٣٠ ثانية)'},
+  {id:'svc-presenter',name:'فيديو مقدم',type:'فيديو مقدم',workflow:'promo',steps:['نص المقدم','مراجعة النص','توليد/تصوير المقدم','صوت','تجميع وترجمة','مراجعة المالك','تصدير'],briefTemplate:'فيديو مقدم بنفس الشخصية عبر النسخ، نصوص الشاشة طبقات تحرير نظيفة فقط.',priceEGP:1900,priceSAR:1499,priceUSD:149,priceUnit:'للفيديو (٦٠–٩٠ ثانية)'},
+  {id:'svc-edu',name:'فيديو تعليمي',type:'فيديو برومو',workflow:'promo',steps:['محتوى تعليمي موثّق','نص مشكّل','صوت/معلم','مشاهد وشرائح','تجميع','مراجعة المالك','تصدير'],briefTemplate:'فيديو تعليمي: المادة العلمية موثّقة المصدر وتمر بمراجعة متخصصة قبل الإنتاج.',priceEGP:2750,priceSAR:1999,priceUSD:199,priceUnit:'للحلقة (≤١٠ دقائق)'},
+  {id:'svc-reels',name:'ريلز سوشيال',type:'ملصق / منشور',workflow:'social',steps:['فكرة','نص','تصميم/مونتاج','مراجعة المالك','تصدير'],briefTemplate:'ريلز عمودي 9:16 قصير: خطاف في أول ثانيتين ورسالة واحدة.',priceEGP:490,priceSAR:349,priceUSD:39,priceUnit:'للريل (≤٦٠ ثانية)'},
+  {id:'svc-design',name:'تصميم / منشورات',type:'ملصق / منشور',workflow:'social',steps:['فكرة','نص','تصميم','مراجعة المالك','تصدير'],briefTemplate:'تصميم بهوية العلامة: نص عربي سليم تمامًا داخل التصميم، بلا تشوهات توليد.',priceEGP:220,priceSAR:99,priceUSD:18,priceUnit:'للتصميم'},
+  {id:'svc-podcast',name:'بودكاست',type:'تعليق صوتي',workflow:'promo',steps:['محاور الحلقة','إعداد الأسئلة/النص','تسجيل','مونتاج صوتي','مراجعة المالك','تصدير'],briefTemplate:'حلقة بودكاست: محاور مكتوبة مسبقًا، تسجيل نظيف، مونتاج يزيل التوقفات دون إخلال بالمعنى.',priceEGP:1750,priceSAR:749,priceUSD:99,priceUnit:'للحلقة (٣٠–٤٥ دقيقة)'},
+  {id:'svc-game',name:'لعبة تفاعلية',type:'لعبة تفاعلية',workflow:'game',steps:['فكرة وميكانيكية اللعبة','محتوى وأسئلة أصلية','بناء تفاعلي','اختبار اللعب','مراجعة المالك','تصدير'],briefTemplate:'لعبة تفاعلية تعليمية بمحتوى أصلي بالكامل واختبار لعب قبل التسليم.',priceEGP:9900,priceSAR:4999,priceUSD:499,priceUnit:'للعبة البسيطة'},
+  {id:'svc-product',name:'صورة منتج',type:'صورة منتج',workflow:'product',steps:['صورة أصلية','تحسين','نص الغلاف','مراجعة المالك','تصدير'],briefTemplate:'صورة منتج محسّنة من صورة أصلية حقيقية — لا صور مخزون تُقدَّم كعمل حقيقي.',priceEGP:249,priceSAR:129,priceUSD:20,priceUnit:'للصورة'},
   {id:'svc-other',name:'خدمة أخرى',type:'ملصق / منشور',workflow:'none',steps:[],briefTemplate:'خدمة حرة: تُوصف بدقة في موجز المهمة ويُبنى مسارها حسب طبيعتها.'}
 ];
 function migrateState(s){
   if(!s||typeof s!=='object')return s;
   s.version=2;
   if(!Array.isArray(s.people)||!s.people.length)s.people=[{id:'owner',name:'المالك',role:'owner'}];
-  if(!Array.isArray(s.services)||!s.services.length)s.services=DEFAULT_SERVICES.map(x=>({id:x.id,name:x.name,type:x.type,workflow:x.workflow,steps:x.steps.slice(),briefTemplate:x.briefTemplate,archived:false}));
+  if(!Array.isArray(s.services)||!s.services.length)s.services=DEFAULT_SERVICES.map(x=>({id:x.id,name:x.name,type:x.type,workflow:x.workflow,steps:x.steps.slice(),briefTemplate:x.briefTemplate,archived:false,priceEGP:(x.priceEGP!=null?x.priceEGP:null),priceSAR:(x.priceSAR!=null?x.priceSAR:null),priceUSD:(x.priceUSD!=null?x.priceUSD:null),priceUnit:x.priceUnit||''}));
+  (s.services||[]).forEach(sv=>{const ap=APPROVED_PRICES[sv.id];if(ap){if(sv.priceEGP==null)sv.priceEGP=ap.egp;if(sv.priceSAR==null)sv.priceSAR=ap.sar;if(sv.priceUSD==null)sv.priceUSD=ap.usd;if(!sv.priceUnit)sv.priceUnit=ap.unit;}});
   if(!Array.isArray(s.customWorkflows))s.customWorkflows=[];
   if(!Array.isArray(s.templates))s.templates=[];
   if(!Array.isArray(s.customTypes))s.customTypes=[];
@@ -674,6 +747,7 @@ function migrateState(s){
     if(j.campaign==null)j.campaign='';
     if(j.assignee==null)j.assignee='';
     if(j.serviceId==null)j.serviceId='';
+    if(!['eg','gulf','intl'].includes(j.market))j.market='eg';
     if(j.clientName==null)j.clientName='';
     if(!Array.isArray(j.comments))j.comments=[];
     if(!Array.isArray(j.history))j.history=[];
@@ -683,7 +757,7 @@ function migrateState(s){
   return s;
 }
 function checksumStr(str){let h1=5381,h2=52711;for(let i=0;i<str.length;i++){const c=str.charCodeAt(i);h1=((h1*33)^c)>>>0;h2=((h2*31)^c)>>>0;}return ('0000000'+h1.toString(16)).slice(-8)+('0000000'+h2.toString(16)).slice(-8);}
-function makeBackupPayload(){const data=state;const raw=JSON.stringify(data);return JSON.stringify({app:'content-studio',appVersion:'2.0.1',dataVersion:2,exportedAt:nowISO(),checksum:checksumStr(raw),data},null,2);}
+function makeBackupPayload(){const data=state;const raw=JSON.stringify(data);return JSON.stringify({app:'content-studio',appVersion:'2.1.0',dataVersion:2,exportedAt:nowISO(),checksum:checksumStr(raw),data},null,2);}
 
 let state=loadState();
 let activeJobId=null;
@@ -827,7 +901,7 @@ function openJobForm(jobId=null,brandId=null,workflow=null){
   populateFilters();
   if(jobId){
     const j=state.jobs.find(x=>x.id===jobId);if(!j)return;
-    $('#jobModalTitle').textContent='تعديل مهمة';$('#jobId').value=j.id;$('#jobBrand').value=j.brandId;$('#jobType').value=j.type;$('#jobTitle').value=j.title;$('#jobLanguage').value=j.language;$('#jobWorkflow').value=j.workflow||'none';$('#jobPlatform').value=j.platform||'';$('#jobSize').value=j.size||'';$('#jobBrief').value=j.brief||'';$('#jobAudience').value=j.audience||'';$('#jobObjective').value=j.objective||'';$('#jobMessage').value=j.message||'';$('#jobVisual').value=j.visual||'';$('#jobVoice').value=j.voice||'';$('#jobDuration').value=j.duration||'';$('#jobCta').value=j.cta||'';$('#jobSlot').value=j.slot||'غير محدد بعد';$('#jobAssets').value=j.assets||'';$('#jobNext').value=j.next||'';$('#jobNotes').value=j.notes||'';$('#jobDue').value=j.dueDate||'';$('#jobPriority').value=j.priority||'normal';$('#jobTags').value=(j.tags||[]).join('، ');$('#jobCampaign').value=j.campaign||'';$('#jobAssignee').value=j.assignee||'';$('#jobService').value=j.serviceId||'';$('#jobClient').value=j.clientName||'';if(typeof renderAssetsList==='function')renderAssetsList(j);
+    $('#jobModalTitle').textContent='تعديل مهمة';$('#jobId').value=j.id;$('#jobBrand').value=j.brandId;$('#jobType').value=j.type;$('#jobTitle').value=j.title;$('#jobLanguage').value=j.language;$('#jobWorkflow').value=j.workflow||'none';$('#jobPlatform').value=j.platform||'';$('#jobSize').value=j.size||'';$('#jobBrief').value=j.brief||'';$('#jobAudience').value=j.audience||'';$('#jobObjective').value=j.objective||'';$('#jobMessage').value=j.message||'';$('#jobVisual').value=j.visual||'';$('#jobVoice').value=j.voice||'';$('#jobDuration').value=j.duration||'';$('#jobCta').value=j.cta||'';$('#jobSlot').value=j.slot||'غير محدد بعد';$('#jobAssets').value=j.assets||'';$('#jobNext').value=j.next||'';$('#jobNotes').value=j.notes||'';$('#jobDue').value=j.dueDate||'';$('#jobPriority').value=j.priority||'normal';$('#jobTags').value=(j.tags||[]).join('، ');$('#jobCampaign').value=j.campaign||'';$('#jobAssignee').value=j.assignee||'';$('#jobService').value=j.serviceId||'';$('#jobClient').value=j.clientName||'';$('#jobMarket').value=j.market||'eg';if(typeof renderAssetsList==='function')renderAssetsList(j);
   }else{
     $('#jobModalTitle').textContent='مهمة جديدة';$('#jobId').value='';if(brandId)$('#jobBrand').value=brandId;if(workflow)$('#jobWorkflow').value=workflow;
     const typeMap={promo:'فيديو برومو',social:'ملصق / منشور',product:'صورة منتج',game:'لعبة تفاعلية'};if(workflow&&typeMap[workflow])$('#jobType').value=typeMap[workflow];
@@ -839,7 +913,7 @@ $('#newJobBtn').addEventListener('click',()=>openJobForm());
 $('#newJobTop').addEventListener('click',()=>openJobForm());
 $('#jobForm').addEventListener('submit',e=>{
   e.preventDefault();const id=$('#jobId').value;const workflow=$('#jobWorkflow').value;
-  const data={brandId:$('#jobBrand').value,type:$('#jobType').value,title:$('#jobTitle').value.trim(),language:$('#jobLanguage').value,workflow,platform:$('#jobPlatform').value.trim(),size:$('#jobSize').value.trim(),brief:$('#jobBrief').value.trim(),audience:$('#jobAudience').value.trim(),objective:$('#jobObjective').value.trim(),message:$('#jobMessage').value.trim(),visual:$('#jobVisual').value.trim(),voice:$('#jobVoice').value.trim(),duration:$('#jobDuration').value.trim(),cta:$('#jobCta').value.trim(),slot:$('#jobSlot').value,assets:$('#jobAssets').value.trim(),next:$('#jobNext').value.trim(),notes:$('#jobNotes').value.trim(),dueDate:$('#jobDue').value,priority:$('#jobPriority').value,tags:$('#jobTags').value.split(/[،,]/).map(x=>x.trim()).filter(Boolean),campaign:$('#jobCampaign').value.trim(),assignee:$('#jobAssignee').value,serviceId:$('#jobService').value,clientName:$('#jobClient').value.trim(),assetsList:(typeof collectAssetsList==='function'?collectAssetsList():[]),updatedAt:nowISO()};
+  const data={brandId:$('#jobBrand').value,type:$('#jobType').value,title:$('#jobTitle').value.trim(),language:$('#jobLanguage').value,workflow,platform:$('#jobPlatform').value.trim(),size:$('#jobSize').value.trim(),brief:$('#jobBrief').value.trim(),audience:$('#jobAudience').value.trim(),objective:$('#jobObjective').value.trim(),message:$('#jobMessage').value.trim(),visual:$('#jobVisual').value.trim(),voice:$('#jobVoice').value.trim(),duration:$('#jobDuration').value.trim(),cta:$('#jobCta').value.trim(),slot:$('#jobSlot').value,assets:$('#jobAssets').value.trim(),next:$('#jobNext').value.trim(),notes:$('#jobNotes').value.trim(),dueDate:$('#jobDue').value,priority:$('#jobPriority').value,tags:$('#jobTags').value.split(/[،,]/).map(x=>x.trim()).filter(Boolean),campaign:$('#jobCampaign').value.trim(),assignee:$('#jobAssignee').value,serviceId:$('#jobService').value,clientName:$('#jobClient').value.trim(),market:$('#jobMarket').value||'eg',assetsList:(typeof collectAssetsList==='function'?collectAssetsList():[]),updatedAt:nowISO()};
   if(id){
     const j=state.jobs.find(x=>x.id===id);const oldWorkflow=j.workflow||'none';Object.assign(j,data);
     if(oldWorkflow!==workflow)j.steps=WORKFLOWS[workflow].steps.map(label=>({id:uid(),label,done:false}));
@@ -868,6 +942,7 @@ function buildBrief(job){
 نوع المحتوى: ${job.type}
 عنوان المهمة: ${job.title}
 النسخة اللغوية: ${job.language||'—'}
+سوق التسعير: ${marketOf(job.market||'eg').label} (${marketOf(job.market||'eg').currency})
 المنصة والمقاس: ${job.platform||'—'} · ${job.size||'—'}
 فتحة التوليد المقترحة: ${job.slot||'غير محدد'} (توجيه تشغيلي؛ الاستوديو نفسه لا يدّعي اتصالًا تلقائيًا)
 
@@ -906,7 +981,10 @@ ${b.policy}
 عند اكتمال الإنتاج يُنقل العمل إلى «بانتظار مراجعة المالك». لا يتحول إلى «جاهز للتصدير» إلا بعد تسجيل اعتماد المالك صراحة داخل الاستوديو. الاستوديو لا ينشر ولا يرتبط بأي حساب سوشيال.
 
 ملاحظات:
-${job.notes||'—'}`;
+${job.notes||'—'}
+
+تقدير السعر:
+${jobEstimate(job)}`;
 }
 async function copyText(text){
   try{await navigator.clipboard.writeText(text);return true;}catch(e){
@@ -926,7 +1004,7 @@ function openDetails(id){
         <div class="card" style="box-shadow:none;padding:17px;border-top:6px solid ${safeColor(b.primary,'#0B3D66')}">
           <div class="meta"><span class="pill">${esc(b.nameAr)}</span><span class="pill">${esc(job.language||'—')}</span><span class="pill">${esc(job.platform||'—')}</span><span class="pill">${esc(job.size||'—')}</span>${job.realQueue?'<span class="pill real">عنصر حقيقي من طابور العمل</span>':''}</div>
           <h3>النص / الموجز</h3><p style="white-space:pre-wrap">${esc(job.brief||'—')}</p>
-          <dl class="kv"><dt>الجمهور</dt><dd>${esc(job.audience||'—')}</dd><dt>الهدف</dt><dd>${esc(job.objective||'—')}</dd><dt>الرسالة</dt><dd>${esc(job.message||'—')}</dd><dt>البصري</dt><dd>${esc(job.visual||'—')}</dd><dt>الصوت</dt><dd>${esc(job.voice||'—')}</dd><dt>المدة</dt><dd>${esc(job.duration||'—')}</dd><dt>CTA</dt><dd>${esc(job.cta||'—')}</dd><dt>فتحة التوليد</dt><dd>${esc(job.slot||'—')}</dd><dt>التالي</dt><dd>${esc(job.next||'—')}</dd></dl>
+          <dl class="kv"><dt>الجمهور</dt><dd>${esc(job.audience||'—')}</dd><dt>الهدف</dt><dd>${esc(job.objective||'—')}</dd><dt>الرسالة</dt><dd>${esc(job.message||'—')}</dd><dt>البصري</dt><dd>${esc(job.visual||'—')}</dd><dt>الصوت</dt><dd>${esc(job.voice||'—')}</dd><dt>المدة</dt><dd>${esc(job.duration||'—')}</dd><dt>CTA</dt><dd>${esc(job.cta||'—')}</dd><dt>سوق التسعير</dt><dd>${esc(marketOf(job.market||'eg').label)} (${esc(marketOf(job.market||'eg').currency)})</dd><dt>التقدير المبدئي</dt><dd>${esc(jobEstimate(job))}</dd><dt>فتحة التوليد</dt><dd>${esc(job.slot||'—')}</dd><dt>التالي</dt><dd>${esc(job.next||'—')}</dd></dl>
           <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn light small" id="detailEdit" type="button">تعديل المهمة</button><button class="btn danger small" id="detailDelete" type="button">حذف المهمة</button></div>
         </div>
         <div class="gate ${job.ownerApproved?'approved':''}" style="margin-top:14px">
@@ -1023,7 +1101,7 @@ render();fillBrandForm();
 </script>
 <script>
 'use strict';
-/* ===== استوديو المحتوى v2.0.1 — التوسعة الكاملة (مراحل ٠–٥ + الكتالوج + باب العملاء + مسجّل الصوت) ===== */
+/* ===== استوديو المحتوى v2.1.0 — التوسعة الكاملة (مراحل ٠–٥ + الكتالوج + باب العملاء + مسجّل الصوت) ===== */
 const CONFIG={WHATSAPP:'201156307605',EMAIL:''}; /* باب العملاء: ضع رقم واتساب دوليًا (مثال 9665xxxxxxxx) وبريد التواصل هنا لتظهر أزرار الإرسال المباشر */
 const LIC_PUB_JWK={kty:'EC',crv:'P-256',x:'b2O_ywb-26x9nPJb0bxmHY5j9El27tuQYtLm9PczpzU',y:'4znNEhELxd3adK6unVdAXSCZKOD1uYE5zRh9j2QUHrA',ext:true};
 const LIC_LS='cs_licence_v1', ACTOR_LS='cs_actor_v1', WL_LS='cs_whitelabel_v1', INTAKE_LS='cs_intake_v1', DEMO_LS='cs_demo_backup_v1', LANG_LS='cs_lang_v1';
@@ -1054,11 +1132,14 @@ function intakeToJob(req,services,brands){
   const svc=(services||[]).find(s=>s.id===req.serviceId)||null;
   const brandId=(brands&&brands.length)?brands[0].id:'';
   const briefLines=[req.desc||''];
+  if(req.packageName)briefLines.push('الباقة المختارة: '+req.packageName);
+  if(req.market)briefLines.push('سوق التسعير: '+((MARKETS[req.market]||{}).label||req.market));
+  if(req.priceShown)briefLines.push('السعر المعروض وقت الطلب: '+req.priceShown+' — تقدير مبدئي، والسعر النهائي باتفاق مكتوب قبل بدء التنفيذ.');
   if(req.name)briefLines.push('العميل: '+req.name);
   if(req.contact)briefLines.push('وسيلة التواصل: '+req.contact);
   if(req.audience)briefLines.push('الجمهور: '+req.audience);
   if(req.hasRecording)briefLines.push('أرفق العميل تسجيلًا صوتيًا — يُسلَّم مع الطلب.');
-  return {id:uid(),brandId:brandId,type:svc?svc.type:'ملصق / منشور',workflow:svc?svc.workflow:'none',status:'idea',title:(svc?svc.name+' — ':'طلب عميل — ')+(req.name||'عميل جديد'),language:'حسب العلامة',platform:'',size:req.durationSize||'',brief:briefLines.join('\n'),audience:req.audience||'',objective:'',message:'',visual:'',voice:svc&&svc.id==='svc-ownvoice'?'صوت العميل نفسه':'',duration:req.durationSize||'',cta:'',slot:'غير محدد بعد',assets:'',next:'مراجعة طلب العميل وتأكيد نطاق العمل',notes:'طلب وارد من باب العملاء'+(req.due?' — الموعد المطلوب: '+req.due:''),reviewNote:'',approvedAt:'',createdAt:nowISO(),updatedAt:nowISO(),ownerApproved:false,seeded:false,realQueue:false,steps:svc?svc.steps.map(label=>({id:uid(),label,done:false})):[],dueDate:req.due||'',priority:'normal',tags:['طلب عميل'],campaign:'',assignee:'',serviceId:req.serviceId||'',clientName:req.name||'',reviewRound:1,comments:[],history:[{id:uid(),action:'create',detail:'أُنشئت من طلب عميل وارد',by:'',at:nowISO()}],assetsList:[]};
+  return {id:uid(),brandId:brandId,type:svc?svc.type:'ملصق / منشور',workflow:svc?svc.workflow:'none',status:'idea',title:(svc?svc.name+' — ':'طلب عميل — ')+(req.name||'عميل جديد'),language:'حسب العلامة',platform:'',size:req.durationSize||'',brief:briefLines.join('\n'),audience:req.audience||'',objective:'',message:'',visual:'',voice:svc&&svc.id==='svc-ownvoice'?'صوت العميل نفسه':'',duration:req.durationSize||'',cta:'',slot:'غير محدد بعد',assets:'',next:'مراجعة طلب العميل وتأكيد نطاق العمل',notes:'طلب وارد من باب العملاء'+(req.due?' — الموعد المطلوب: '+req.due:''),reviewNote:'',approvedAt:'',createdAt:nowISO(),updatedAt:nowISO(),ownerApproved:false,seeded:false,realQueue:false,steps:svc?svc.steps.map(label=>({id:uid(),label,done:false})):[],dueDate:req.due||'',priority:'normal',tags:['طلب عميل'],campaign:'',assignee:'',serviceId:req.serviceId||'',clientName:req.name||'',market:['eg','gulf','intl'].includes(req.market)?req.market:'eg',reviewRound:1,comments:[],history:[{id:uid(),action:'create',detail:'أُنشئت من طلب عميل وارد',by:'',at:nowISO()}],assetsList:[]};
 }
 /* ===== الترخيص (ECDSA P-256 — تحقق محلي كامل بلا أي اتصال) ===== */
 function b64urlToBytes(s){s=String(s).replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';const bin=atob(s);const a=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);return a;}
@@ -1250,7 +1331,7 @@ populateFilters=function(){
   const tf=$q('#typeFilter');if(tf){const cur=tf.value;tf.innerHTML='<option value="all">كل الأنواع</option><option value="__videos">الفيديوهات (برومو + مقدم)</option>'+allTypes.map(t=>`<option value="${esc(t)}">${esc(t)}</option>`).join('');tf.value=[...tf.options].some(o=>o.value===cur)?cur:'all';}
   const jt=$q('#jobType');if(jt){const cur=jt.value;jt.innerHTML=allTypes.map(t=>`<option value="${esc(t)}">${esc(t)}</option>`).join('');if(cur)jt.value=cur;}
   const jw=$q('#jobWorkflow');if(jw){const cur=jw.value;jw.innerHTML=Object.entries(WORKFLOWS).map(([id,w])=>`<option value="${id}">${esc(w.name)}</option>`).join('')+(state.customWorkflows||[]).map(w=>`<option value="${esc(w.id)}">${esc(w.name)} (مخصص)</option>`).join('');if(cur)jw.value=cur;}
-  const js=$q('#jobService');if(js){const cur=js.value;js.innerHTML='<option value="">— بلا خدمة محددة —</option>'+(state.services||[]).filter(s=>!s.archived).map(s=>`<option value="${esc(s.id)}">${esc(s.name)}</option>`).join('');js.value=cur||'';}
+  const js=$q('#jobService');if(js){const cur=js.value;js.innerHTML='<option value="">— بلا خدمة محددة —</option>'+(state.services||[]).filter(s=>!s.archived).map(s=>`<option value="${esc(s.id)}">${esc(s.name)} — ${esc(priceText(s,'eg'))}</option>`).join('');js.value=cur||'';}
   const ja=$q('#jobAssignee');if(ja){const cur=ja.value;ja.innerHTML='<option value="">— بلا مسؤول —</option>'+actorList().map(p=>`<option value="${esc(p.name)}">${esc(p.name)} (${esc(ROLE_LABELS[p.role]||p.role)})</option>`).join('');ja.value=cur||'';}
   const af=$q('#assigneeFilter');if(af){const cur=af.value;af.innerHTML='<option value="all">كل المسؤولين</option>'+actorList().map(p=>`<option value="${esc(p.name)}">${esc(p.name)}</option>`).join('');af.value=[...af.options].some(o=>o.value===cur)?cur:'all';}
   const ac=$q('#actorSelect');if(ac){ac.innerHTML=actorList().map(p=>`<option value="${esc(p.id)}">${esc(p.name)} — ${esc(ROLE_LABELS[p.role]||p.role)}</option>`).join('');ac.value=currentActor().id;}
@@ -1292,12 +1373,12 @@ function renderCalendar(){
 }
 function renderServices(){
   const el=$q('#svcList');if(!el)return;
-  el.innerHTML=(state.services||[]).map(s=>`<div class="hist-item"><b>${esc(s.name)}</b> ${s.archived?'<span class="pill">مؤرشفة</span>':''}<br><span class="muted small">النوع: ${esc(s.type)} · خطوات: ${(s.steps||[]).length} · قالب: ${esc((s.briefTemplate||'').slice(0,80))}…</span><br>
+  el.innerHTML=(state.services||[]).map(s=>`<div class="hist-item"><b>${esc(s.name)}</b> ${s.archived?'<span class="pill">مؤرشفة</span>':''}<br><span class="muted small">النوع: ${esc(s.type)} · خطوات: ${(s.steps||[]).length} · قالب: ${esc((s.briefTemplate||'').slice(0,80))}…</span><br><span class="small"><b>السعر المعتمد:</b> مصر: ${esc(priceText(s,'eg'))} · الخليج: ${esc(priceText(s,'gulf'))} · دولي: ${esc(priceText(s,'intl'))}</span><br>
   <button class="iconbtn" data-svc-new="${esc(s.id)}" type="button">مهمة بهذه الخدمة</button>
   <button class="iconbtn" data-svc-edit="${esc(s.id)}" type="button">تعديل الخطوات/القالب</button>
   <button class="iconbtn" data-svc-arch="${esc(s.id)}" type="button">${s.archived?'إلغاء الأرشفة':'أرشفة'}</button></div>`).join('')||'<p class="muted">لا خدمات.</p>';
-  $$('#svcList [data-svc-new]').forEach(b=>b.addEventListener('click',()=>{openJobForm();const s=state.services.find(x=>x.id===b.dataset.svcNew);if(s){$q('#jobService').value=s.id;$q('#jobType').value=s.type;if(s.workflow)$q('#jobWorkflow').value=s.workflow;if(s.briefTemplate&&!$q('#jobBrief').value)$q('#jobBrief').value=s.briefTemplate;}}));
-  $$('#svcList [data-svc-edit]').forEach(b=>b.addEventListener('click',()=>{const s=state.services.find(x=>x.id===b.dataset.svcEdit);if(!s)return;const steps=prompt('خطوات مسار الخدمة (سطر لكل خطوة):',(s.steps||[]).join('\n'));if(steps===null)return;const tpl=prompt('قالب البريف الافتراضي:',s.briefTemplate||'');if(tpl===null)return;s.steps=lines(steps);s.briefTemplate=tpl;save();renderV2();showToast('حُدّثت الخدمة.');}));
+  $$('#svcList [data-svc-new]').forEach(b=>b.addEventListener('click',()=>{openJobForm();const s=state.services.find(x=>x.id===b.dataset.svcNew);if(s){$q('#jobService').value=s.id;$q('#jobType').value=s.type;if(s.workflow)$q('#jobWorkflow').value=s.workflow;if(s.briefTemplate&&!$q('#jobBrief').value)$q('#jobBrief').value=s.briefTemplate;if(typeof refreshJobEstimate==='function')refreshJobEstimate();}}));
+  $$('#svcList [data-svc-edit]').forEach(b=>b.addEventListener('click',()=>{const s=state.services.find(x=>x.id===b.dataset.svcEdit);if(!s)return;const steps=prompt('خطوات مسار الخدمة (سطر لكل خطوة):',(s.steps||[]).join('\n'));if(steps===null)return;const tpl=prompt('قالب البريف الافتراضي:',s.briefTemplate||'');if(tpl===null)return;const pr=prompt('أسعار الخدمة المعتمدة (جنيه مصري، ريال، دولار — بأرقام فقط، واترك أي خانة فارغة لسعر غير محدد):',[s.priceEGP||'',s.priceSAR||'',s.priceUSD||''].join(','));if(pr===null)return;const un=prompt('وحدة القياس (مثال: للدقيقة، للجلسة، للحلقة):',s.priceUnit||'');if(un===null)return;const pv=String(pr).split(/[,،]/).map(x=>{const n=parseFloat(String(x).replace(/[^0-9.]/g,''));return (isFinite(n)&&n>0)?n:null;});s.priceEGP=pv[0]||null;s.priceSAR=pv[1]||null;s.priceUSD=pv[2]||null;s.priceUnit=un.trim();s.steps=lines(steps);s.briefTemplate=tpl;save();renderV2();showToast('حُدّثت الخدمة وأسعارها.');}));
   $$('#svcList [data-svc-arch]').forEach(b=>b.addEventListener('click',()=>{const s=state.services.find(x=>x.id===b.dataset.svcArch);if(s){s.archived=!s.archived;save();render();showToast('حُدّثت أرشفة الخدمة.');}}));
   const wf=$q('#wfCustomList');
   wf.innerHTML=((state.customWorkflows||[]).map(w=>`<div class="hist-item"><b>${esc(w.name)}</b> — ${(w.steps||[]).length} خطوة <button class="iconbtn" data-wf-del="${esc(w.id)}" type="button">حذف</button></div>`).join('')||'<p class="muted small">لا مسارات مخصصة بعد.</p>')+((state.customTypes||[]).length?('<p class="small"><b>أنواع مخصصة:</b> '+state.customTypes.map(esc).join('، ')+'</p>'):'');
@@ -1325,7 +1406,7 @@ function renderRequests(){
   const list=$q('#intakeList');if(!list)return;
   let reqs=[];try{reqs=JSON.parse(localStorage.getItem(INTAKE_LS)||'[]');}catch(e){}
   $q('#intakeCount').textContent=reqs.length;
-  list.innerHTML=reqs.length?reqs.map(r=>`<div class="card" style="margin-bottom:12px"><div class="meta"><span class="pill">${esc((state.services.find(s=>s.id===r.serviceId)||{}).name||'خدمة')}</span><span class="pill">${esc(r.status==='archived'?'مؤرشف':'جديد')}</span><span class="pill">${fmtDate(r.at)}</span>${r.hasRecording?'<span class="pill real">معه تسجيل صوتي (سُلّم كملف)</span>':''}</div>
+  list.innerHTML=reqs.length?reqs.map(r=>`<div class="card" style="margin-bottom:12px"><div class="meta"><span class="pill">${esc((state.services.find(s=>s.id===r.serviceId)||{}).name||'خدمة')}</span>${r.packageName?`<span class="pill real">باقة: ${esc(r.packageName)}</span>`:''}${r.market?`<span class="pill">سوق: ${esc(marketOf(r.market).label)}</span>`:''}${r.priceShown?`<span class="pill">السعر المعروض وقت الطلب: ${esc(r.priceShown)}</span>`:''}<span class="pill">${esc(r.status==='archived'?'مؤرشف':'جديد')}</span><span class="pill">${fmtDate(r.at)}</span>${r.hasRecording?'<span class="pill real">معه تسجيل صوتي (سُلّم كملف)</span>':''}</div>
   <h3 style="margin:4px 0">${esc(r.name||'عميل')}</h3><p class="muted small">${esc(r.contact||'')} · المطلوب: ${esc(r.due||'—')} · المدة/المقاس: ${esc(r.durationSize||'—')}</p><p style="white-space:pre-wrap">${esc(r.desc||'')}</p>
   <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn gold small" data-req-job="${esc(r.id)}" type="button">تحويل لمهمة</button><button class="btn light small" data-req-arch="${esc(r.id)}" type="button">${r.status==='archived'?'إلغاء الأرشفة':'أرشفة'}</button><button class="btn danger small" data-req-del="${esc(r.id)}" type="button">حذف</button></div></div>`).join(''):'<div class="empty">لا طلبات واردة بعد. شارك رابط الباب العام: <code>#intake</code> في نهاية رابط الاستوديو.</div>';
   const writeBack=a=>{try{localStorage.setItem(INTAKE_LS,JSON.stringify(a));}catch(e){}};
@@ -1473,6 +1554,8 @@ function setupRecorder(container,onDone){
       <form id="intakeForm">
         <div class="form-grid">
           <div class="field"><label for="inService">الخدمة المطلوبة</label><select id="inService" required></select></div>
+          <div class="field"><label for="inMarket">سوقك (لتسعير الطلب)</label><select id="inMarket"><option value="eg">مصر 🇪🇬 — جنيه</option><option value="gulf">السعودية والخليج 🇸🇦 — ريال</option><option value="intl">دولي 🌍 — دولار</option></select></div>
+          <div class="field full"><label>السعر المعروض لاختيارك</label><div id="inPriceHint" class="notice info" style="margin:0"></div></div>
           <div class="field"><label for="inName">اسمك / اسم الجهة</label><input id="inName" type="text" required></div>
           <div class="field full"><label for="inContact">وسيلة التواصل (هاتف/واتساب/بريد)</label><input id="inContact" type="text" required></div>
           <div class="field full"><label for="inDesc">اوصف اللي عايزه بالتفصيل</label><textarea id="inDesc" required></textarea></div>
@@ -1482,6 +1565,19 @@ function setupRecorder(container,onDone){
           <div class="field full"><label for="inNotes">ملاحظات إضافية</label><textarea id="inNotes" style="min-height:64px"></textarea></div>
         </div>
       </form>
+      <h3 style="color:var(--navy)">📦 الباقات الجاهزة</h3>
+      <p class="muted small">أسعار «قائمة المتوازن المعتمدة من المالك» (اعتُمدت 2026-12-08) حسب سوقك المختار فوق — تقدير مبدئي، والسعر النهائي باتفاق مكتوب قبل بدء التنفيذ.</p>
+      <div id="inPackages"></div>
+      <div class="card" style="box-shadow:none;padding:15px;margin:12px 0">
+        <h3 style="margin-top:0;color:var(--navy)">شروط التسعير باختصار</h3>
+        <ul class="small" style="line-height:1.9;margin:0">
+          <li>كل الأسعار المعروضة <b>تقدير مبدئي</b> — السعر النهائي باتفاق مكتوب قبل بدء التنفيذ.</li>
+          <li>الدفع: ٥٠٪ مقدمًا لبدء الإنتاج و٥٠٪ قبل تسليم الملفات النهائية؛ الباقات الشهرية مقدمًا بالكامل.</li>
+          <li>جولتا تعديل مجانيتان داخل نطاق البريف المعتمد (جولة واحدة في باقة النمو بمصر)؛ الجولة الإضافية ١٥٪ من سعر البند؛ تغيير النص بعد تسجيل الصوت = ٥٠٪ من بند الصوت.</li>
+          <li>الاستعجال: +٥٠٪ للتسليم خلال ٤٨ ساعة، و+١٠٠٪ خلال ٢٤ ساعة — ولا يلغي الاستعجال بوابة اعتماد المالك أبدًا.</li>
+          <li>الخصومات محصورة في تجميع الباقات، وتجديد ربع سنوي مقدمًا (١٠٪)، وحتى ٢٠٪ لأول ٣ عملاء مؤسسين مقابل حق إعلان العمل.</li>
+        </ul>
+      </div>
       <h3 style="color:var(--navy)">🎙️ عايز تسجل بصوتك؟</h3>
       <p class="muted small">سجّل من هنا ونزّل الملف وسلّمه لنا مع الطلب بأي وسيلة. التسجيل لا يُرفع لأي خادم ولا يُحفظ في المتصفح.</p>
       <div id="intakeRecorder"></div>
@@ -1501,15 +1597,22 @@ function setupRecorder(container,onDone){
   </div>`;
   document.body.appendChild(ov);
   const svcSel=ov.querySelector('#inService');
-  function fillServices(){svcSel.innerHTML=(state.services||[]).filter(s=>!s.archived).map(s=>`<option value="${esc(s.id)}">${esc(s.name)}</option>`).join('');}
-  fillServices();
+  let selectedPkg=null;
+  function curMarket(){const ms=ov.querySelector('#inMarket');return ms?ms.value:'eg';}
+  function updatePriceHint(){const hint=ov.querySelector('#inPriceHint');if(!hint)return;const svc=(state.services||[]).find(s=>s.id===svcSel.value);hint.textContent=selectedPkg?('اخترت: '+selectedPkg.name+' — '+pkgPriceText(selectedPkg,curMarket())+' — تقدير مبدئي، والسعر النهائي باتفاق مكتوب قبل بدء التنفيذ.'):(svc?('سعر الخدمة في سوقك: '+priceText(svc,curMarket())+' — تقدير مبدئي، والسعر النهائي باتفاق مكتوب قبل بدء التنفيذ.'):'');}
+  function renderPackages(){const host=ov.querySelector('#inPackages');if(!host)return;const m=curMarket();host.innerHTML=APPROVED_PACKAGES.map(p=>`<div class="card" style="box-shadow:none;padding:15px;margin:8px 0;${selectedPkg&&selectedPkg.id===p.id?'border:2px solid var(--gold2)':''}"><b>${esc(p.name)}</b> — <b>${esc(pkgPriceText(p,m))}</b><p class="muted small" style="margin:6px 0">${esc(p.contents)}</p><button class="btn ${selectedPkg&&selectedPkg.id===p.id?'gold':'light'} small" type="button" data-pkg="${esc(p.id)}">${selectedPkg&&selectedPkg.id===p.id?'✓ الباقة المختارة':'اختيار الباقة'}</button></div>`).join('');host.querySelectorAll('[data-pkg]').forEach(b=>b.addEventListener('click',()=>{const p=APPROVED_PACKAGES.find(x=>x.id===b.dataset.pkg);selectedPkg=(selectedPkg&&selectedPkg.id===p.id)?null:p;renderPackages();updatePriceHint();}));}
+  function fillServices(){const m=curMarket();svcSel.innerHTML=(state.services||[]).filter(s=>!s.archived).map(s=>`<option value="${esc(s.id)}">${esc(s.name)} — ${esc(priceText(s,m))}</option>`).join('');updatePriceHint();}
+  fillServices();renderPackages();
+  svcSel.addEventListener('change',updatePriceHint);
+  ov.querySelector('#inMarket').addEventListener('change',()=>{fillServices();renderPackages();});
   setupRecorder(ov.querySelector('#intakeRecorder'),()=>{ov.querySelector('#inHasRec').checked=true;});
   let lastReq=null;
-  function reqText(r){const svc=(state.services.find(s=>s.id===r.serviceId)||{}).name||'';return ['طلب خدمة إعلامية','الخدمة: '+svc,'الاسم: '+r.name,'التواصل: '+r.contact,'الوصف: '+r.desc,'المدة/المقاس: '+(r.durationSize||'—'),'الموعد: '+(r.due||'—'),'الجمهور: '+(r.audience||'—'),'ملاحظات: '+(r.notes||'—'),'تسجيل صوتي مرفق: '+(r.hasRecording?'نعم — يُسلَّم كملف':'لا')].join('\n');}
+  function reqText(r){const svc=(state.services.find(s=>s.id===r.serviceId)||{}).name||'';return ['طلب خدمة إعلامية','الخدمة: '+svc,'السوق: '+((MARKETS[r.market]||{}).label||'—'),'الباقة: '+(r.packageName||'—'),'السعر المعروض وقت الطلب: '+(r.priceShown||'—')+' (تقدير مبدئي — السعر النهائي باتفاق مكتوب قبل بدء التنفيذ)','الاسم: '+r.name,'التواصل: '+r.contact,'الوصف: '+r.desc,'المدة/المقاس: '+(r.durationSize||'—'),'الموعد: '+(r.due||'—'),'الجمهور: '+(r.audience||'—'),'ملاحظات: '+(r.notes||'—'),'تسجيل صوتي مرفق: '+(r.hasRecording?'نعم — يُسلَّم كملف':'لا')].join('\n');}
   ov.querySelector('#inSubmit').addEventListener('click',()=>{
     const form=ov.querySelector('#intakeForm');if(!form.reportValidity())return;
     if(!licHas('intake')){showToast('باب العملاء من مزايا طبعة الوكالة في النسخ المرخّصة.');}
-    const r={id:uid(),serviceId:svcSel.value,name:ov.querySelector('#inName').value.trim(),contact:ov.querySelector('#inContact').value.trim(),desc:ov.querySelector('#inDesc').value.trim(),durationSize:ov.querySelector('#inSize').value.trim(),due:ov.querySelector('#inDue').value,audience:ov.querySelector('#inAudience').value.trim(),notes:ov.querySelector('#inNotes').value.trim(),hasRecording:ov.querySelector('#inHasRec').checked,at:nowISO(),status:'new'};
+    const mkt=curMarket();const priceShown=selectedPkg?pkgPriceText(selectedPkg,mkt):priceText((state.services||[]).find(s=>s.id===svcSel.value),mkt);
+    const r={id:uid(),serviceId:svcSel.value,market:mkt,packageId:selectedPkg?selectedPkg.id:'',packageName:selectedPkg?selectedPkg.name:'',priceShown:priceShown,name:ov.querySelector('#inName').value.trim(),contact:ov.querySelector('#inContact').value.trim(),desc:ov.querySelector('#inDesc').value.trim(),durationSize:ov.querySelector('#inSize').value.trim(),due:ov.querySelector('#inDue').value,audience:ov.querySelector('#inAudience').value.trim(),notes:ov.querySelector('#inNotes').value.trim(),hasRecording:ov.querySelector('#inHasRec').checked,at:nowISO(),status:'new'};
     let arr=[];try{arr=JSON.parse(localStorage.getItem(INTAKE_LS)||'[]');}catch(e){}
     arr.unshift(r);try{localStorage.setItem(INTAKE_LS,JSON.stringify(arr));}catch(e){}
     lastReq=r;ov.querySelector('#inAfter').style.display='block';
@@ -1522,7 +1625,7 @@ function setupRecorder(container,onDone){
     ov.querySelector('#inAfter').scrollIntoView({behavior:'smooth'});
   });
   if(location.hash.indexOf('#intake')===0){ov.classList.add('open');document.title='اطلب خدمة — استوديو المحتوى';}
-  window.addEventListener('hashchange',()=>{if(location.hash.indexOf('#intake')===0){ov.classList.add('open');fillServices();}else{ov.classList.remove('open');}});
+  window.addEventListener('hashchange',()=>{if(location.hash.indexOf('#intake')===0){ov.classList.add('open');fillServices();renderPackages();}else{ov.classList.remove('open');}});
 })();
 /* ===== وايت-ليبل + ترخيص + دليل موسّع ===== */
 function loadWL(){try{return JSON.parse(localStorage.getItem(WL_LS)||'{}')||{};}catch(e){return {};}}
@@ -1540,7 +1643,7 @@ function applyWL(){
   const guide=$q('#guideView');if(!guide)return;
   const card=document.createElement('div');card.className='card';card.style.marginTop='16px';
   card.innerHTML=`
-    <h2>النسخة التجارية 2.0 — الترخيص والهوية والحدود</h2>
+    <h2>النسخة التجارية 2.1 — الترخيص والهوية والحدود</h2>
     <p><b>حالة الترخيص:</b> <span id="licStatus">…</span> <span class="pill" id="licBadgeTop"></span></p>
     <p class="muted small">الترخيص «ترخيص استخدام» يفتح مزايا الطبعات (شخصية: حتى ٣ علامات · احترافية: + قوالب وتقارير وبلا حد علامات · وكالة: + وايت-ليبل وباب عملاء). هو رادع قانوني لا حماية تقنية مطلقة ضد تعديل الملف — ونقوله للمشتري بصدق. <b>بياناتك لا تُحذف ولا تُقيَّد أبدًا مهما كانت حالة الترخيص.</b></p>
     <div class="field"><label for="licKeyInput">مفتاح الترخيص</label><textarea id="licKeyInput" style="min-height:64px" placeholder="الصق مفتاح الترخيص هنا"></textarea></div>
@@ -1698,9 +1801,47 @@ render();
 </script>
 
 <script>
+'use strict';
+/* ===== الأسعار والباقات — قائمة المتوازن المعتمدة من المالك (2026-12-08) ===== */
+addTab('pricingView','الأسعار والباقات');
+addSection('pricingView',`
+  <div class="hero"><div><h2>الأسعار والباقات المعتمدة</h2><p>${PRICING_RULES.listName} — اعتُمدت بتاريخ ${PRICING_RULES.approvedDate}. كل الأسعار تقديرية تعاقديًا: التقدير المبدئي لا يصبح سعرًا نهائيًا إلا باتفاق مكتوب قبل بدء التنفيذ. لا يوجد أي دفع إلكتروني داخل الاستوديو ولا أي ادعاء دفع.</p></div>
+  <div class="hero-stat"><b>٣</b><span>أسواق معتمدة: مصر (جنيه) · السعودية والخليج (ريال) · دولي (دولار)</span></div></div>
+  <div class="card"><h3>قائمة الخدمات المعتمدة (بالوحدات كما في دراسة التسعير)</h3><div id="pricingTable"></div></div>
+  <div class="card" style="margin-top:16px"><h3>الباقات المجمّعة المعتمدة</h3><div id="pricingPackages"></div></div>
+  <div class="card" style="margin-top:16px"><h3>قواعد التسعير المعتمدة</h3><ul class="small" style="line-height:1.95">
+    <li><b>الخصومات المحصورة:</b> ${PRICING_RULES.discounts}</li>
+    <li><b>الاستعجال:</b> ${PRICING_RULES.rush}</li>
+    <li><b>التعديلات:</b> ${PRICING_RULES.revisions}</li>
+    <li><b>الدفع:</b> ${PRICING_RULES.payment}</li>
+    <li><b>أرضية التكلفة:</b> ${PRICING_RULES.floor}</li>
+  </ul></div>`);
+function renderPricing(){
+  const t=$q('#pricingTable');if(!t)return;
+  const rows=(state.services||[]).map(s=>`<tr><td style="border-bottom:1px solid var(--line);padding:8px"><b>${esc(s.name)}</b>${s.archived?' (مؤرشفة)':''}</td><td style="border-bottom:1px solid var(--line);padding:8px">${esc(priceText(s,'eg'))}</td><td style="border-bottom:1px solid var(--line);padding:8px">${esc(priceText(s,'gulf'))}</td><td style="border-bottom:1px solid var(--line);padding:8px">${esc(priceText(s,'intl'))}</td></tr>`).join('');
+  t.innerHTML=`<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:16px"><thead><tr><th style="text-align:start;border-bottom:2px solid var(--line);padding:8px">الخدمة</th><th style="text-align:start;border-bottom:2px solid var(--line);padding:8px">مصر (جنيه)</th><th style="text-align:start;border-bottom:2px solid var(--line);padding:8px">السعودية والخليج (ريال)</th><th style="text-align:start;border-bottom:2px solid var(--line);padding:8px">دولي (دولار)</th></tr></thead><tbody>${rows}</tbody></table></div><p class="muted small">أي خدمة بلا سعر موثّق في دراسة التسعير المعتمدة تظهر «${PRICING_RULES.noPriceText}» — لا تُخترع لها أرقام.</p>`;
+  const pk=$q('#pricingPackages');if(pk)pk.innerHTML=APPROVED_PACKAGES.map(p=>`<div class="hist-item"><b>${esc(p.name)}</b> (${esc(p.period)}) — مصر: <b>${esc(pkgPriceText(p,'eg'))}</b> · السعودية والخليج: <b>${esc(pkgPriceText(p,'gulf'))}</b> · دولي: <b>${esc(pkgPriceText(p,'intl'))}</b><br><span class="muted small">${esc(p.contents)}</span></div>`).join('');
+}
+const _renderV2Pricing=renderV2;
+renderV2=function(){_renderV2Pricing();renderPricing();};
+/* تقدير مبدئي حي داخل نموذج المهمة */
+function refreshJobEstimate(){
+  const el=$q('#jobEstimate');if(!el)return;
+  const svcSel=$q('#jobService'),mktSel=$q('#jobMarket');
+  const svc=(state.services||[]).find(s=>s.id===(svcSel?svcSel.value:''));
+  const m=(mktSel&&mktSel.value)||'eg';
+  el.textContent=svc?('التقدير المبدئي: '+priceText(svc,m)+' — سوق '+marketOf(m).label+' — '+PRICING_RULES.estimateNote):'اختر خدمة من الكتالوج ليظهر تقديرها هنا.';
+}
+['jobService','jobMarket'].forEach(id=>{const el=$q('#'+id);if(el)el.addEventListener('change',refreshJobEstimate);});
+const _openJobFormPricing=openJobForm;
+openJobForm=function(){const r=_openJobFormPricing.apply(null,arguments);refreshJobEstimate();return r;};
+renderPricing();
+</script>
+
+<script>
 /* ===== تحديثات PWA — استوديو المحتوى (نفس آلية البرنامج الصحي) ===== */
 (function(){
-var APP_VERSION = '2.0.1';
+var APP_VERSION = '2.1.0';
 var RELOAD_FLAG='studioUpdReloading', DONE_FLAG='studioUpdDone';
 var reg=null, updateReady=false, updating=false, reloading=false, banner=null;
 try{ var vEl=document.getElementById('csAppVersion'); if(vEl) vEl.textContent=APP_VERSION; }catch(e){}
